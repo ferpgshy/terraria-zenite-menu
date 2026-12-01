@@ -1,0 +1,4 @@
+# Keeps every file exactly as it is. The plugins need their UTF-8 mark and Windows line endings.
+* -text
+
+.gitattributes export-ignore
