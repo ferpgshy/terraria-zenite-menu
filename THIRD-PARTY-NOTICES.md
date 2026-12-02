@@ -1,8 +1,30 @@
-# Licenças de terceiros
+# Créditos e licenças de terceiros
+
+## Plugins do TerrariaPatcher
+
+Estes plugins vieram do [TerrariaPatcher 1.4.0.2](https://github.com/TerrariaPatcher/TerrariaPatcher). Muitos foram traduzidos, corrigidos ou receberam opções novas aqui. Alguns têm partes de outras pessoas, indicadas abaixo. Os nomes dos autores são os que aparecem no código de cada plugin. O Light usa só uma parte deles.
+
+| Autor | Plugins |
+|---|---|
+| Transcend | `BuffImmunity`, `BuffRates`, `CoinGun`, `CreativeCrafting`, `Events`, `FastSplash`, `FullBright`, `HomingBullets`, `InfiniteLifeSteal`, `InfiniteSundial`, `ItemPrefix`, `Minions`, `NPC`, `PortableCraftingGuide`, `Reveal`, `SavePosition`, `Season`, `SettingsMenu`, `SlashCommandPrivacy`, `Teleport`, `Time`, `Turrets`, `UseTime`, `VeinMiner`, `Weather` |
+| Doombubbles | `DartUnNerfs`, `DryadSeeds`, `GunsMinimumKnockback`, `HelpfulHotkeys`, `LegendaryYoyos`, `MinionLocalIFrames`, `PermaAmmo`, `PermaBuffs`, `SandgunTidy`, `TrashRemovesPrefix`, `WhipBuffStacking` |
+| MrBlueSL | `Bind`, `Flashlight` |
+| Zeromaru | `GodMode`, `InfiniteFlight` |
+| Blah | `EnhancedCellPhone` |
+| Erasels | `ShopSellsScalingPotions` |
+| Ruffi123456789 | `ItemSpawner` |
+| Ryan | `ItemReplication` |
+| Tildemancer | `JourneyEverywhere` |
+| YellowAfterlife | `ItemConfig` |
+
+- `HelpfulHotkeys` tem trechos adaptados do mod [Helpful Hotkeys](https://github.com/JavidPack/HelpfulHotkeys), de JavidPack.
+- `ItemConfig` foi baseado em [um código publicado por YellowAfterlife](https://gist.github.com/YellowAfterlife/1edaa4060191823ee366).
+
+Os plugins `AllBanners`, `AnglerQuests`, `BiggerWeapons`, `DamageBoost`, `EasyBuild`, `EndlessItems`, `EnemyLife`, `EnemyMaxLife`, `FreeBuffs`, `HappyResidents`, `Loot`, `MapFinder`, `Movement`, `Perks`, `SafeExplosions`, `Shots`, `SlowEnemies`, `SummonBosses`, `Survival`, `Townsfolk`, `WorldActions`, `WorldControl` foram feitos para este menu e usam a base do TerrariaPatcher.
 
 ## Mono.Cecil
 
-Usado em `TerrariaPatcher/Mono.Cecil.dll` e `TerrariaPatcher/Mono.Cecil.Rocks.dll`. Projeto: https://github.com/jbevain/cecil
+Usado em `Mono.Cecil.dll` e `Mono.Cecil.Rocks.dll`, dentro de cada pasta `TerrariaPatcher`. Projeto: https://github.com/jbevain/cecil
 
 ```text
 Copyright (c) 2008 - 2015 Jb Evain
