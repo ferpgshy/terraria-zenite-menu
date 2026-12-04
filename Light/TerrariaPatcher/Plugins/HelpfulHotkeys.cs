@@ -60,11 +60,6 @@ namespace DoombubblesPlugins
             Action = DoToggleAutoCycleAmmo
         };
 
-        private static readonly HotkeySetting StackToNearbyChests = new Hotkey
-        {
-            Action = QuickStackToChests
-        };
-
         private static readonly HotkeySetting RulerHotkey = new Hotkey
         {
             Action = ToggleRuler

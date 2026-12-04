@@ -60,10 +60,13 @@ namespace DoombubblesPlugins
             Action = DoToggleAutoCycleAmmo
         };
 
+#if !LIGHT
+        // Quick Stack to chests is not in the light version.
         private static readonly HotkeySetting StackToNearbyChests = new Hotkey
         {
             Action = QuickStackToChests
         };
+#endif
 
         private static readonly HotkeySetting RulerHotkey = new Hotkey
         {

@@ -232,17 +232,26 @@ namespace TranscendPlugins.Shared.UI
                 Rectangle frame;
                 var color = Color.White;
 
-                if (IdClass == typeof(ItemID))
-                {
-                    var item = entry.Id;
+                var item = ItemFor(entry.Id);
 
-                    if (item <= 0 || item >= TextureAssets.Item.Length) return false;
+                if (item > 0)
+                {
+                    if (item >= TextureAssets.Item.Length) return false;
 
                     Main.instance.LoadItem(item);
                     texture = TextureAssets.Item[item].Value;
 
                     var animation = item < Main.itemAnimations.Length ? Main.itemAnimations[item] : null;
                     frame = animation != null ? animation.GetFrame(texture) : texture.Bounds;
+                }
+                else if (IdClass == typeof(ProjectileID))
+                {
+                    // A projectile no item makes, drawn as itself: the first of its frames.
+                    if (entry.Id <= 0 || entry.Id >= TextureAssets.Projectile.Length) return false;
+
+                    Main.instance.LoadProjectile(entry.Id);
+                    texture = TextureAssets.Projectile[entry.Id].Value;
+                    frame = new Rectangle(0, 0, texture.Width, texture.Height / Math.Max(1, Main.projFrames[entry.Id]));
                 }
                 else if (IdClass == typeof(BuffID))
                 {
@@ -308,8 +317,63 @@ namespace TranscendPlugins.Shared.UI
         {
             get
             {
-                return IdClass == typeof(ItemID) || IdClass == typeof(BuffID) || IdClass == typeof(NPCID);
+                return IdClass == typeof(ItemID) || IdClass == typeof(BuffID) || IdClass == typeof(NPCID) ||
+                       IdClass == typeof(TileID) || IdClass == typeof(ProjectileID) || IdClass == typeof(PrefixID);
             }
+        }
+
+        /// <summary>
+        /// The item drawn for an entry: the item itself, the one that places a block, the one that fires or calls a
+        /// projectile, or one weapon or accessory for each kind of prefix. 0 when there is none.
+        /// </summary>
+        private int ItemFor(int id)
+        {
+            if (IdClass == typeof(ItemID)) return id;
+            if (IdClass == typeof(TileID)) return Lookup(ref placers, item => item.createTile, 0, id);
+            if (IdClass == typeof(ProjectileID)) return Lookup(ref shooters, item => item.shoot, 1, id);
+
+            if (IdClass == typeof(PrefixID))
+            {
+                switch (Categories.PrefixKind(id))
+                {
+                    case "Acessórios": return ItemID.ShinyRedBalloon;
+                    case "Corpo a corpo": return ItemID.IronBroadsword;
+                    case "À distância": return ItemID.WoodenBow;
+                    case "Mágicas": return ItemID.WandofSparking;
+                    case "Invocação": return ItemID.SlimeStaff;
+                    default: return ItemID.IronAnvil;
+                }
+            }
+
+            return 0;
+        }
+
+        private static Dictionary<int, int> placers;
+        private static Dictionary<int, int> shooters;
+
+        /// <summary>
+        /// The first item, in the game's order, whose field holds an id, read once for every item. Blocks start at
+        /// 0, which is dirt; projectiles at 1.
+        /// </summary>
+        private static int Lookup(ref Dictionary<int, int> table, Func<Item, int> field, int lowest, int id)
+        {
+            if (table == null)
+            {
+                table = new Dictionary<int, int>();
+
+                for (var type = 1; type < ItemID.Count; type++)
+                {
+                    Item item;
+                    if (!ContentSamples.ItemsByType.TryGetValue(type, out item) || item.type != type) continue;
+                    if (type < ItemID.Sets.Deprecated.Length && ItemID.Sets.Deprecated[type]) continue;
+
+                    var value = field(item);
+                    if (value >= lowest && !table.ContainsKey(value)) table[value] = type;
+                }
+            }
+
+            int found;
+            return table.TryGetValue(id, out found) ? found : 0;
         }
     }
 }

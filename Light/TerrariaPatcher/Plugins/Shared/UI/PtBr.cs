@@ -218,6 +218,11 @@ namespace TranscendPlugins.Shared.UI
             S("AutoTrash.MarkKey", "Pôr na lista o item sob o mouse", "Põe na lista do lixo automático o item sob o mouse, ou tira.");
 
             P("RecipeBook", "Livro de Receitas");
+            P("Quests", "Missões");
+            P("Allies", "Aliados");
+            P("CraftingWindow", "Janela de criação");
+            P("ChestStacker", "Pilha Rápida");
+            S("Allies.NextAllyKey", "Ir até um aliado", "Vai até alguém do seu time. Cada vez, para o próximo.");
             S("RecipeBook.LookUpKey", "Receita do item sob o mouse", "Abre o livro de receitas no item que está sob o mouse.");
 
             P("DryadSeeds", "Sementes da Dríade");
@@ -246,8 +251,6 @@ namespace TranscendPlugins.Shared.UI
 
             P("VeinMiner", "Minerar o Veio Inteiro");
             S("VeinMiner.MaxBlocks", "Máximo de blocos", "Quantos blocos de um veio são minerados de uma vez.");
-            S("VeinMiner.RangeLimit", "Só até o seu alcance", "Minera só os blocos que você conseguiria alcançar.");
-            S("VeinMiner.RequireMana", "Gastar mana", "Cada bloco gasta mana. Picaretas melhores gastam menos.");
             S("VeinMiner.Tiles", "Blocos do veio", "Quais blocos são minerados juntos.");
 
             P("SavePosition", "Salvar a Posição");
@@ -256,16 +259,10 @@ namespace TranscendPlugins.Shared.UI
             S("Flashlight.OnCursor", "Lanterna no cursor", "Ilumina em volta do cursor.");
             S("Flashlight.CursorStrength", "Força da lanterna no cursor", "Quanto mais, mais forte a luz.");
             S("Flashlight.CursorSize", "Tamanho da lanterna no cursor", "Até quantos blocos a luz chega.");
-            S("Flashlight.OnPlayer", "Lanterna no personagem", "Ilumina em volta de você.");
-            S("Flashlight.PlayerStrength", "Força da lanterna no personagem", "Quanto mais, mais forte a luz.");
-            S("Flashlight.PlayerSize", "Tamanho da lanterna no personagem", "Até quantos blocos a luz chega.");
         }
 
         private static void AddPlayer()
         {
-            P("Perks", "Vantagens");
-            S("Perks.Information", "Informações na tela", "Mostra tudo o que o Telefone Celular mostra.");
-            S("Perks.HiddenThings", "Ver fios e blocos ocultos", "Mostra os fios e os blocos com Revestimento Eco.");
         }
 
         private static void AddEnemies()
@@ -274,9 +271,6 @@ namespace TranscendPlugins.Shared.UI
 
         private static void AddWorld()
         {
-            P("WorldControl", "Controle do Mundo");
-            S("WorldControl.StopInfection", "Parar a infecção", "A Corrupção, o Carmim e o Sagrado não se espalham.");
-            S("WorldControl.FasterResidents", "Moradores chegam rápido", "De dia, quem falta chega em segundos, se houver casa.");
         }
 
         private static void AddTools()

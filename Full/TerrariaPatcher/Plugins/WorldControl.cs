@@ -16,11 +16,9 @@ using TranscendPlugins.Shared.UI;
 namespace TranscendPlugins
 {
 #if LIGHT
-    [PluginDescription("Stops the Corruption, the Crimson and the Hallow from spreading, and gets missing residents " +
-                       "to move in within seconds. Single player only, because on a server all of this belongs to " +
-                       "infections; the rest belongs to the server. None of it is kept in the world, which is back to normal once it is " +
-                       "switched off.")]
-    public class WorldControl : PluginBase, IPluginUpdate, IDisposable
+    [PluginDescription("Stops the Corruption, the Crimson and the Hallow from spreading. On a server, only its host " +
+                       "can. None of it is kept in the world, which is back to normal once it is switched off.")]
+    public class WorldControl : PluginBase, IDisposable
     {
 #else
     [PluginDescription("Stops the clock or changes how fast it runs, stops the Corruption, the Crimson and the Hallow " +
@@ -70,8 +68,11 @@ namespace TranscendPlugins
         private static readonly Setting<Levels> Difficulty = Levels.Classic;
 #endif
 
+#if !LIGHT
+        // Making residents appear is not in the light version, which creates nothing.
         [SettingDescription("Whether residents who are missing arrive within seconds, by day and if there is a house.")]
         private static readonly Setting<bool> FasterResidents = false;
+#endif
 
 #if !LIGHT
         /// <summary>
@@ -138,12 +139,14 @@ namespace TranscendPlugins
         private int infectionTurn;
 #endif
 
+#if !LIGHT
         /// <summary>
         /// Where each resident last lived, so that whoever dies can have the same house back.
         /// </summary>
         private readonly Dictionary<int, Point> homes = new Dictionary<int, Point>();
 
         private int world, residents, updates;
+#endif
 
         public WorldControl() : base(enabledByDefault: false)
         {
@@ -163,8 +166,10 @@ namespace TranscendPlugins
                 PutTimeRateBack();
 #endif
                 LetInfectedGrassGrow(true);
+#if !LIGHT
                 homes.Clear();
                 residents = -1;
+#endif
             };
         }
 
@@ -445,6 +450,7 @@ namespace TranscendPlugins
 
         #endregion
 
+#if !LIGHT
         #region Residents
 
         public void OnUpdate()
@@ -559,5 +565,6 @@ namespace TranscendPlugins
         }
 
         #endregion
+#endif
     }
 }

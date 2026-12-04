@@ -4,6 +4,7 @@ using Microsoft.Xna.Framework.Input;
 using PluginLoader;
 using Terraria;
 using TranscendPlugins.Shared;
+using TranscendPlugins.Shared.Quests;
 using TranscendPlugins.Shared.Recipes;
 using TranscendPlugins.Shared.UI;
 
@@ -94,6 +95,7 @@ namespace TranscendPlugins
 
             Pending.Run();
             Try(panel.Update);
+            if (QuestsOn) Try(QuestState.Update);
         }
 
         /// <summary>
@@ -125,6 +127,20 @@ namespace TranscendPlugins
                 return true;
             }
 
+            // The Pilha Rápida's command, which opens its window.
+            if (args.Length >= 1 && args[0] == "pilha")
+            {
+                Try(StorageWindow.Open);
+                return true;
+            }
+
+            // The quests' command, which opens the menu on them.
+            if (args.Length >= 1 && args[0] == "missoes")
+            {
+                Try(QuestWindow.Toggle);
+                return true;
+            }
+
             toggleRequested = true;
             return true;
         }
@@ -138,6 +154,26 @@ namespace TranscendPlugins
             if (player.whoAmI != Main.myPlayer) return;
 
             panel.TakeScrollWheel();
+            QuestWindow.TakeScrollWheel();
+            StorageWindow.TakeScrollWheel();
+        }
+
+        private static bool IsOn(string plugin)
+        {
+            var found = Loader.GetPlugin(plugin);
+            return found != null && found.Enabled;
+        }
+
+        /// <summary>
+        /// The quests live in this menu's code, but only show while their own plugin is on.
+        /// </summary>
+        private static bool QuestsOn
+        {
+            get
+            {
+                var quests = Loader.GetPlugin("Quests");
+                return quests != null && quests.Enabled;
+            }
         }
 
         /// <summary>
@@ -156,6 +192,14 @@ namespace TranscendPlugins
             Try(() =>
             {
                 Hud.Draw(panel.Area);
+
+                if (QuestsOn)
+                {
+                    QuestTracker.Draw(panel.Area);
+                    QuestWindow.Draw(panel.IsOpen);
+                }
+
+                if (IsOn("ChestStacker")) StorageView.Draw(panel.IsOpen);
                 panel.Draw();
             });
         }

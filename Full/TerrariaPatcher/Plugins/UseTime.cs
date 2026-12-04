@@ -40,15 +40,17 @@ namespace TranscendPlugins
         private static readonly Setting<bool> MaxWallSpeed = false; // Placing wall
 
 #if LIGHT
-        private const int MostReach = 300;
-
-        /// <summary>
-        /// What the Journey mode Increased Placement Range power adds.
-        /// </summary>
-        private const int MostPickup = 240;
+        // The light version gives no more than the game itself does: reach that stays under the game's 20 blocks, and
+        // pickup up to what a Treasure Magnet adds (150 pixels, about 9 blocks).
+        private const int MostReach = 10;
+        private const int DefaultReach = 3;
+        private const int MostPickup = 9 * 16;
+        private const int DefaultPickup = 3 * 16;
 #else
         private const int MostReach = 1000;
+        private const int DefaultReach = 100;
         private const int MostPickup = 10000;
+        private const int DefaultPickup = 700;
 #endif
 
         [SettingDescription("Whether Bonus Block Reach is active.")]
@@ -56,14 +58,14 @@ namespace TranscendPlugins
 
         [SettingRange(0, MostReach)]
         [SettingDescription("Additional tiles of block reach.")]
-        private static readonly Setting<int> BonusBlockReach = 100;
+        private static readonly Setting<int> BonusBlockReach = DefaultReach;
 
         [SettingDescription("Whether Bonus Item Pickup Range is active.")]
         private static readonly Setting<bool> EnableBonusItemPickupRange = false;
 
         [SettingRange(0, MostPickup)]
         [SettingDescription("Additional pixels of item pickup range.")]
-        private static readonly Setting<int> BonusItemPickupRange = Math.Min(700, MostPickup);
+        private static readonly Setting<int> BonusItemPickupRange = DefaultPickup;
 
 #if !LIGHT
         [SettingDescription("Whether every weapon, tool, block and wall is used faster.")]

@@ -110,9 +110,37 @@ namespace TranscendPlugins.Shared.UI
         }
 
         /// <summary>
+        /// Draws text with a dark edge all round, the way the game draws its own words.
+        /// </summary>
+        public void DrawOutlined(string text, float x, float y, Color color)
+        {
+            if (string.IsNullOrEmpty(text)) return;
+
+            Prepare();
+
+            // The game's font already has its own edge.
+            if (!Covers(text))
+            {
+                Draw(text, x, y, color);
+                return;
+            }
+
+            var edge = (size >= 24 ? 2f : 1f) / Math.Max(zoom, 0.01f);
+            var dark = new Color(0, 0, 0, color.A);
+
+            for (var dx = -1; dx <= 1; dx++)
+                for (var dy = -1; dy <= 1; dy++)
+                    if (dx != 0 || dy != 0)
+                        Draw(text, x + dx * edge, y + dy * edge, dark);
+
+            Draw(text, x, y, color);
+        }
+
+        /// <summary>
         /// Draws a line of text with its top left corner at a position.
         /// </summary>
         public void Draw(string text, float x, float y, Color color)
+
         {
             if (string.IsNullOrEmpty(text)) return;
 

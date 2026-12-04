@@ -61,6 +61,13 @@ namespace TranscendPlugins.Shared.UI
             "StopTime", "ChangeTimeSpeed", "StopInfection", "FasterGrowth", "ChangeDifficulty", "FasterResidents"
         };
 
+        // The light version gives no more than the game itself does. See the same limits in each plugin.
+        private const int MostLight = 100;
+        private const int MostLightSize = 4;
+        private const int MostReach = 10;
+        private const int MostPickup = 9;
+        private const int MostVein = 60;
+
         private static readonly string[] Coins = { "CopperCoin", "SilverCoin", "GoldCoin", "PlatinumCoin" };
 
         /// <summary>
@@ -68,7 +75,8 @@ namespace TranscendPlugins.Shared.UI
         /// </summary>
         private static readonly string[] Services =
         {
-            "ItemSpawner", "NPC", "Bind", "Weather", "EasyBuild", "SummonBosses", "RecipeBook"
+            "ItemSpawner", "NPC", "Bind", "Weather", "EasyBuild", "SummonBosses", "RecipeBook", "Quests", "Allies", "ChestStacker"
+            , "FastSplash"
         };
 
         private static bool built;
@@ -519,6 +527,12 @@ namespace TranscendPlugins.Shared.UI
             return action;
         }
 
+        private static ActionOption Ally(ActionOption action)
+        {
+            if (action != null) action.ClosesMenu = true;
+            return action;
+        }
+
         private static ActionOption Useful(string key, string name, bool closesMenu = false)
         {
             var owner = Plugin("HelpfulHotkeys");
@@ -566,6 +580,7 @@ namespace TranscendPlugins.Shared.UI
 
             // With fewer plugins, as in the light version, there can be nothing left in some of them.
             Tabs.AddRange(tabs.Where(tab => tab != null && (tab.Sections.Count > 0 || tab.Body != null)));
+            ArrangeLight();
 
             var tiles = new HashSet<Feature>(Tabs.SelectMany(tab => tab.Sections).SelectMany(section => section.Items)
                 .OfType<TileGroup>().SelectMany(group => group.Features));
@@ -575,6 +590,102 @@ namespace TranscendPlugins.Shared.UI
                 if (!feature.HasKey && !feature.NoKey && !tiles.Contains(feature))
                     feature.OwnKey = new MenuKey(feature.Id, feature.ToggleWithKey);
         }
+
+        #region The light version's tabs
+
+        /// <summary>
+        /// The light version has only a few options in some tabs, so they are put together in fewer: Construir,
+        /// Itens, Jogador (with what was in Combate and Viagem), the guide and Ajustes.
+        /// </summary>
+        private static void ArrangeLight()
+        {
+            var building = TabWith("construir");
+            var items = TabWith("itens");
+            var player = TabWith("jogador");
+            var combat = TabWith("combate");
+            var places = TabWith("viagem");
+
+            var automatic = new List<object>();
+
+            if (building != null)
+            {
+                var blocks = new List<object>();
+                blocks.AddRange(Take(building, "Velocidade"));
+                blocks.AddRange(Take(building, "Mineração"));
+                automatic.AddRange(Take(building, "Todos os itens"));
+
+                if (blocks.Count > 0) building.Sections.Insert(Math.Min(1, building.Sections.Count), new Section("Blocos", blocks.ToArray()));
+            }
+
+            if (items != null)
+            {
+                var stores = Take(items, "Lojas");
+                var inventory = items.Sections.Find(section => section.Name == "Inventário");
+
+                if (inventory != null)
+                {
+                    inventory.Name = "Inventário e lojas";
+                    inventory.Items.AddRange(stores);
+                }
+                else if (stores.Count > 0)
+                {
+                    items.Sections.Add(new Section("Lojas", stores.ToArray()));
+                }
+
+                var crafting = items.Sections.Find(section => section.Name == "Criar e duplicar");
+                if (crafting != null) crafting.Name = "Criação";
+            }
+
+            var weapons = new List<object>(automatic);
+            if (combat != null) foreach (var section in combat.Sections) weapons.AddRange(section.Items);
+
+            var travel = new List<object>();
+            if (places != null) foreach (var section in places.Sections) travel.AddRange(section.Items);
+
+            if (weapons.Count > 0 || travel.Count > 0)
+            {
+                if (player == null)
+                {
+                    player = new Tab("jogador", "Jogador", "heart");
+                    Tabs.Add(player);
+                }
+
+                if (weapons.Count > 0) player.Sections.Add(new Section("Armas", weapons.ToArray()));
+                if (travel.Count > 0) player.Sections.Add(new Section("Viagem", travel.ToArray()));
+            }
+
+            Tabs.Remove(combat);
+            Tabs.Remove(places);
+
+            // The light version is mostly about building, so that comes first.
+            var order = new[] { "construir", "itens", "jogador", RecipeView.TabId, "ajustes" };
+            Tabs.Sort((left, right) => Rank(order, left).CompareTo(Rank(order, right)));
+        }
+
+        private static int Rank(string[] order, Tab tab)
+        {
+            var index = Array.IndexOf(order, tab.Id);
+            return index < 0 ? order.Length : index;
+        }
+
+        private static Tab TabWith(string id)
+        {
+            return Tabs.Find(tab => tab.Id == id);
+        }
+
+        /// <summary>
+        /// Takes a section out of a tab and hands back what was in it.
+        /// </summary>
+        private static List<object> Take(Tab tab, string name)
+        {
+            var section = tab.Sections.Find(each => each.Name == name);
+            if (section == null) return new List<object>();
+
+            tab.Sections.Remove(section);
+            return section.Items;
+        }
+
+        #endregion
 
         /// <summary>
         /// Settles plugins the menu has no single switch for, keeping whatever was off looking and working as off.
@@ -667,12 +778,12 @@ namespace TranscendPlugins.Shared.UI
                     Whole("luz", "FullBright", "Luz total", "Ilumina tudo, até as cavernas."),
                     With(Part("lanterna", "Flashlight", "OnCursor", LightParts, "Lanterna no cursor",
                             "Ilumina em volta do cursor."),
-                        Range("Flashlight", "CursorStrength", "Força", 10, 500, 10, "%"),
-                        Range("Flashlight", "CursorSize", "Tamanho", 1, 40, 1, " blocos")),
+                        Range("Flashlight", "CursorStrength", "Força", 10, MostLight, 10, "%"),
+                        Range("Flashlight", "CursorSize", "Tamanho", 1, MostLightSize, 1, " blocos")),
                     With(Part("lanternapersonagem", "Flashlight", "OnPlayer", LightParts, "Lanterna no personagem",
                             "Ilumina em volta de você, aonde for."),
-                        Range("Flashlight", "PlayerStrength", "Força", 10, 500, 10, "%"),
-                        Range("Flashlight", "PlayerSize", "Tamanho", 1, 40, 1, " blocos")),
+                        Range("Flashlight", "PlayerStrength", "Força", 10, MostLight, 10, "%"),
+                        Range("Flashlight", "PlayerSize", "Tamanho", 1, MostLightSize, 1, " blocos")),
                     Perk("informacoes", "Information", "Informações na tela",
                         "Mostra tudo o que o Telefone Celular mostra, sem precisar dele."),
                     Perk("escondidos", "HiddenThings", "Ver fios e blocos ocultos",
@@ -824,6 +935,8 @@ namespace TranscendPlugins.Shared.UI
                             "Manda para o lixo os itens da lista que estão no inventário. Os favoritos ficam.",
                             "AutoTrash", "autolixo", "agora")))),
                 new Section("Criar e duplicar",
+                    Whole("janelacriacao", "CraftingWindow", "Abrir janela de criação",
+                        "Abre a janela de criação do jogo junto com o inventário, no lugar da lista em coluna."),
                     Whole("criar", "CreativeCrafting", "Criação livre",
                         "Cria qualquer receita sem materiais nem estação."),
                     Keyed(Whole("duplicar", "ItemReplication", "Duplicar itens",
@@ -902,14 +1015,14 @@ namespace TranscendPlugins.Shared.UI
                 new Section("Alcance",
                     With(Part("alcance", "UseTime", "EnableBonusBlockReach", BuildingParts, "Alcance para construir",
                             "Quebre, construa, abra baús e fale com moradores de longe."),
-                        Range("UseTime", "BonusBlockReach", "Blocos a mais", 1, 300)),
+                        Range("UseTime", "BonusBlockReach", "Blocos a mais", 1, MostReach)),
                     With(Part("puxar", "UseTime", "EnableBonusItemPickupRange", BuildingParts, "Puxar itens de longe",
                             "Os itens do chão vêm até você."),
-                        Range("UseTime", "BonusItemPickupRange", "Blocos a mais", 1, 15, 1, "", 1 / 16.0))),
+                        Range("UseTime", "BonusItemPickupRange", "Blocos a mais", 1, MostPickup, 1, "", 1 / 16.0))),
                 new Section("Mineração",
                     With(Whole("veio", "VeinMiner", "Minerar o veio inteiro",
                             "Quebre um bloco e o resto do veio vai junto."),
-                        Range("VeinMiner", "MaxBlocks", "Máximo de blocos", 10, 1000, 10),
+                        Range("VeinMiner", "MaxBlocks", "Máximo de blocos", 10, MostVein, 10),
                         Switch("VeinMiner", "RangeLimit", "Só até o meu alcance"),
                         Switch("VeinMiner", "RequireMana", "Gastar mana"),
                         Choose("VeinMiner", "Tiles", "Escolher blocos"))),
@@ -1152,6 +1265,10 @@ namespace TranscendPlugins.Shared.UI
                         Range("MapFinder", "MaxIcons", "Máximo de ícones no mapa", 50, 500, 50)), Note.Partial),
                     Whole("posicao", "SavePosition", "Voltar onde saí",
                         "Ao entrar de novo no mundo, você aparece onde estava.")),
+                new Section("Aliados", Buttons(
+                    Ally(Do("Ir até um aliado",
+                        "Vai até alguém do seu time, como a Poção do Buraco de Minhoca. Cada clique vai para o próximo. " +
+                        "Só no multiplayer, com time escolhido no inventário.", "Allies", "aliado")))),
                 new Section("Telefone Celular",
                     Noted(With(Whole("celular", "EnhancedCellPhone", "Mais destinos no Celular",
                             "Segure o Telefone Celular e use o botão direito para trocar."),
@@ -1206,8 +1323,6 @@ namespace TranscendPlugins.Shared.UI
                     Quiet(Whole("uteis", "HelpfulHotkeys", "Teclas das ações úteis",
                         "Desligue se elas atrapalharem. O botão Voltar para casa precisa delas ligadas.")),
                     Quiet(WorldKeys()),
-                    Quiet(Whole("abertura", "FastSplash", "Abertura rápida",
-                        "Pula quase toda a tela inicial da Re-Logic.")),
                     Quiet(Whole("comandos", "SlashCommandPrivacy", "Comandos fora do chat",
                         "Um comando digitado errado não aparece para todo mundo."))));
         }

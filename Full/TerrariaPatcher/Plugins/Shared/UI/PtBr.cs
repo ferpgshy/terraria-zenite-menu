@@ -332,6 +332,12 @@ namespace TranscendPlugins.Shared.UI
             S("AutoTrash.MarkKey", "Pôr na lista o item sob o mouse", "Põe na lista do lixo automático o item sob o mouse, ou tira.");
 
             P("RecipeBook", "Livro de Receitas");
+            P("Quests", "Missões");
+            P("Allies", "Aliados");
+            P("CraftingWindow", "Janela de criação");
+            P("ChestStacker", "Pilha Rápida");
+            S("ChestStacker.AutoDeposit", "Depósito automático", "O que você pega do chão vai direto para o baú da categoria, de qualquer lugar.");
+            S("Allies.NextAllyKey", "Ir até um aliado", "Vai até alguém do seu time. Cada vez, para o próximo.");
             S("RecipeBook.LookUpKey", "Receita do item sob o mouse", "Abre o livro de receitas no item que está sob o mouse.");
 
             P("DryadSeeds", "Sementes da Dríade");

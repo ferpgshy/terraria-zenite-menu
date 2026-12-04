@@ -160,6 +160,17 @@ namespace TranscendPlugins.Shared.UI
                    (projectile.minion || projectile.sentry);
         }
 
+        /// <summary>
+        /// The first group a prefix is in, or null.
+        /// </summary>
+        public static string PrefixKind(int id)
+        {
+            foreach (var chip in PrefixGroups)
+                if (PrefixGroup(chip, id)) return chip;
+
+            return null;
+        }
+
         private static bool PrefixGroup(string chip, int id)
         {
             switch (chip)

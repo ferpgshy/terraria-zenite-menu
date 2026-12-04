@@ -14,7 +14,6 @@ namespace TranscendPlugins.Shared.UI
         private const int FullWidth = 1180;
         private const int FullHeight = 768;
         private const int ScreenMargin = 20;
-        private const int SidebarWidth = 232;
         private const int Inset = 24;
 
         /// <summary>
@@ -74,13 +73,9 @@ namespace TranscendPlugins.Shared.UI
 
             window = new Rectangle((Main.screenWidth - width) / 2, (Main.screenHeight - height) / 2, width, height);
 
-            var sidebar = new Rectangle(window.X, window.Y, SidebarWidth, window.Height);
-            var main = new Rectangle(sidebar.Right, window.Y, window.Width - SidebarWidth, window.Height);
-
             Gui.BeginFrame();
 
-            Gui.Notched(window, Colors.Back);
-            Gui.Notched(sidebar, Colors.Card, true, false);
+            DrawFrame(window);
 
             // Anywhere inside the menu belongs to it, so a click that misses a control still does not reach the
             // world behind it.
@@ -95,8 +90,8 @@ namespace TranscendPlugins.Shared.UI
                 Main.instance.MouseText(null, 0, 0);
             }
 
-            DrawSidebar(sidebar);
-            if (IsOpen) DrawMain(main);
+            pageArea = window;
+            DrawLightPage();
             if (IsOpen) DrawMessage();
 
             Gui.EndFrame();
@@ -105,107 +100,211 @@ namespace TranscendPlugins.Shared.UI
             wheelNotches = 0;
         }
 
+        /// <summary>
+        /// Where the page is, for centring what is said along the bottom.
+        /// </summary>
+        private Rectangle pageArea;
+
         #region Frame
 
-        private void DrawSidebar(Rectangle area)
+        /// <summary>
+        /// How wide the wooden frame is, outside the menu.
+        /// </summary>
+        private const int FrameWidth = 5;
+
+        private const int TabHeight = 40;
+
+        /// <summary>
+        /// The colour of the words on a tab that is not chosen: light wood.
+        /// </summary>
+        private static readonly Color TabText = new Color(232, 211, 168);
+
+        /// <summary>
+        /// The game's blue panel in a frame of wood, with a seam along the planks and a brass nail in each corner.
+        /// </summary>
+        private static void DrawFrame(Rectangle area)
         {
-            const int inset = 14;
-            const int footGap = 7;
+            var outer = area;
+            outer.Inflate(FrameWidth + 2, FrameWidth + 2);
+            Gui.Fill(outer, Colors.FrameEdge);
 
-            var x = area.X + inset;
-            var width = area.Width - inset * 2;
+            var wood = area;
+            wood.Inflate(FrameWidth, FrameWidth);
+            Gui.Fill(wood, Colors.Frame);
 
-            Lettering.Brand.Draw("ZÊNITE", x + 6, area.Y + 12, Colors.Accent);
+            var seam = area;
+            seam.Inflate(FrameWidth / 2 + 1, FrameWidth / 2 + 1);
+            Gui.Border(seam, Colors.Tab);
 
-            var y = area.Y + 12 + Lettering.Brand.Height;
-            Lettering.Small.Draw("Terraria " + Main.versionNumber.TrimStart('v'), x + 6, y, Colors.Dim);
+            Gui.Fill(area, Colors.Back);
 
-            y += Lettering.Small.Height + 12;
-            search.Draw(new Rectangle(x, y, width, Gui.RowHeight + 2));
-            y += Gui.RowHeight + 14;
-
-            var foot = area.Bottom - 16 - ButtonHeight * 2 - footGap;
-
-            DrawTabs(new Rectangle(x, y, width, foot - 10 - y));
-
-            if (Gui.Button(new Rectangle(x, foot, width, ButtonHeight), "Perfil: " + Profiles.Names[Profiles.Current]))
-                GoTo(SettingsTab);
-
-            if (Gui.Button(new Rectangle(x, foot + ButtonHeight + footGap, width, ButtonHeight), "Desligar tudo"))
-                TurnAllOff();
+            foreach (var corner in Corners(wood, 4))
+                Gui.Fill(new Rectangle(corner.X - 1, corner.Y - 1, 3, 3), Colors.ButtonRim);
         }
 
-        private void DrawTabs(Rectangle area)
+        /// <summary>
+        /// The Light has few tabs, so they go along the top like signs, and the whole width is left to the page.
+        /// </summary>
+        private void DrawLightPage()
         {
-            const int gap = 3;
+            const int gap = 8;
 
-            var count = FeatureList.Tabs.Count + 1;
-            var height = Math.Min(42, (area.Height - gap * (count - 1)) / count);
-            var row = new Rectangle(area.X, area.Y, area.Width, height);
+            var x = window.X + Inset;
+            var width = window.Width - Inset * 2;
 
-            DrawTab(row, FavoritesTab, "Favoritos", "star", Favorites.All.Count);
+            // The name, and on the right what is always at hand.
+            var top = new Rectangle(x, window.Y + 10, width, Lettering.Brand.Height);
+            var middle = top.Y + top.Height / 2;
 
-            foreach (var found in FeatureList.Tabs)
-            {
-                row.Y += height + gap;
-                DrawTab(row, found.Id, found.Name, found.Icon, FeatureList.CountActive(found));
-            }
-        }
+            Lettering.Brand.DrawOutlined("Zênite", top.X, top.Y, Colors.Text);
 
-        private void DrawTab(Rectangle row, string id, string name, string icon, int count)
-        {
-            var selected = tab == id && search.Text.Length == 0;
-            var hovered = !selected && Gui.Hover(row);
+            var after = top.X + (int) Lettering.Brand.Measure("Zênite") + 10;
+            Lettering.Title.DrawOutlined("Light", after, middle - Lettering.Title.Height / 2 + 2, Colors.Soft);
+            after += (int) Lettering.Title.Measure("Light") + 16;
 
-            if (selected) Gui.Fill(row, Colors.Accent);
-            else if (hovered) Gui.Fill(row, Colors.Control);
-
-            var color = selected ? Colors.OnAccent : (hovered ? Colors.Text : Colors.Dim);
-
-            PixelIcons.Draw(icon, new Rectangle(row.X + 11, row.Y, 20, row.Height), 2, color);
-            Gui.TextLeftCentered(name, new Rectangle(row.X + 43, row.Y, row.Width - 80, row.Height), color, Lettering.Name);
-
-            if (count > 0)
-                Gui.TextRight(count.ToString(), row.Right - 12, row.Y + (row.Height - Lettering.Small.Height) / 2f,
-                    selected ? Colors.OnAccent : Colors.Soft, Lettering.Small);
-
-            if (Gui.Click(row)) GoTo(id);
-        }
-
-        private void DrawMain(Rectangle area)
-        {
-            var sections = Shown();
-
-            var top = new Rectangle(area.X + Inset, area.Y + 12, area.Width - Inset * 2, Lettering.Title.Height);
-
-            var title = search.Text.Trim().Length > 0
-                ? "Resultados"
-                : (tab == FavoritesTab ? "Favoritos" : FeatureList.Tabs.First(found => found.Id == tab).Name);
-
-            var close = KeyNames.Describe(ToggleKey == null ? "None" : ToggleKey.ToBinding());
-            close = (close == KeyNames.Unbound ? "Esc" : close) + " fecha";
-
-            var closeWidth = (int) Lettering.Body.Measure(close) + 24;
-            var closeButton = new Rectangle(top.Right - closeWidth, top.Y + (top.Height - 30) / 2, closeWidth, 30);
-
-            Gui.TextLeftCentered(title, top, Colors.Text, Lettering.Title);
-
-            var active = FeatureList.Active().Count;
-            var status = (Main.netMode == 0 ? "Singleplayer, " : "Multiplayer, ") +
-                         (active == 1 ? "1 ligado" : active + " ligados");
-
-            var statusX = top.X + (int) Lettering.Title.Measure(title) + 14;
-            Gui.TextLeftCentered(status, new Rectangle(statusX, top.Y + 3, closeButton.X - statusX, top.Height), Colors.Dim);
-
-            if (Gui.Button(closeButton, close))
+            var close = CloseButton(top.Right, middle);
+            if (Gui.Button(close, CloseLabel()))
             {
                 Close();
                 return;
             }
 
-            var bodyTop = top.Bottom + 10;
-            var body = new Rectangle(top.X, bodyTop, top.Width, area.Bottom - 16 - bodyTop);
+            const string allOff = "Desligar tudo";
+            var offButton = new Rectangle(close.X - gap - ((int) Lettering.Body.Measure(allOff) + 24), close.Y, 0, close.Height);
+            offButton.Width = close.X - gap - offButton.X;
 
+            if (Gui.Button(offButton, allOff)) TurnAllOff();
+
+            var profile = "Perfil: " + Profiles.Names[Profiles.Current];
+            var profileWidth = Math.Min(220, (int) Lettering.Body.Measure(profile) + 24);
+            var profileButton = new Rectangle(offButton.X - gap - profileWidth, close.Y, profileWidth, close.Height);
+
+            if (Gui.Button(profileButton, profile)) GoTo(SettingsTab);
+
+            Gui.TextLeftCentered(Gui.Fit(Status(), profileButton.X - 16 - after, Lettering.Small),
+                new Rectangle(after, top.Y + 4, profileButton.X - 16 - after, top.Height), Colors.Dim, Lettering.Small);
+
+            // The tabs, with the search at the end of the row, over a plank.
+            var row = top.Bottom + 10;
+            var searchWidth = Math.Min(260, width / 4);
+            search.Draw(new Rectangle(top.Right - searchWidth, row + (TabHeight - Gui.RowHeight - 2) / 2, searchWidth,
+                Gui.RowHeight + 2));
+
+            DrawTopTabs(new Rectangle(x, row, width - searchWidth - 16, TabHeight));
+            Gui.Fill(new Rectangle(window.X, row + TabHeight, window.Width, 3), Colors.Frame);
+
+            if (!IsOpen) return;
+
+            var bodyTop = row + TabHeight + 3 + 12;
+            DrawBody(new Rectangle(x, bodyTop, width, window.Bottom - 16 - bodyTop));
+        }
+
+        private void DrawTopTabs(Rectangle area)
+        {
+            const int gap = 6, side = 16, icon = 20, iconGap = 8, countGap = 8;
+
+            var ids = new List<string> { FavoritesTab };
+            var names = new List<string> { "Favoritos" };
+            var icons = new List<string> { "star" };
+            var counts = new List<int> { Favorites.All.Count };
+
+            foreach (var found in FeatureList.Tabs)
+            {
+                ids.Add(found.Id);
+                names.Add(found.Name);
+                icons.Add(found.Icon);
+                counts.Add(FeatureList.CountActive(found));
+            }
+
+            var widths = new float[ids.Count];
+            var total = 0f;
+
+            for (var i = 0; i < ids.Count; i++)
+            {
+                widths[i] = (float) Math.Ceiling(side * 2 + icon + iconGap + Lettering.Name.Measure(names[i]) +
+                                                 (counts[i] > 0 ? countGap + Lettering.Small.Measure(counts[i].ToString()) : 0));
+                total += widths[i];
+            }
+
+            // On a small screen every tab gives up the same share, and long names are cut.
+            var room = area.Width - gap * (ids.Count - 1);
+            var shrink = total > room ? room / total : 1f;
+
+            var tabX = (float) area.X;
+
+            for (var i = 0; i < ids.Count; i++)
+            {
+                var sign = new Rectangle((int) tabX, area.Y, (int) Math.Ceiling(widths[i] * shrink), area.Height);
+                tabX += widths[i] * shrink + gap;
+
+                var selected = tab == ids[i] && search.Text.Length == 0;
+                var hovered = !selected && Gui.Hover(sign);
+
+                Gui.Fill(sign, selected ? Colors.Button : (hovered ? Colors.Frame : Colors.Tab));
+
+                // A sign hangs open at the bottom, onto the plank under it.
+                var rim = selected ? Colors.ButtonRim : Colors.Frame;
+                var thick = selected ? 2 : 1;
+                Gui.Fill(new Rectangle(sign.X, sign.Y, sign.Width, thick), rim);
+                Gui.Fill(new Rectangle(sign.X, sign.Y, thick, sign.Height), rim);
+                Gui.Fill(new Rectangle(sign.Right - thick, sign.Y, thick, sign.Height), rim);
+
+                var color = selected || hovered ? Colors.Text : TabText;
+
+                PixelIcons.Draw(icons[i], new Rectangle(sign.X + side, sign.Y, icon, sign.Height), 2, color);
+
+                var countText = counts[i] > 0 ? counts[i].ToString() : "";
+                var countWidth = countText.Length > 0 ? countGap + (int) Lettering.Small.Measure(countText) : 0;
+                var nameX = sign.X + side + icon + iconGap;
+                // Only cut when the tabs had to give up room: otherwise each one was made to fit its whole name.
+                var name = shrink < 1f ? Gui.Fit(names[i], sign.Right - side - countWidth - nameX, Lettering.Name) : names[i];
+
+                Lettering.Name.DrawOutlined(name, nameX, sign.Y + (sign.Height - Lettering.Name.Height) / 2f, color);
+
+                if (countText.Length > 0)
+                    Lettering.Small.Draw(countText, nameX + Lettering.Name.Measure(name) + countGap,
+                        sign.Y + (sign.Height - Lettering.Small.Height) / 2f, Colors.Soft);
+
+                if (Gui.Click(sign)) GoTo(ids[i]);
+            }
+        }
+
+        /// <summary>
+        /// The four corners of a box, moved in by a few pixels.
+        /// </summary>
+        private static Point[] Corners(Rectangle area, int inset)
+        {
+            return new[]
+            {
+                new Point(area.X + inset, area.Y + inset), new Point(area.Right - 1 - inset, area.Y + inset),
+                new Point(area.X + inset, area.Bottom - 1 - inset), new Point(area.Right - 1 - inset, area.Bottom - 1 - inset)
+            };
+        }
+
+        private string CloseLabel()
+        {
+            var close = KeyNames.Describe(ToggleKey == null ? "None" : ToggleKey.ToBinding());
+            return (close == KeyNames.Unbound ? "Esc" : close) + " fecha";
+        }
+
+        /// <summary>
+        /// Where the button that closes the menu goes, with its right side and its middle where they are given.
+        /// </summary>
+        private Rectangle CloseButton(int right, int middle)
+        {
+            var width = (int) Lettering.Body.Measure(CloseLabel()) + 24;
+            return new Rectangle(right - width, middle - 15, width, 30);
+        }
+
+        private static string Status()
+        {
+            var active = FeatureList.Active().Count;
+
+            return (Main.netMode == 0 ? "Singleplayer, " : "Multiplayer, ") + (active == 1 ? "1 ligado" : active + " ligados");
+        }
+
+        private void DrawBody(Rectangle body)
+        {
             switch (page)
             {
                 case Page.Picker:
@@ -225,7 +324,7 @@ namespace TranscendPlugins.Shared.UI
                     var whole = Body;
 
                     if (whole != null) whole.Draw(body, wheelNotches);
-                    else DrawSections(sections, body);
+                    else DrawSections(Shown(), body);
                     break;
             }
         }
@@ -239,14 +338,14 @@ namespace TranscendPlugins.Shared.UI
 
             const int side = 20, edge = 9;
 
-            var lines = Gui.Wrap(message, window.Width - SidebarWidth - 100, Lettering.Name);
+            var lines = Gui.Wrap(message, pageArea.Width - 100, Lettering.Name);
             var width = (int) lines.Max(line => Lettering.Name.Measure(line)) + side * 2;
             var height = lines.Count * Lettering.Name.Height + edge * 2;
 
-            var box = new Rectangle(window.X + SidebarWidth + (window.Width - SidebarWidth - width) / 2,
-                window.Bottom - 20 - height, width, height);
+            var box = new Rectangle(pageArea.X + (pageArea.Width - width) / 2, window.Bottom - 20 - height, width, height);
 
             Gui.Fill(box, Colors.Accent);
+            Gui.Border(box, Colors.Frame, 2);
 
             for (var i = 0; i < lines.Count; i++)
                 Gui.TextCentered(lines[i], new Rectangle(box.X, box.Y + edge + i * Lettering.Name.Height, box.Width,
@@ -410,7 +509,7 @@ namespace TranscendPlugins.Shared.UI
             if (draw)
             {
                 Gui.Notched(area, Colors.Card);
-                Lettering.Name.Draw(section.Name, x, y, Colors.Soft);
+                Lettering.Name.DrawOutlined(section.Name, x, y, Colors.Soft);
 
                 if (section.Solo)
                     DrawTag("só solo", x + (int) Lettering.Name.Measure(section.Name) + 8, y, Lettering.Name.Height,
@@ -649,9 +748,9 @@ namespace TranscendPlugins.Shared.UI
 
             var conflicted = !waiting && hotkey != null && (Loader.HasConflicts(hotkey) || Loader.HasGameConflicts(hotkey));
 
-            Gui.Fill(area, waiting ? Colors.Accent : Colors.Back);
-            Gui.Border(area, waiting || hovered ? Colors.Accent : (conflicted ? Gui.TextWarn : Colors.Line));
-            Gui.TextCentered(label, area, waiting ? Colors.OnAccent : (hovered ? Colors.Text : Colors.Dim), Lettering.Small);
+            Gui.Fill(area, waiting ? Colors.Accent : Colors.Tab);
+            Gui.Border(area, waiting || hovered ? Colors.Soft : (conflicted ? Gui.TextWarn : Colors.ButtonRim));
+            Gui.TextCentered(label, area, waiting ? Colors.OnAccent : (hovered ? Colors.Text : Colors.Soft), Lettering.Small);
 
             if (hovered)
                 Gui.Tooltip((conflicted ? SettingEditor.DescribeConflicts(hotkey) + "\n" : "") +

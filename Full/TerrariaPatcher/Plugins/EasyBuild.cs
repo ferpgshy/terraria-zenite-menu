@@ -374,7 +374,7 @@ namespace TranscendPlugins
                     return;
                 }
 
-                Gui.BeginFrame();
+                Gui.BeginFrame("construir");
                 DrawBar();
                 DrawSize();
                 Gui.EndFrame();

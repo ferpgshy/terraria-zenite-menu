@@ -6,8 +6,7 @@ using Terraria.ID;
 namespace TranscendPlugins
 {
 #if LIGHT
-    [PluginDescription("Shows without any items what some of them are carried around for. Information shows " +
-                       "everything the Cell Phone does, and HiddenThings shows wires and echo blocks.")]
+    [PluginDescription("Shows wires and echo blocks without the items that show them.")]
 #else
     [PluginDescription("Gives you without any items what some of them are carried around for. Information shows " +
                        "everything the Cell Phone does, HiddenThings shows wires and echo blocks, MaximumLuck keeps " +

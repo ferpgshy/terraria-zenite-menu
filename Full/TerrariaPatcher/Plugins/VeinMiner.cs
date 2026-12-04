@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 using PluginLoader;
@@ -13,10 +14,33 @@ namespace TranscendPlugins
                        "it as tile removal spam.")]
     public class VeinMiner : PluginBase, IPluginUpdate, IPluginPlayerPickTile
     {
-        [SettingRange(1, 10000)]
-        [SettingDescription("The most blocks one swing will mine out of a single vein.")]
-        private static readonly Setting<int> MaxBlocks = 300;
+#if LIGHT
+        // Enough for any ore vein, too few to clear the ground in the light version.
+        private const int MostBlocks = 60;
+        private const int DefaultBlocks = 40;
+#else
+        private const int MostBlocks = 10000;
+        private const int DefaultBlocks = 300;
+#endif
 
+        [SettingRange(1, MostBlocks)]
+        [SettingDescription("The most blocks one swing will mine out of a single vein.")]
+        private static readonly Setting<int> MaxBlocks = DefaultBlocks;
+
+        /// <summary>
+        /// The limit, held to this version's most, for a value saved by the full version.
+        /// </summary>
+        private static int Most
+        {
+            get { return Math.Max(1, Math.Min(MaxBlocks.Value, MostBlocks)); }
+        }
+
+#if LIGHT
+        // In the light version a vein always stays within your reach, the one set in Alcance para construir, and
+        // always costs mana.
+        private static readonly bool RangeLimit = true;
+        private static readonly bool RequireMana = true;
+#else
         /// <summary>
         /// Limits a vein to the distance you could mine it by hand.
         /// </summary>
@@ -28,6 +52,7 @@ namespace TranscendPlugins
         /// </summary>
         [SettingDescription("Charges mana per block, less with a better pickaxe.")]
         private static readonly Setting<bool> RequireMana = false;
+#endif
 
         [SettingIds(typeof(TileID))]
         [SettingDescription("The tiles a swing mines the whole vein of.")]
@@ -138,7 +163,7 @@ namespace TranscendPlugins
         {
             var budget = Main.netMode == 0 ? BlocksPerTickInSinglePlayer : BlocksPerTickInMultiplayer;
 
-            while (budget-- > 0 && queue.Count > 0 && mined < MaxBlocks)
+            while (budget-- > 0 && queue.Count > 0 && mined < Most)
             {
                 var point = queue.Dequeue();
 
@@ -162,7 +187,7 @@ namespace TranscendPlugins
                 Spread(player, point.X, point.Y);
             }
 
-            if (queue.Count == 0 || mined >= MaxBlocks) Stop();
+            if (queue.Count == 0 || mined >= Most) Stop();
         }
 
         /// <summary>

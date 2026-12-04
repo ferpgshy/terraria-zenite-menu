@@ -1,105 +1,127 @@
-# Terraria Mod Menu
+<div align="center">
 
-Um mod menu em português para o **Terraria 1.4.6.2** da Steam, sem tModLoader. Vem em duas versões:
+# ⚔️ Zênite
 
-| | **Light** | **Full** |
+**O mod menu em português para Terraria 1.4.6.2, sem tModLoader.**
+
+Duas edições, um clique para instalar, e o seu Terraria da Steam continua sendo o Terraria da Steam.
+
+[![Versão](https://img.shields.io/github/v/release/ferpgshy/terraria-zenite-menu?label=vers%C3%A3o&color=d4a92a)](https://github.com/ferpgshy/terraria-zenite-menu/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/ferpgshy/terraria-zenite-menu/total?label=downloads&color=5fae3a)](https://github.com/ferpgshy/terraria-zenite-menu/releases)
+[![Terraria](https://img.shields.io/badge/Terraria-1.4.6.2-3f5297)](https://store.steampowered.com/app/105600/Terraria/)
+[![Licença](https://img.shields.io/badge/licen%C3%A7a-GPL--3.0-7a4f24)](LICENSE)
+
+</div>
+
+---
+
+## Escolha a sua edição
+
+| | 🌿 **Light** | ✨ **Full** |
 |---|---|---|
-| Para quem quer | Facilitar sem estragar o jogo | Todas as opções |
-| O que tem | Construção, veios inteiros, alcance, lixo automático, o Guia do jogo, informações na tela e atalhos | Tudo do Light, mais combate, sobrevivência, itens, movimento, teletransporte, eventos e chefes |
-| Dá poder, itens ou dinheiro? | Não | Sim |
-| Plugins | 16 | 70 |
-| Baixar | ⬇️ [**Light**](https://github.com/ferpgshy/terraria-mod-menu-lite/releases/latest/download/terraria-mod-menu-lite.zip) | ⬇️ [**Full**](https://github.com/ferpgshy/terraria-mod-menu-lite/releases/latest/download/terraria-mod-menu-full.zip) |
+| **A ideia** | Tirar a chatice sem tirar o desafio | Poder absoluto |
+| **O visual** | Floresta: o painel azul do jogo numa moldura de madeira | Divino: céu noturno, moldura de ouro e as cores dos quatro Pilares |
+| **Dá poder, itens ou dinheiro?** | Não. Nunca dá mais do que um item do próprio jogo daria | Sim, tudo |
+| **Cria itens, inimigos ou moradores?** | Não | Sim |
+| **Teletransporte** | Só voltar para casa, voltar onde saiu e ir até um aliado | Para onde quiser |
+| **Plugins** | 18 | 74 |
+| **Baixar** | ⬇️ [**Zênite Light**](https://github.com/ferpgshy/terraria-zenite-menu/releases/latest/download/terraria-zenite-menu-light.zip) | ⬇️ [**Zênite Full**](https://github.com/ferpgshy/terraria-zenite-menu/releases/latest/download/terraria-zenite-menu-full.zip) |
 
-Escolha **uma** das duas. Na primeira vez, **todas as trapaças do menu começam desligadas**, e você liga só o que quiser. No Full, duas opções do instalador já vêm marcadas (veja o passo 5).
+Na primeira vez, **todas as trapaças começam desligadas**: você liga só o que quiser. Dá para trocar de edição quando quiser, e cada uma guarda os seus próprios ajustes.
 
-O mod usa o [TerrariaPatcher](https://github.com/TerrariaPatcher/TerrariaPatcher), que prepara o Terraria que você já tem. **Nenhum arquivo do jogo vem nos pacotes.**
+---
 
-## O que você precisa
+## ✨ Destaques
 
-- Windows 10 ou 11.
-- Terraria **1.4.6.2** da Steam. A versão aparece na tela inicial do jogo. Em outras versões, o mod pode não funcionar.
-- [.NET Framework 4.8.1](https://dotnet.microsoft.com/pt-br/download/dotnet-framework/net481). Se o programa não abrir, instale o "Runtime".
+**📜 Missões.** O Terraria não diz o que fazer a seguir. O Zênite diz. São 67 missões, da primeira casa até o Senhor da Lua, numa janela com o visual do próprio jogo. Ela abre pelo livro ao lado da sua barra de itens. Você escolhe o formato: a história com missões paralelas, só a história, ou a lista livre. No Full, cada missão dá uma recompensa.
 
-## Como instalar
+**📦 Pilha Rápida.** Escolha os baús de cada uma das 14 categorias (armas, poções, blocos, minérios e as outras) e guarde o inventário inteiro com um botão, ao lado da lixeira. Cada baú mostra o ícone da categoria dele. Depois de guardar, o jogo organiza cada baú. O Light guarda nos baús a até uns 37 blocos de você, o mesmo alcance do botão do jogo. O Full guarda de qualquer lugar do mundo, e pode guardar sozinho o que você pega do chão.
 
-**Já usa este mod ou outro menu do TerrariaPatcher?** Leia primeiro [Atualizar ou trocar de versão](#atualizar-ou-trocar-de-versão).
-
-1. **Feche o Terraria e faça uma cópia dos seus personagens e mundos.** Os salvos no PC ficam em `Documentos\My Games\Terraria`. Os que estão na nuvem da Steam não ficam nessa pasta.
-2. **Baixe a versão que você escolheu** e extraia o `.zip` numa pasta comum, como a Área de Trabalho. **Não extraia dentro da pasta do Terraria.**
-3. Entre na pasta `TerrariaPatcher` e abra o **`TerrariaPatcher.exe`**. O Windows vai pedir permissão de administrador, porque o programa precisa alterar a pasta do jogo.
-   - Se aparecer um aviso de que existe uma versão nova (*"... is available. Would you like to automatically update?"*), clique em **Não**. Essa atualização troca os plugins deste menu pelos originais.
-   - Se o Windows ou o antivírus mostrar um alerta, leia [Segurança](#segurança) antes de continuar.
-4. Em **Terraria's location**, veja se o caminho termina em `Terraria.exe`. O programa costuma achar sozinho. Se o caminho estiver vazio, ou se depois aparecer *Terraria path needs to point at a valid executable.*, clique no botão ao lado do caminho e escolha o `Terraria.exe` na pasta do jogo. O caminho normal é:
-   ```
-   C:\Program Files (x86)\Steam\steamapps\common\Terraria\Terraria.exe
-   ```
-5. **Não mude as opções.** Elas já vêm prontas:
-   - **Light:** só **Plugin support** marcado.
-   - **Full:** **Plugin support** e mais duas opções, que você pode desmarcar. **Unlock All Accessory Slots** libera todos os espaços de acessório. **Always Allow Respawn Skip** deixa pular a espera para renascer, mesmo com perigo por perto.
-6. Clique em **Patch & Save**. Na janela que abrir, deixe a pasta do Terraria e o nome `Terraria.exe` e clique em **Salvar**.
-7. Responda às perguntas que aparecerem:
-
-   | Pergunta | Resposta |
-   |---|---|
-   | *Would you like to restore your backup before patching?* | **Sim**, para partir do jogo original. Mas se a pergunta tiver um **WARNING**, clique em **Não**: o backup é de outra versão do jogo, e restaurar ele mudaria a versão do seu Terraria. |
-   | *Would you like to backup the existing file?* | **Sim.** Guarda o jogo atual como `Terraria.exe.bak`. |
-
-8. Na janela **Plugins**, deixe tudo marcado e clique em **Sync**.
-   - *Delete ...?* quer dizer que você já tinha outro plugin instalado. Se ele não for seu, clique em **Sim** para apagar.
-9. Quando aparecer **Done.**, feche o programa e abra o Terraria pela Steam.
-
-## Como usar
-
-Entre em um mundo e aperte **Insert** para abrir ou fechar o menu. Se preferir, digite `/menu` no chat.
-
-- Ligue as funções no switch. Algumas têm opções embaixo, e cada uma tem uma explicação curta.
-- Para ligar uma função com uma tecla, clique no **+** ao lado dela e aperte a tecla. **Esc** remove a tecla.
-- Clique na estrela para pôr uma função nos **Favoritos**. Em **Ajustes**, dá para salvar perfis, mudar a cor e trocar a tecla do menu.
-- Tudo fica salvo.
-
-### Construir fácil (Light e Full)
-
-1. Segure um bloco, uma plataforma ou uma parede e ligue **Construir → Construir fácil**.
-2. Escolha a forma na barra de baixo: livre, balde, retângulo, círculo, escada, andares, quartos e outras. O **balde** marca um espaço fechado inteiro, bom para colocar parede no fundo.
-3. Arraste com o botão esquerdo para marcar. **Verde** é onde vai entrar bloco e **roxo** é parede. O que está em **amarelo** fica como está.
-4. Clique na área marcada para construir. O botão direito limpa a marcação ou cancela enquanto você arrasta.
-5. **Desfazer** tira o que você construiu por último e devolve os itens. No Full, o que foi trocado com **Trocar o que já existe** não volta.
-
-Cada bloco gasta um item seu, e você não precisa estar perto. Em servidores de outras pessoas, a construção é lenta para você não ser expulso.
-
-### Guia (Light e Full)
-
-A aba **Guia** do menu tem sete livros, com busca e categorias, que leem os dados do próprio jogo:
+**📖 Guia.** Sete livros com busca, que leem os dados do próprio jogo:
 
 | Livro | O que mostra |
 |---|---|
 | **Receitas** | Todos os itens, com a receita, a estação, para que mais servem e de onde mais vêm |
 | **Bestiário** | Vida, defesa, dano, onde aparece e o que cada criatura solta, com a chance |
-| **Progressão** | Chefes e eventos na ordem, o que já foi vencido neste mundo, como chamar cada um e o próximo passo |
+| **Progressão** | Chefes e eventos na ordem, o que já foi vencido neste mundo e o próximo passo |
 | **Poções** | Poções, frascos e comidas: o efeito, quanto dura, o tempo que falta e como fazer |
-| **Pesca** | Onde pescar cada item e a raridade, o seu poder de pesca e o peixe que o Pescador quer hoje |
-| **Moradores** | Como trazer cada um, do que gosta e o que odeia, se está feliz agora e o que vende agora |
+| **Pesca** | Onde pescar cada item, o seu poder de pesca e o peixe que o Pescador quer hoje |
+| **Moradores** | Como trazer cada um, do que gosta e o que odeia, se está feliz e o que vende agora |
 | **Equipamentos** | Armaduras, asas e acessórios, com a defesa, o que fazem e o bônus do conjunto |
 
-Clique em qualquer item para ver a receita dele. Também dá para digitar `/receita` e o nome do item no chat, ou escolher uma tecla que abre a receita do item embaixo do mouse.
+**🧱 Construir fácil.** Segure um bloco ou uma parede e escolha a forma: livre, balde, retângulo, círculo, escada, andares, quartos e outras. Arraste para marcar, clique para construir, e desfaça se não gostar. Cada bloco gasta um item seu.
 
-## O que tem no Light
+**🛠️ Janela de criação.** O inventário já abre com a janela de criação nova do jogo, em vez da lista em coluna. É só desligar em **Itens → Criação** se preferir a lista.
+
+---
+
+## 🚀 Como instalar
+
+**Você precisa de:** Windows 10 ou 11 e o Terraria **1.4.6.2** da Steam. A versão aparece na tela inicial do jogo.
+
+1. **Feche o Terraria.**
+2. **Baixe a edição** que você escolheu e extraia o `.zip` numa pasta comum, como a Área de Trabalho. Não extraia dentro da pasta do Terraria.
+3. Abra a pasta extraída e dê dois cliques em **`Instalar ou atualizar.bat`**. O Windows vai pedir permissão de administrador, porque o instalador mexe na pasta do jogo.
+4. Pronto. O instalador faz o resto sozinho e abre o jogo no final.
+
+O que ele faz por você:
+
+- 🔎 Acha o Terraria em qualquer disco, mesmo numa biblioteca da Steam fora do `C:`. Se não achar, pede para você mostrar a pasta.
+- 💾 Antes de mexer em qualquer coisa, guarda uma cópia dos seus personagens e mundos em `Documentos\My Games\Terraria\Backup do mod menu`. Só as 5 cópias mais novas ficam.
+- 🧩 Parte sempre do `Terraria.exe` original, aplica o patch e copia os plugins.
+- ▶️ Deixa o botão **Jogar** da Steam já abrindo o jogo com o mod. Para isso, ele pergunta se pode fechar e reabrir a Steam. Também cria o atalho **Terraria com mod** na Área de Trabalho.
+
+Nenhuma janela preta fica aberta: se algo der errado, aparece uma caixa de aviso do Windows dizendo o que foi.
+
+<details>
+<summary><b>Instalar sem o .bat, pelo TerrariaPatcher</b></summary>
+
+1. Feche o Terraria e faça uma cópia de `Documentos\My Games\Terraria`.
+2. Na pasta extraída, entre em `TerrariaPatcher` e abra o `TerrariaPatcher.exe`. Se ele oferecer uma atualização, clique em **Não**, porque ela troca os plugins do Zênite pelos originais.
+3. Confira se **Terraria's location** termina em `Terraria.exe`. O caminho normal é `C:\Program Files (x86)\Steam\steamapps\common\Terraria\Terraria.exe`.
+4. Não mude as opções. No Full, **Unlock All Accessory Slots** e **Always Allow Respawn Skip** já vêm marcadas, e você pode desmarcar.
+5. Clique em **Patch & Save** e salve como `Terraria.exe` na pasta do jogo.
+6. *Would you like to restore your backup before patching?* **Sim**, a não ser que a pergunta tenha um **WARNING**: aí é **Não**. *Would you like to backup the existing file?* **Sim**.
+7. Na janela **Plugins**, deixe tudo marcado e clique em **Sync**. Quando aparecer **Done.**, abra o jogo pela Steam.
+
+</details>
+
+---
+
+## 🎮 Como usar
+
+Entre num mundo e aperte **Insert** para abrir ou fechar o menu, ou digite `/menu` no chat.
+
+- Ligue as funções no switch. Cada uma tem uma explicação curta, e algumas têm opções embaixo.
+- Clique na caixinha ao lado de uma função para dar uma tecla a ela. **Esc** tira a tecla.
+- A estrela põe a função nos **Favoritos**.
+- Em **Ajustes** ficam os perfis, a cor do menu e a tecla que abre o menu. Tudo fica salvo.
+
+| Onde | O que abre |
+|---|---|
+| **Insert** ou `/menu` | O menu Zênite |
+| Livro ao lado da barra de itens, ou `/missoes` | As missões |
+| Baú e placa ao lado da lixeira, com o inventário aberto | Guardar e configurar a Pilha Rápida |
+| `/receita <item>` | A receita de um item |
+| `/aliado` | Ir até o próximo aliado do seu time, no multiplayer |
+
+---
+
+## 🌿 O que tem no Light
 
 | Aba | Funções |
 |---|---|
-| **Construir** | Construir fácil, blocos e paredes instantâneos, alcance para construir (1 a 300 blocos a mais), puxar itens de longe (até 15 blocos a mais), minerar o veio inteiro e uso automático |
-| **Jogador** | Lanterna no cursor e no personagem, com força e tamanho, informações na tela (as do Telefone Celular) e ver fios e blocos ocultos |
-| **Itens** | Lixo automático (os itens da sua lista vão direto para o lixo quando você pega), Guia portátil e Dríade com todas as sementes |
-| **Combate** | Explosões sem estragos (não quebram blocos) e Arma de Areia sem sujeira |
-| **Mundo** *(só singleplayer)* | Moradores chegam rápido e parar a infecção |
-| **Viagem** | Voltar onde saí |
-| **Ajustes** | Voltar para casa com o seu espelho ou poção, Pilha Rápida, trocar armadura, acessórios e munição, perfis, cor do menu e abertura rápida |
+| **Construir** | Construir fácil, blocos e paredes na hora, minerar o veio inteiro (10 a 60 blocos, dentro do seu alcance e gastando mana), alcance para construir (1 a 10 blocos a mais) e puxar itens de longe (1 a 9 blocos a mais) |
+| **Itens** | Lixo automático, Guia portátil, Dríade com todas as sementes, janela de criação e Pilha Rápida |
+| **Jogador** | Lanterna no cursor, uso automático, explosões que não quebram blocos, Arma de Areia sem sujeira, voltar onde saiu e ir até um aliado |
+| **Guia** | Os sete livros |
+| **Ajustes** | Voltar para casa com o seu espelho ou poção, trocar armadura, acessórios e munição, perfis e cor do menu |
 
-O alcance também vale para baús, portas e moradores.
+Os limites do Light foram calculados para nunca passar do que um item ou uma poção do jogo daria.
 
-## O que tem no Full
+## ✨ O que tem no Full
 
-Tudo do Light, sem os limites dele, e mais:
+Tudo do Light, sem os limites, e mais:
 
 | Aba | Exemplos |
 |---|---|
@@ -107,71 +129,64 @@ Tudo do Light, sem os limites dele, e mais:
 | **Movimento** | Velocidade, voo infinito, pulos, sem dano de queda, atravessar blocos e andar sobre líquidos |
 | **Combate** | Multiplicar dano, sempre crítico, mais tiros, tiros teleguiados, armas maiores, munição infinita, lacaios e sentinelas extras |
 | **Itens** | Pegar qualquer item, itens infinitos, itens raros garantidos, criação livre, duplicar itens, melhores prefixos e preços menores |
-| **Construir** | Quebrar fácil, trocar blocos e paredes com o Construir fácil, quebrar com um golpe (picareta, machado e martelo) e velocidade máxima |
+| **Construir** | Quebrar fácil, trocar blocos e paredes, quebrar com um golpe e velocidade máxima |
 | **Mundo** | Hora do dia, clima, eventos, invasões, moradores imortais, plantas rápidas e menu do modo Jornada |
 | **Inimigos** | Hit kill, aura da morte, vida e velocidade dos inimigos, dificuldade, menos inimigos e invocar criaturas |
 | **Chefes** | 30 chefes: invocar no lugar e na hora certos, ou só ir até lá |
-| **Viagem** | Ir até o cursor, revelar o mapa, localizar minérios e outras coisas no mapa, e mais destinos no Telefone Celular |
+| **Viagem** | Ir até o cursor, revelar o mapa, achar minérios e outras coisas no mapa, ir até um aliado e mais destinos no Telefone Celular |
 
-### Antes de usar o Full
+> [!WARNING]
+> **Comece o Full com um personagem e um mundo de teste.** Muita coisa não dá para desfazer, como quebrar uma área, começar eventos e vencer chefes. Desligue a **Aura da morte** antes de chamar um chefe. Vencer a **Parede de Carne** começa o Modo Difícil para sempre, e **não use teletransporte nessa luta**.
 
-- **Comece com um personagem e um mundo de teste.** Muitas funções não dão para desfazer, como quebrar uma área, começar eventos e vencer chefes.
-- **Quebrar fácil:** os itens vão para o inventário. Baús e o que guarda itens sempre ficam. Com **Blocos protegidos** desligado, também ficam o Calabouço, o Templo, as colmeias, placas, lápides, sensores e blocos que seguram lava.
-- **Localizar no mapa:** para ir até um ícone, clique nele com o botão direito no mapa em tela cheia.
-- **Chefes:** desligue a **Aura da morte** antes, porque ela mata o chefe na hora. Vencer a **Parede de Carne** começa o Modo Difícil para sempre. **Não use teletransporte nessa luta**, pois pode matar você na hora. Vencer o **Cultista** traz as quatro colunas.
+---
 
-## No multiplayer
+## 🔄 Atualizar, trocar de edição e atualizações da Steam
 
-- O mod só muda o seu jogo, e os outros jogadores não precisam instalar. Mesmo assim, o que você constrói, quebra ou invoca muda o mundo de todos.
-- **Criar e Jogar conta como multiplayer.** No menu, **só solo** quer dizer que a função só funciona no singleplayer, e **parcial** quer dizer que no multiplayer ela faz só uma parte do que faz no singleplayer. Fazer as funções só solo valerem para o host precisa de um patch no servidor do jogo, que ainda não vem nos pacotes.
-- Alguns pedidos ao servidor mudam o jogo de **todo mundo**. No Full, é o caso da hora do dia, da chuva, dos eventos e dos chefes que precisam da noite.
-- Nas funções com **cuidado**, leia a explicação antes de ligar. Algumas podem fazer você ser expulso de servidores com `secure=1`.
+- **Versão nova do Zênite:** baixe e rode o `Instalar ou atualizar.bat` dela. Não precisa apagar nada antes.
+- **Trocar entre Light e Full:** rode o `.bat` da outra edição. Os ajustes, as missões e os baús da edição que sai ficam guardados em `Ajustes do mod`, na pasta do jogo, e voltam quando você trocar de novo.
+- **A Steam atualizou o Terraria:** clique em **Jogar** normalmente. O Zênite percebe que a Steam tirou o mod e põe de volta antes de abrir o jogo. Numa versão nova do Terraria, ele primeiro testa o patch e todos os plugins numa cópia. Se algo não funcionar, o jogo abre sem o mod, e nada é estragado. Aí é só esperar uma versão nova daqui.
+
+---
+
+## 🌐 No multiplayer
+
+- Só você precisa do mod. Mas o que você constrói, quebra ou invoca muda o mundo de todos.
+- **Criar e Jogar também conta como multiplayer.** No menu, **só solo** quer dizer que a função só funciona no singleplayer, e **parcial** que no multiplayer ela faz só uma parte.
+- No Full, a hora do dia, a chuva, os eventos e alguns chefes mudam o jogo de **todo mundo**.
+- Funções marcadas com **cuidado** podem fazer você ser expulso de servidores com `secure=1`. Leia a explicação antes de ligar.
 - Em servidores de outras pessoas, **pergunte antes** se pode usar. Servidores com proteção própria, como os de TShock, podem bloquear funções ou expulsar você.
 
-## Atualizar ou trocar de versão
+---
 
-Faça isto antes de instalar para atualizar o mod ou trocar entre Light e Full:
-
-1. Feche o Terraria.
-2. Na pasta do jogo, apague a pasta **`Plugins`**. Se você usa outros plugins, guarde uma cópia deles. Seus ajustes ficam em outro arquivo e continuam salvos.
-3. Na Steam, verifique a integridade dos arquivos do Terraria, como no passo 2 de [Como remover](#como-remover). Depois, apague o `Terraria.exe.bak` da pasta do jogo, se existir. Assim a instalação começa do jogo original, e não de um que já tem patch.
-4. Siga o [passo a passo](#como-instalar) com a nova versão.
-
-**Se você usava o Lite antigo, de duas funções:** ligue de novo o **Alcance para construir** em **Construir**. Agora ele passa mesmo do limite de 20 blocos do jogo. O veio continua como estava.
-
-## Quando o Terraria atualizar
-
-A atualização troca o `Terraria.exe`, e o menu para de abrir. **Não use este pacote em uma versão diferente da 1.4.6.2.** Veja se já saiu uma versão nova aqui ou espere sair.
-
-Se a Steam restaurar os arquivos e o jogo continuar na **1.4.6.2**, é só instalar de novo.
-
-## Como remover
+## 🧹 Como remover
 
 1. Feche o Terraria.
-2. Na Steam, clique com o botão direito no Terraria e vá em **Propriedades → Arquivos instalados → Verificar integridade dos arquivos do jogo**. A Steam baixa o `Terraria.exe` original.
-3. Na pasta do Terraria, apague a pasta `Plugins` e os arquivos `PluginLoader.XNA.dll`, `PluginLoader.log`, `Plugins.ini`, `ZeniteMenu.ini`, `ZeniteMenu.log`, `ItemConfig.ini` e `Terraria.exe.bak`, se existirem. Se você usa outros plugins do TerrariaPatcher, eles também serão removidos.
-4. Se quiser, apague também a pasta `%LOCALAPPDATA%\TerrariaPatcher`. É onde o carregador de plugins guarda cópias de dois arquivos do jogo.
+2. Na Steam, clique com o botão direito no Terraria → **Propriedades → Geral** e **apague a linha das Opções de inicialização**. Sem isso, o botão Jogar para de abrir o jogo.
+3. Ainda em **Propriedades**, vá em **Arquivos instalados → Verificar integridade dos arquivos do jogo**. A Steam baixa o `Terraria.exe` original.
+4. Na pasta do Terraria, apague as pastas `Plugins`, `Mod menu` e `Ajustes do mod`, e os arquivos `PluginLoader.XNA.dll`, `PluginLoader.log`, `Plugins.ini`, `ZeniteMenu.ini`, `ZeniteMenu.log`, `ItemConfig.ini`, `ZeniteEdicao.txt` e `Terraria.exe.bak`, se existirem.
+5. Apague o atalho **Terraria com mod** da Área de Trabalho e, se quiser, a pasta `%LOCALAPPDATA%\TerrariaPatcher`.
 
-## Se algo der errado
+Seus personagens e mundos não são apagados. As cópias de segurança continuam em `Documentos\My Games\Terraria\Backup do mod menu`.
+
+---
+
+## 🩹 Se algo der errado
 
 | Problema | O que fazer |
 |---|---|
-| *An error occurred, you possibly have already patched this exe or it is an incompatible version.* | Confira se o jogo está na 1.4.6.2. Se estiver, verifique a integridade dos arquivos pela Steam e instale de novo. |
-| *Do not run TerrariaPatcher from within your Terraria installation folder.* | Coloque a pasta extraída fora da pasta do Terraria. |
-| *... is in use. Please close Terraria then hit OK.* | Feche o Terraria e clique em **OK**. |
-| O menu não abre com **Insert** | Entre em um mundo e digite `/menu` no chat. Se não abrir, confira se o Terraria atualizou, repita a instalação e veja o passo 8. |
+| O menu não abre com **Insert** | Entre num mundo e digite `/menu`. Se não abrir, rode o `.bat` de novo com o jogo fechado. |
 | Uma função não faz nada | Veja se ela tem a marca **só solo** e se o menu pede para reiniciar o jogo. |
-| *Your Terraria\Plugins folder is missing.* | Abra o `TerrariaPatcher.exe`, clique em **Sync Plugins Only** e depois em **Sync**. |
-| *These plugins failed to compile and were skipped* | Faça o que está em [Atualizar ou trocar de versão](#atualizar-ou-trocar-de-versão) e instale de novo. Se a mensagem voltar, envie o `PluginLoader.log` como na linha abaixo. |
-| Uma mensagem manda ver o `ZeniteMenu.log` ou o `PluginLoader.log` | Abra esse arquivo na pasta do Terraria e envie o texto em [Issues](https://github.com/ferpgshy/terraria-mod-menu-lite/issues). Antes, apague qualquer informação pessoal, como o seu nome de usuário do Windows. |
+| O instalador avisou de um erro | O que ele fez fica em `%TEMP%\terraria-mod-menu-atualizar.log`. |
+| *These plugins failed to compile and were skipped* | Rode o `.bat` de novo. Se voltar, envie o `PluginLoader.log` da pasta do jogo. |
+| Uma mensagem manda ver o `ZeniteMenu.log` ou o `PluginLoader.log` | Abra o arquivo na pasta do Terraria e envie o texto em [Issues](https://github.com/ferpgshy/terraria-zenite-menu/issues). Antes, apague qualquer informação pessoal, como o seu nome de usuário do Windows. |
 
-## Segurança
+---
 
-Os programas da pasta `TerrariaPatcher` são cópias sem alteração do [pacote oficial 1.4.0.2](https://github.com/TerrariaPatcher/TerrariaPatcher/blob/9003fb2713a88cd819929dfac2c92ed4ae1833a1/TerrariaPatcher.public.zip), feito para a 1.4.6.1. Aqui, ele também aplicou o patch na 1.4.6.2 sem erros. Só o `TerrariaPatcher.ini` e os plugins foram preparados para estas versões.
+## 🔒 Segurança
 
-Os plugins são arquivos de texto, e você pode ler o código todo: [`Light`](https://github.com/ferpgshy/terraria-mod-menu-lite/tree/main/Light/TerrariaPatcher/Plugins) e [`Full`](https://github.com/ferpgshy/terraria-mod-menu-lite/tree/main/Full/TerrariaPatcher/Plugins).
+**Nenhum arquivo do jogo vem nos pacotes.** O Zênite prepara o Terraria que você já tem.
 
-No Full, o **Menu do modo Jornada** muda uma parte do jogo na memória enquanto ele roda, e só quando você liga essa função. Alguns antivírus podem desconfiar disso.
+Os programas da pasta `TerrariaPatcher` são cópias sem alteração do [pacote oficial 1.4.0.2](https://github.com/TerrariaPatcher/TerrariaPatcher/blob/9003fb2713a88cd819929dfac2c92ed4ae1833a1/TerrariaPatcher.public.zip). O instalador `.bat` e o `atualizar.ps1` são texto, e os plugins também: dá para ler tudo em [`Light`](Light) e [`Full`](Full). No Full, o **Menu do modo Jornada** muda uma parte do jogo na memória enquanto ele roda, e só quando você liga essa função. Alguns antivírus podem desconfiar disso.
 
 Para conferir os programas, abra o PowerShell na pasta `TerrariaPatcher`, rode o comando abaixo e compare com a tabela:
 
@@ -186,15 +201,32 @@ Get-FileHash *.exe, *.dll | Format-Table Hash, @{ n = 'Arquivo'; e = { Split-Pat
 | `Mono.Cecil.dll` | `C41BDB9FFD3C5F6E17D2382C1012D73703E035E3F1100245FDD4E08C8DC6EB5B` |
 | `Mono.Cecil.Rocks.dll` | `842E09959084EDA733AAB1A5354D7AF79E29594F4D8B91C8792103E5C755ED9B` |
 
-Se algum código for diferente, **não abra o programa** e baixe de novo. Se os códigos baterem e ainda houver um alerta, você decide se quer continuar. Não desative o antivírus.
+Se algum código for diferente, **não abra o programa** e baixe de novo. Não desative o antivírus.
 
-## Créditos e licença
+---
 
-- **[TerrariaPatcher](https://github.com/TerrariaPatcher/TerrariaPatcher):** criado por Doug. Dele vêm o instalador, o carregador de plugins e a base do menu. Veja também o [tópico oficial](https://forums.terraria.org/index.php?threads/1-4-6-1-terrariapatcher-plugins-and-more.151043/).
-- **Plugins originais:** criados por várias pessoas. Os autores de cada um estão em [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
-- **[Mono.Cecil](https://github.com/jbevain/cecil):** criado por Jb Evain e usado pelo instalador.
-- **Nestas versões:** menu em português, funções novas, correções, opções já configuradas e tutorial.
+## 📁 O que tem aqui
 
-O TerrariaPatcher tem um arquivo de licença MIT, que está em [LICENSE](LICENSE). As outras licenças e os créditos estão em [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+```text
+Light/                      a edição Light, igual ao que vai no zip
+  Instalar ou atualizar.bat
+  atualizar.ps1
+  TerrariaPatcher/          o instalador oficial e os plugins (Plugins/)
+Full/                       a edição Full, com a mesma organização
+CHANGELOG.md                o que mudou em cada versão
+THIRD-PARTY-NOTICES.md      créditos e licenças de terceiros
+LICENSE                     GPL-3.0
+```
 
-Este é um projeto feito por fã, sem ligação com a Re-Logic. Terraria é uma marca da Re-Logic, e você precisa ter o jogo para usar o mod.
+---
+
+## ❤️ Créditos e licença
+
+- **[TerrariaPatcher](https://github.com/TerrariaPatcher/TerrariaPatcher)**, de Doug: o instalador, o carregador de plugins e a base do menu.
+- **Os plugins originais**, de várias pessoas. Quem fez cada um está em [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+- **[Mono.Cecil](https://github.com/jbevain/cecil)**, de Jb Evain, usado pelo instalador.
+- **Zênite**, de [ferpgshy](https://github.com/ferpgshy): o menu em português, o visual, as missões, a Pilha Rápida, o Guia, o instalador automático e as funções novas.
+
+O Zênite é distribuído sob a **[GPL-3.0](LICENSE)**: você pode usar, estudar, mudar e compartilhar, desde que uma versão modificada que você publicar também tenha o código aberto sob a mesma licença. As partes que vieram do TerrariaPatcher e de outros projetos mantêm os avisos MIT delas, em [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+
+<sub>Projeto feito por fã, sem ligação com a Re-Logic. Terraria é uma marca da Re-Logic, e você precisa ter o jogo para usar o mod.</sub>

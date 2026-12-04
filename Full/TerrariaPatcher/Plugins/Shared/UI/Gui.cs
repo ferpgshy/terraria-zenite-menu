@@ -56,12 +56,20 @@ namespace TranscendPlugins.Shared.UI
         /// the mouse arrives at a control rather than on every frame it rests there.
         /// </summary>
         private static Rectangle hotNow;
-        private static Rectangle hotLast;
+
+        /// <summary>
+        /// The control under the mouse last time, for each part of the screen that draws controls: the menu, the
+        /// quests, the Pilha Rápida and the building bar each draw their own in every frame, and one keeping the
+        /// other's would play the sound again on every frame.
+        /// </summary>
+        private static readonly Dictionary<string, Rectangle> hotLast = new Dictionary<string, Rectangle>();
+        private static string owner = "";
 
         private static string tooltip;
 
-        public static void BeginFrame()
+        public static void BeginFrame(string part = "menu")
         {
+            owner = part;
             hotNow = Rectangle.Empty;
             tooltip = null;
             draggedThisFrame = false;
@@ -69,13 +77,16 @@ namespace TranscendPlugins.Shared.UI
 
         public static void EndFrame()
         {
-            if (hotNow != hotLast && hotNow != Rectangle.Empty)
+            Rectangle last;
+            hotLast.TryGetValue(owner, out last);
+
+            if (hotNow != last && hotNow != Rectangle.Empty)
                 PlayHover();
 
-            hotLast = hotNow;
+            hotLast[owner] = hotNow;
 
-            // Nothing would let go of a slider that is no longer being drawn.
-            if (!draggedThisFrame) dragging = null;
+            // Nothing would let go of a slider that is no longer being drawn, in the part that has it.
+            if (!draggedThisFrame && draggingOwner == owner) dragging = null;
 
             if (!string.IsNullOrEmpty(tooltip)) DrawTooltip();
         }
@@ -386,10 +397,13 @@ namespace TranscendPlugins.Shared.UI
         public static bool Button(Rectangle area, string label, bool enabled = true)
         {
             var hovered = enabled && Hover(area);
+            var look = Theme.Now;
 
-            Fill(area, hovered ? RowHover : PanelInner);
-            Border(area, hovered ? RowSelected : Divider);
+            // Gold over the night sky in the Full, and plain wood in the Light.
+            Fill(area, hovered ? RowHover : (enabled ? look.Button : PanelInner));
+            Border(area, hovered ? TextGood : (enabled ? look.ButtonRim : Divider), enabled ? 2 : 1);
             TextCentered(Fit(label, area.Width - 10), area, enabled ? TextNormal : Faded(TextDim));
+
 
             return enabled && Click(area);
         }
@@ -438,6 +452,7 @@ namespace TranscendPlugins.Shared.UI
         public const int SliderHeight = 18;
 
         private static string dragging;
+        private static string draggingOwner;
         private static double dragged;
         private static bool draggedThisFrame;
 
@@ -456,6 +471,7 @@ namespace TranscendPlugins.Shared.UI
             if (enabled && !mine && Click(area))
             {
                 dragging = id;
+                draggingOwner = owner;
                 mine = true;
             }
 

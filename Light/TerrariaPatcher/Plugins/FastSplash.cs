@@ -9,6 +9,13 @@ namespace TranscendPlugins
     [PluginDescription("Skips most of the Re-Logic splash screen so the game reaches the menu sooner.")]
     public class FastSplash : PluginBase, IPluginDrawSplash
     {
+        /// <summary>
+        /// On from the start. The light version keeps it on for good, with no switch in the menu.
+        /// </summary>
+        public FastSplash() : base(true, Microsoft.Xna.Framework.Input.Keys.None)
+        {
+        }
+
         /// <inheritdoc />
         public void OnDrawSplash()
         {

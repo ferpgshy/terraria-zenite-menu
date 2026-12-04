@@ -29,7 +29,9 @@ namespace TranscendPlugins.Shared.UI
     }
 
     /// <summary>
-    /// The colours of the menu.
+    /// The colours of the menu. Each edition has a look of its own, drawn from the game: the Full is the celestial
+    /// one, gold over the night sky, with the colours of the four pillars; the Light is the builder's, the blue of the
+    /// game's own panels in a wooden frame, with the colours of the surface biomes.
     /// </summary>
     public sealed class Theme
     {
@@ -56,21 +58,67 @@ namespace TranscendPlugins.Shared.UI
         public readonly Color Text;
         public readonly Color Dim;
 
-        private Theme(string id, string name, int accent, int soft, int onAccent, int back, int card, int control,
-            int raised, int line, int text, int dim)
+        /// <summary>
+        /// The frame around the menu: gold in the Full, wood in the Light.
+        /// </summary>
+        public readonly Color Frame;
+
+        /// <summary>
+        /// The thin dark edge around the frame.
+        /// </summary>
+        public readonly Color FrameEdge;
+
+        /// <summary>
+        /// A tab that is not chosen, and the box a key is shown in.
+        /// </summary>
+        public readonly Color Tab;
+
+        public readonly Color Button;
+        public readonly Color ButtonRim;
+
+        /// <summary>
+        /// One colour of a look, with only the accent changed.
+        /// </summary>
+        private Theme(string id, string name, int accent, int soft, int onAccent, Theme look)
         {
             Id = id;
             Name = name;
             Accent = Rgb(accent);
             Soft = Rgb(soft);
             OnAccent = Rgb(onAccent);
-            Back = Rgb(back);
-            Card = Rgb(card);
-            Control = Rgb(control);
-            Raised = Rgb(raised);
-            Line = Rgb(line);
-            Text = Rgb(text);
-            Dim = Rgb(dim);
+            Back = look.Back;
+            Card = look.Card;
+            Control = look.Control;
+            Raised = look.Raised;
+            Line = look.Line;
+            Text = look.Text;
+            Dim = look.Dim;
+            Frame = look.Frame;
+            FrameEdge = look.FrameEdge;
+            Tab = look.Tab;
+            Button = look.Button;
+            ButtonRim = look.ButtonRim;
+        }
+
+        private Theme(string id, string name, int accent, int soft, int onAccent, int[] look)
+        {
+            Id = id;
+            Name = name;
+            Accent = Rgb(accent);
+            Soft = Rgb(soft);
+            OnAccent = Rgb(onAccent);
+            Back = Rgb(look[0]);
+            Card = Rgb(look[1]);
+            Control = Rgb(look[2]);
+            Raised = Rgb(look[3]);
+            Line = Rgb(look[4]);
+            Text = Rgb(look[5]);
+            Dim = Rgb(look[6]);
+            Frame = Rgb(look[7]);
+            FrameEdge = Rgb(look[8]);
+            Tab = Rgb(look[9]);
+            Button = Rgb(look[10]);
+            ButtonRim = Rgb(look[11]);
         }
 
         private static Color Rgb(int value)
@@ -78,18 +126,24 @@ namespace TranscendPlugins.Shared.UI
             return new Color((value >> 16) & 255, (value >> 8) & 255, value & 255);
         }
 
+        // Each look, in order: back, card, control, raised, line, text, dim, frame, frame edge, tab, button, button rim.
+
+        /// <summary>
+        /// The game's blue panels in a wooden frame. Only the accent changes from one colour to the next.
+        /// </summary>
+        private static readonly Theme Builder = new Theme("floresta", "Floresta", 0x5fae3a, 0x9be05a, 0x0f2a05,
+            new[]
+            {
+                0x3f5297, 0x2f3f7a, 0x3a4c8e, 0x4b62b0, 0x25336a, 0xffffff, 0xb8c4ee, 0x7a4f24, 0x3d2710, 0x5a3d1e,
+                0x9a6a35, 0xf0c060
+            });
+
         public static readonly Theme[] All =
         {
-            new Theme("carmesim", "Carmesim", 0xf4566a, 0xffb3bd, 0x2b0007, 0x190f13, 0x23161b, 0x301e25, 0x432a33,
-                0x573742, 0xf8ebee, 0xc29fa8),
-            new Theme("solar", "Solar", 0xff9838, 0xffd08a, 0x2c1500, 0x18120d, 0x231a13, 0x31251a, 0x443425,
-                0x594532, 0xf9efe4, 0xc3ab93),
-            new Theme("vortice", "Vórtice", 0x2fd3a8, 0xa3f0da, 0x00261c, 0x0c1716, 0x122220, 0x1a302d, 0x25433e,
-                0x335852, 0xe6f5f1, 0x93b8b0),
-            new Theme("nebulosa", "Nebulosa", 0xee6fd6, 0xffc4f1, 0x2c0025, 0x160f1c, 0x201628, 0x2d2037, 0x402d4e,
-                0x543c66, 0xf6ecfa, 0xb9a2c6),
-            new Theme("estelar", "Estelar", 0x4db5ff, 0xb0deff, 0x001d33, 0x0c131f, 0x121c2c, 0x1b293e, 0x273a56,
-                0x364e70, 0xe9f2fc, 0x97adc9)
+            Builder,
+            new Theme("neve", "Neve", 0x4fb8e8, 0xaee6ff, 0x002033, Builder),
+            new Theme("deserto", "Deserto", 0xe0a82e, 0xffd77a, 0x2e1c00, Builder),
+            new Theme("sakura", "Sakura", 0xe86b9c, 0xffc2da, 0x3a0b1c, Builder)
         };
 
         private static Theme now;

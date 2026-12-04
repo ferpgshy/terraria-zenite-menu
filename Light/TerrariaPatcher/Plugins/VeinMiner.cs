@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 using PluginLoader;
@@ -13,21 +14,26 @@ namespace TranscendPlugins
                        "it as tile removal spam.")]
     public class VeinMiner : PluginBase, IPluginUpdate, IPluginPlayerPickTile
     {
-        [SettingRange(1, 10000)]
+        // Enough for any ore vein, too few to clear the ground in the light version.
+        private const int MostBlocks = 60;
+        private const int DefaultBlocks = 40;
+
+        [SettingRange(1, MostBlocks)]
         [SettingDescription("The most blocks one swing will mine out of a single vein.")]
-        private static readonly Setting<int> MaxBlocks = 300;
+        private static readonly Setting<int> MaxBlocks = DefaultBlocks;
 
         /// <summary>
-        /// Limits a vein to the distance you could mine it by hand.
+        /// The limit, held to this version's most, for a value saved by the full version.
         /// </summary>
-        [SettingDescription("Keeps a vein within the reach you could mine it by hand.")]
-        private static readonly Setting<bool> RangeLimit = false;
+        private static int Most
+        {
+            get { return Math.Max(1, Math.Min(MaxBlocks.Value, MostBlocks)); }
+        }
 
-        /// <summary>
-        /// Charges mana per block, so a vein costs something. A better pickaxe costs less per block.
-        /// </summary>
-        [SettingDescription("Charges mana per block, less with a better pickaxe.")]
-        private static readonly Setting<bool> RequireMana = false;
+        // In the light version a vein always stays within your reach, the one set in Alcance para construir, and
+        // always costs mana.
+        private static readonly bool RangeLimit = true;
+        private static readonly bool RequireMana = true;
 
         [SettingIds(typeof(TileID))]
         [SettingDescription("The tiles a swing mines the whole vein of.")]
@@ -138,7 +144,7 @@ namespace TranscendPlugins
         {
             var budget = Main.netMode == 0 ? BlocksPerTickInSinglePlayer : BlocksPerTickInMultiplayer;
 
-            while (budget-- > 0 && queue.Count > 0 && mined < MaxBlocks)
+            while (budget-- > 0 && queue.Count > 0 && mined < Most)
             {
                 var point = queue.Dequeue();
 
@@ -162,7 +168,7 @@ namespace TranscendPlugins
                 Spread(player, point.X, point.Y);
             }
 
-            if (queue.Count == 0 || mined >= MaxBlocks) Stop();
+            if (queue.Count == 0 || mined >= Most) Stop();
         }
 
         /// <summary>
