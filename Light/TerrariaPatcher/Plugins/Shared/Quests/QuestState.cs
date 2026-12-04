@@ -22,6 +22,8 @@ namespace TranscendPlugins.Shared.Quests
         /// </summary>
         public static readonly bool Rewards = false;
 
+        private const bool Locked = false;
+
         public static readonly string[] ModeNames = { "História + paralelas", "Só a história", "Lista livre" };
 
         private const string Section = "Missoes";
@@ -118,7 +120,8 @@ namespace TranscendPlugins.Shared.Quests
 
         public static bool CanClaim(Quest quest)
         {
-            return Rewards && InWorld && IsReached(quest) && !IsClaimed(quest) && WaitsFor(quest) == null;
+            return Rewards && !Locked && InWorld && IsReached(quest)
+ && !IsClaimed(quest) && WaitsFor(quest) == null;
         }
 
         public static int Progress(Quest quest)

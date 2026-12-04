@@ -171,6 +171,10 @@ namespace TranscendPlugins.Shared.UI
 
             capturing = null;
             armed = null;
+#if !LIGHT
+            lockFocused = false;
+#endif
+
 
             Main.blockInput = false;
 
@@ -256,6 +260,13 @@ namespace TranscendPlugins.Shared.UI
         /// </summary>
         private void Back()
         {
+#if !LIGHT
+            if (FullLock.IsLocked)
+            {
+                Close();
+                return;
+            }
+#endif
             if (page == Page.Picker) LeavePicker();
             else if (page != Page.None) Leave();
             else if (search.Text.Length > 0) search.Text = "";

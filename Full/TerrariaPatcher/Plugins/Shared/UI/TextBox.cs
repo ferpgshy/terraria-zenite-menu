@@ -26,6 +26,11 @@ namespace TranscendPlugins.Shared.UI
         public string Placeholder = "";
 
         /// <summary>
+        /// Shows dots instead of what is typed, for a password.
+        /// </summary>
+        public bool Hidden;
+
+        /// <summary>
         /// Raised for every keystroke, for a box such as a filter that acts as it is typed.
         /// </summary>
         public Action<string> Changed;
@@ -122,7 +127,8 @@ namespace TranscendPlugins.Shared.UI
 
             var padding = 11;
             var showPlaceholder = !Focused && string.IsNullOrEmpty(Text);
-            var text = showPlaceholder ? Placeholder : Text;
+            var text = showPlaceholder ? Placeholder : (Hidden ? new string('•', Text.Length) : Text);
+
             var color = showPlaceholder ? Gui.TextDim : Gui.TextNormal;
 
             // The end of the text is what matters while typing, so a long value scrolls rather than being cut short.

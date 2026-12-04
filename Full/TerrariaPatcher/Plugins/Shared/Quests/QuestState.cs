@@ -22,9 +22,20 @@ namespace TranscendPlugins.Shared.Quests
         /// </summary>
 #if LIGHT
         public static readonly bool Rewards = false;
+
+        private const bool Locked = false;
 #else
         public static readonly bool Rewards = true;
+
+        /// <summary>
+        /// The full version gives nothing until its password has been typed.
+        /// </summary>
+        private static bool Locked
+        {
+            get { return TranscendPlugins.Shared.UI.FullLock.IsLocked; }
+        }
 #endif
+
 
         public static readonly string[] ModeNames = { "História + paralelas", "Só a história", "Lista livre" };
 
@@ -122,7 +133,8 @@ namespace TranscendPlugins.Shared.Quests
 
         public static bool CanClaim(Quest quest)
         {
-            return Rewards && InWorld && IsReached(quest) && !IsClaimed(quest) && WaitsFor(quest) == null;
+            return Rewards && !Locked && InWorld && IsReached(quest)
+ && !IsClaimed(quest) && WaitsFor(quest) == null;
         }
 
         public static int Progress(Quest quest)

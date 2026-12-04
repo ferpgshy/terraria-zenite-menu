@@ -1,4 +1,10 @@
-# O que mudou
+﻿# O que mudou
+
+## 2.2.1: Full com senha
+
+- **O Full agora pede uma senha** na primeira vez que o menu abre. Depois ela fica guardada naquele computador. Enquanto ele não é liberado, todas as funções do Full ficam desligadas, as missões não dão recompensa e a Pilha Rápida não guarda sozinha.
+- Quem não tem a senha vê, na mesma tela, um botão que abre o download do **Light**, que é livre, e outro que copia o link.
+- O código guarda só um resumo (hash) da senha, nunca a senha escrita.
 
 ## 2.2.0: Zênite
 

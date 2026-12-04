@@ -1,4 +1,4 @@
-<div align="center">
+﻿<div align="center">
 
 # ⚔️ Zênite
 
@@ -25,9 +25,13 @@ Duas edições, um clique para instalar, e o seu Terraria da Steam continua send
 | **Cria itens, inimigos ou moradores?** | Não | Sim |
 | **Teletransporte** | Só voltar para casa, voltar onde saiu e ir até um aliado | Para onde quiser |
 | **Plugins** | 18 | 74 |
+| **Precisa de senha?** | Não, é livre | Sim. Sem a senha, use o Light |
 | **Baixar** | ⬇️ [**Zênite Light**](https://github.com/ferpgshy/terraria-zenite-menu/releases/latest/download/terraria-zenite-menu-light.zip) | ⬇️ [**Zênite Full**](https://github.com/ferpgshy/terraria-zenite-menu/releases/latest/download/terraria-zenite-menu-full.zip) |
 
 Na primeira vez, **todas as trapaças começam desligadas**: você liga só o que quiser. Dá para trocar de edição quando quiser, e cada uma guarda os seus próprios ajustes.
+
+> [!NOTE]
+> **O Full é protegido por senha.** Na primeira vez que você aperta **Insert**, o menu pede a senha, e depois ela fica guardada naquele computador. Enquanto o Full não é liberado, todas as funções dele ficam desligadas. Não tem a senha? A própria tela leva você ao download do **Light**, que é livre.
 
 ---
 
@@ -90,7 +94,8 @@ Nenhuma janela preta fica aberta: se algo der errado, aparece uma caixa de aviso
 
 ## 🎮 Como usar
 
-Entre num mundo e aperte **Insert** para abrir ou fechar o menu, ou digite `/menu` no chat.
+Entre num mundo e aperte **Insert** para abrir ou fechar o menu, ou digite `/menu` no chat. No Full, a primeira vez pede a senha.
+
 
 - Ligue as funções no switch. Cada uma tem uma explicação curta, e algumas têm opções embaixo.
 - Clique na caixinha ao lado de uma função para dar uma tecla a ela. **Esc** tira a tecla.

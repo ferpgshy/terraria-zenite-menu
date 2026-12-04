@@ -96,7 +96,31 @@ namespace TranscendPlugins
             Pending.Run();
             Try(panel.Update);
             if (QuestsOn) Try(QuestState.Update);
+
+#if !LIGHT
+            // Twice a second is soon enough to undo a hotkey.
+            if (!Main.gameMenu && FullLock.IsLocked && ++lockTicks % 30 == 0) Try(KeepLockedOff);
+
+#endif
         }
+
+#if !LIGHT
+        private int lockTicks;
+
+        /// <summary>
+        /// Until the password is typed, nothing of the full version stays on, whichever way it was turned on: a
+        /// hotkey, or settings left from before. Only the crafting window, which the game itself has, is left alone.
+        /// </summary>
+        private static void KeepLockedOff()
+        {
+            foreach (var feature in FeatureList.Active())
+                if (feature.Blocked == null && (feature.Plugin == null || feature.Plugin.GetType().Name != "CraftingWindow"))
+                    feature.Set(false);
+
+            if (StorageView.Automatic) StorageView.Automatic = false;
+        }
+#endif
+
 
         /// <summary>
         /// Inside the server, does what the host asks for. The loader skips the earlier update hook there.
