@@ -1,5 +1,6 @@
 ﻿using PluginLoader;
 using Terraria;
+using TranscendPlugins.Shared;
 using Terraria.GameContent.Achievements;
 using Terraria.GameContent.Events;
 using Terraria.ID;
@@ -21,9 +22,11 @@ namespace TranscendPlugins
             Key = Keys.NumPad0,
             Action = () =>
             {
+                if (ServerLink.Forward("Events", "Meteor")) return;
+
                 // WorldGen.dropMeteor writes tiles, which on a client only exist until the server sends the area back,
                 // and message 61 has no id for asking the server to drop one.
-                if (Main.netMode != 0)
+                if (Main.netMode == 1)
                 {
                     Main.NewText("Só o servidor pode fazer um meteorito cair.", 50, 255, 130);
                     return;
@@ -53,6 +56,17 @@ namespace TranscendPlugins
         /// </summary>
         private const int RequestPumpkinMoon = -4, RequestFrostMoon = -5, RequestEclipse = -6, RequestMartianMadness = -7, RequestMoonLord = -8, RequestBloodMoon = -10;
 
+        /// <summary>
+        /// The key that starts an invasion, for sending it to the server.
+        /// </summary>
+        private static string KeyOf(int type)
+        {
+            if (type == InvasionID.SnowLegion) return "FrostLegion";
+            if (type == InvasionID.PirateInvasion) return "PirateInvasion";
+            if (type == InvasionID.MartianMadness) return "MartianMadness";
+            return "GoblinArmy";
+        }
+
         private static void RequestFromServer(int what)
         {
 	        NetMessage.SendData(61, -1, -1, null, Main.myPlayer, what, 0f, 0f, 0, 0, 0);
@@ -71,9 +85,11 @@ namespace TranscendPlugins
 
         private static void ToggleInvasion(int type)
         {
+            if (ServerLink.Forward("Events", KeyOf(type))) return;
+
 	        if (Main.invasionType > 0)
             {
-	            if (Main.netMode == 0)
+	            if (Main.netMode != 1)
 	            {
 		            // Left with nobody to beat, the game would count it as beaten. The world can be saved by another thread
 		            // in the middle of this, so the type comes first.
@@ -87,7 +103,7 @@ namespace TranscendPlugins
 	            return;
             }
 
-	        if (Main.netMode == 0)
+	        if (Main.netMode != 1)
 		        Main.StartInvasion(type);
 	        else
 	        {
@@ -99,16 +115,18 @@ namespace TranscendPlugins
 
         private static void ToggleBloodMoon()
         {
+            if (ServerLink.Forward("Events", "BloodMoon")) return;
+
 	        if (Main.bloodMoon)
 	        {
-		        if (Main.netMode == 0)
+		        if (Main.netMode != 1)
 			        Main.bloodMoon = false;
 		        else
 			        Main.NewText("Só o servidor pode parar a Lua de Sangue.", 50, 255, 130);
 		        return;
 	        }
 
-	        if (Main.netMode == 0)
+	        if (Main.netMode != 1)
 	        {
 		        Main.bloodMoon = true;
 		        AchievementsHelper.NotifyProgressionEvent(4);
@@ -123,16 +141,18 @@ namespace TranscendPlugins
 
         private static void ToggleSolarEclipse()
         {
+            if (ServerLink.Forward("Events", "SolarEclipse")) return;
+
 	        if (Main.eclipse)
 	        {
-		        if (Main.netMode == 0)
+		        if (Main.netMode != 1)
 			        Main.eclipse = false;
 		        else
 			        Main.NewText("Só o servidor pode parar o eclipse.", 50, 255, 130);
 		        return;
 	        }
 
-	        if (Main.netMode == 0)
+	        if (Main.netMode != 1)
 	        {
 		        Main.eclipse = true;
 		        Main.NewText(Lang.misc[20].Value, 50, 255, 130);
@@ -146,16 +166,18 @@ namespace TranscendPlugins
 
         private static void TogglePumpkinMoon()
         {
+            if (ServerLink.Forward("Events", "PumpkinMoon")) return;
+
 	        if (Main.pumpkinMoon)
 	        {
-		        if (Main.netMode == 0)
+		        if (Main.netMode != 1)
 			        Main.stopMoonEvent();
 		        else
 			        Main.NewText("Só o servidor pode parar a Lua de Abóbora.", 50, 255, 130);
 		        return;
 	        }
 
-	        if (Main.netMode == 0)
+	        if (Main.netMode != 1)
 		        Main.startPumpkinMoon();
 	        else
 	        {
@@ -168,16 +190,18 @@ namespace TranscendPlugins
 
         private static void ToggleFrostMoon()
         {
+            if (ServerLink.Forward("Events", "FrostMoon")) return;
+
 	        if (Main.snowMoon)
 	        {
-		        if (Main.netMode == 0)
+		        if (Main.netMode != 1)
 			        Main.stopMoonEvent();
 		        else
 			        Main.NewText("Só o servidor pode parar a Lua Congelada.", 50, 255, 130);
 		        return;
 	        }
 
-	        if (Main.netMode == 0)
+	        if (Main.netMode != 1)
 		        Main.startSnowMoon();
 	        else
 	        {
@@ -190,16 +214,18 @@ namespace TranscendPlugins
 
         private static void ToggleLunarApocalypse()
         {
+            if (ServerLink.Forward("Events", "LunarApocalypse")) return;
+
 	        if (LunarEventIsRunning())
 	        {
-		        if (Main.netMode == 0)
+		        if (Main.netMode != 1)
 		            StopLunarEvent();
 		        else
 			        Main.NewText("Só o servidor pode parar os Eventos Lunares.", 50, 255, 130);
 	        }
 	        else
 	        {
-		        if (Main.netMode == 0)
+		        if (Main.netMode != 1)
 		            WorldGen.TriggerLunarApocalypse();
 		        else
 			        Main.NewText("Só o servidor pode começar os Eventos Lunares.", 50, 255, 130);
@@ -208,16 +234,18 @@ namespace TranscendPlugins
 
         private static void ToggleMoonLord()
         {
+            if (ServerLink.Forward("Events", "MoonLord")) return;
+
 	        if (LunarEventIsRunning())
 	        {
-		        if (Main.netMode == 0)
+		        if (Main.netMode != 1)
 		            StopLunarEvent();
 		        else
 			        Main.NewText("Só o servidor pode parar os Eventos Lunares.", 50, 255, 130);
 	        }
 	        else
 	        {
-		        if (Main.netMode == 0)
+		        if (Main.netMode != 1)
 		        {
 			        WorldGen.StartImpendingDoom(720);
 		        }

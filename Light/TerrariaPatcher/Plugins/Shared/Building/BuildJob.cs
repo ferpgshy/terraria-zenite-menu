@@ -107,7 +107,8 @@ namespace TranscendPlugins.Shared.Building
 
         protected override void Work(Player player)
         {
-            if (Placing.IsBusy(player)) return;
+            Waiting = Placing.BusyWith(player);
+            if (Waiting != null) return;
 
             if (swap && !isCutting && player.preventAllItemPickups)
             {
@@ -177,6 +178,9 @@ namespace TranscendPlugins.Shared.Building
                 sounded = true;
             }
 
+            if (limited) Waiting = "o servidor aceitar mais blocos";
+            else if (waited > 30) Waiting = "um lugar livre, sem criaturas, areia caindo ou mundo por chegar";
+
             if (Kit.Drops.LeftBehind) End(NoRoom, true);
             else if (places.Count == 0) StartCutting();
             else if (!limited && ++waited >= LongestWait) StartCutting();
@@ -212,7 +216,7 @@ namespace TranscendPlugins.Shared.Building
 
             // What is on its way may still take up less than was set aside for it.
             var waiting = room.IsWaiting;
-            if (!room.Fits(player, drop)) return waiting ? Outcome.Later : Outcome.NoRoom;
+            if (Kit.Drops.Keep && !room.Fits(player, drop)) return waiting ? Outcome.Later : Outcome.NoRoom;
 
             Kit.Drops.Begin();
             var outcome = Placing.Swap(player, Piece, place.X, place.Y, free);

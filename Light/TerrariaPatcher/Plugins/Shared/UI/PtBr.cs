@@ -213,6 +213,13 @@ namespace TranscendPlugins.Shared.UI
             P("PortableCraftingGuide", "Guia Portátil");
             S("PortableCraftingGuide.ToggleKey", "Abrir receitas do Guia", "Abre e fecha as receitas do Guia.");
 
+            P("AutoTrash", "Lixo Automático");
+            S("AutoTrash.Items", "Itens que vão para o lixo", "Vão direto para o lixo quando você pega do chão.");
+            S("AutoTrash.MarkKey", "Pôr na lista o item sob o mouse", "Põe na lista do lixo automático o item sob o mouse, ou tira.");
+
+            P("RecipeBook", "Livro de Receitas");
+            S("RecipeBook.LookUpKey", "Receita do item sob o mouse", "Abre o livro de receitas no item que está sob o mouse.");
+
             P("DryadSeeds", "Sementes da Dríade");
         }
 
@@ -245,7 +252,13 @@ namespace TranscendPlugins.Shared.UI
 
             P("SavePosition", "Salvar a Posição");
 
-            P("Flashlight", "Lanterna no Cursor");
+            P("Flashlight", "Lanterna");
+            S("Flashlight.OnCursor", "Lanterna no cursor", "Ilumina em volta do cursor.");
+            S("Flashlight.CursorStrength", "Força da lanterna no cursor", "Quanto mais, mais forte a luz.");
+            S("Flashlight.CursorSize", "Tamanho da lanterna no cursor", "Até quantos blocos a luz chega.");
+            S("Flashlight.OnPlayer", "Lanterna no personagem", "Ilumina em volta de você.");
+            S("Flashlight.PlayerStrength", "Força da lanterna no personagem", "Quanto mais, mais forte a luz.");
+            S("Flashlight.PlayerSize", "Tamanho da lanterna no personagem", "Até quantos blocos a luz chega.");
         }
 
         private static void AddPlayer()

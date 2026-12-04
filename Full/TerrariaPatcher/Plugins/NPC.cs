@@ -4,6 +4,7 @@ using System.Reflection;
 using Microsoft.Xna.Framework;
 using PluginLoader;
 using Terraria;
+using TranscendPlugins.Shared;
 using Terraria.ID;
 using Keys = Microsoft.Xna.Framework.Input.Keys;
 
@@ -71,7 +72,7 @@ namespace TranscendPlugins
         /// </summary>
         private static bool ServerOwnsNpcs()
         {
-            if (Main.netMode == 0) return false;
+            if (Main.netMode != 1 || ServerLink.Active) return false;
 
             Main.NewText("Só o servidor controla os inimigos.");
             return true;
@@ -79,6 +80,8 @@ namespace TranscendPlugins
 
         private static void ToggleSpawning()
         {
+            if (ServerLink.Forward("NPC", "Toggle")) return;
+
             if (ServerOwnsNpcs()) return;
 
             if (SpawnLimit.Value > 0)
@@ -112,7 +115,7 @@ namespace TranscendPlugins
 
             SpawnLimit.Value = Clamp(SpawnLimit.Value + limit, 0, 150);
 
-            if (SpawnLimit.Value == 0)
+            if (SpawnLimit.Value == 0 && Main.netMode != 1)
                 RemoveAllNPCs();
 
             Announce();
@@ -187,6 +190,7 @@ namespace TranscendPlugins
                 return true;
             }
 
+            if (ServerLink.ForwardCommand("NPC", "npc", args)) return true;
             if (ServerOwnsNpcs()) return true;
 
             string name;

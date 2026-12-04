@@ -77,6 +77,11 @@ namespace TranscendPlugins.Shared.UI
         private static bool dismissed;
 
         /// <summary>
+        /// The tab to open the menu on in its next update, for a key or a command used with the menu closed.
+        /// </summary>
+        private static string requestedTab;
+
+        /// <summary>
         /// The wheel movement for this tick, taken before the game can spend it on the hotbar.
         /// </summary>
         private int wheelNotches;
@@ -101,11 +106,26 @@ namespace TranscendPlugins.Shared.UI
         }
 
         /// <summary>
+        /// Opens the menu on a tab in its next update, once whatever asked for it, such as the chat, is out of the way.
+        /// </summary>
+        public static void Request(string tabId)
+        {
+            requestedTab = tabId;
+        }
+
+        /// <summary>
         /// Says how something turned out, both in chat and at the bottom of the menu, since it can be used with the
         /// menu open or closed.
         /// </summary>
         public static void Tell(string text, bool refused = false)
         {
+            // Inside the server, it goes to whoever asked.
+            if (ServerLink.IsServer)
+            {
+                ServerLink.Tell(text, refused);
+                return;
+            }
+
             Say(text);
 
             if (refused) Main.NewText(text, 230, 190, 110);
@@ -239,7 +259,21 @@ namespace TranscendPlugins.Shared.UI
             if (page == Page.Picker) LeavePicker();
             else if (page != Page.None) Leave();
             else if (search.Text.Length > 0) search.Text = "";
-            else Close();
+            else if (Body == null || !Body.Back()) Close();
+        }
+
+        /// <summary>
+        /// What the picked tab shows instead of sections, while nothing is being searched for, or null.
+        /// </summary>
+        private ITabBody Body
+        {
+            get
+            {
+                if (page != Page.None || search.Text.Trim().Length > 0 || tab == FavoritesTab) return null;
+
+                var found = FeatureList.Tabs.FirstOrDefault(each => each.Id == tab);
+                return found == null ? null : found.Body;
+            }
         }
 
         private List<string> TabIds()
@@ -392,6 +426,18 @@ namespace TranscendPlugins.Shared.UI
             {
                 dismissed = false;
                 Close();
+            }
+
+            if (requestedTab != null)
+            {
+                var wanted = requestedTab;
+                requestedTab = null;
+
+                if (!Main.gameMenu && !Main.mapFullscreen && TabIds().Contains(wanted))
+                {
+                    Show();
+                    GoTo(wanted);
+                }
             }
 
             if (!IsOpen) return;

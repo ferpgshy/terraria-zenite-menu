@@ -3,6 +3,8 @@ using System.IO;
 using Microsoft.Xna.Framework.Input;
 using PluginLoader;
 using Terraria;
+using TranscendPlugins.Shared;
+using TranscendPlugins.Shared.Recipes;
 using TranscendPlugins.Shared.UI;
 
 namespace TranscendPlugins
@@ -11,7 +13,7 @@ namespace TranscendPlugins
                        "settings and hotkeys, switching plugins on and off, and putting any of it back to its " +
                        "default.")]
     public class SettingsMenu : PluginBase, IPluginPreUpdate, IPluginPlayerPreUpdate, IPluginPlayerSpawn, IPluginDrawUI,
-        IPluginChatCommand
+        IPluginChatCommand, IPluginInitialize, IPluginUpdate
     {
         [SettingDescription("Opens and closes the settings window.")]
         private readonly HotkeySetting ToggleKey = new Hotkey { Key = Keys.Insert };
@@ -58,8 +60,25 @@ namespace TranscendPlugins
             }
         }
 
+        /// <summary>
+        /// Reads the recipes for the book before any world is entered, while no plugin has changed them.
+        /// </summary>
+        public void OnInitialize()
+        {
+            if (ServerLink.IsServer)
+            {
+                ServerLink.Start();
+                return;
+            }
+
+            Try(RecipeIndex.Build);
+        }
+
         public void OnPreUpdate()
         {
+            // Inside the server there is nobody to show a menu to.
+            if (ServerLink.IsServer) return;
+
             // Left until now because every plugin has been loaded by the first update.
             if (!built)
             {
@@ -77,9 +96,34 @@ namespace TranscendPlugins
             Try(panel.Update);
         }
 
+        /// <summary>
+        /// Inside the server, does what the host asks for. The loader skips the earlier update hook there.
+        /// </summary>
+        public void OnUpdate()
+        {
+            ServerLink.Serve();
+        }
+
         public bool OnChatCommand(string command, string[] args)
         {
             if (command != "menu") return false;
+
+            // The recipe book's key and command, which open the menu on it.
+            if (args.Length >= 2 && args[0] == "receitas")
+            {
+                var wanted = args.Length > 2 ? string.Join(" ", args, 2, args.Length - 2) : "";
+
+                Try(() =>
+                {
+                    int type;
+                    if (args[1] == "id" && int.TryParse(wanted, out type)) GuideView.Instance.OpenRecipe(type);
+                    else GuideView.Instance.FindRecipe(wanted);
+
+                    Panel.Request(RecipeView.TabId);
+                });
+
+                return true;
+            }
 
             toggleRequested = true;
             return true;

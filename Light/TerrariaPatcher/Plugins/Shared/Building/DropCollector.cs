@@ -44,6 +44,25 @@ namespace TranscendPlugins.Shared.Building
         public bool LeftBehind;
 
         /// <summary>
+        /// Whether what comes out goes into the inventory. When not, it is taken off the ground and thrown away, as
+        /// picking it up would take it, with nothing kept.
+        /// </summary>
+        public bool Keep = true;
+
+        private void Take(Player player, WorldItem drop)
+        {
+            if (Keep)
+            {
+                player.PickupItem(drop);
+                return;
+            }
+
+            // The same as the game does for hearts and stars, which are taken without going anywhere.
+            drop.TurnToAir();
+            drop.SyncItem();
+        }
+
+        /// <summary>
         /// Whether what drops now can be picked up. The game also waits while the player uses up what is in their
         /// hand, because the next item would end up in the same place and be used instead. While a server puts
         /// things away in chests, whatever joins a stack it is looking at is lost when it sends that stack back.
@@ -93,7 +112,7 @@ namespace TranscendPlugins.Shared.Building
                 var drop = Main.item[i];
                 if (ReferenceEquals(drop, before[i]) || !drop.active) continue;
 
-                player.PickupItem(drop);
+                Take(player, drop);
                 if (drop.active) LeftBehind = true;
             }
         }
@@ -113,8 +132,8 @@ namespace TranscendPlugins.Shared.Building
                 var drop = Main.item[i];
 
                 if (drop.active && drop.grabDelayTime <= 0 && drop.shimmerTime == 0 &&
-                    place.Contains((int) drop.Center.X, (int) drop.Center.Y) && player.ItemSpace(drop).CanTakeItem)
-                    player.PickupItem(drop);
+                    place.Contains((int) drop.Center.X, (int) drop.Center.Y) && (!Keep || player.ItemSpace(drop).CanTakeItem))
+                    Take(player, drop);
             }
         }
 
@@ -155,7 +174,7 @@ namespace TranscendPlugins.Shared.Building
                 var drop = Main.item[i];
                 if (!IsMine(drop)) continue;
 
-                if (player.ItemSpace(drop).CanTakeItem) player.PickupItem(drop);
+                if (!Keep || player.ItemSpace(drop).CanTakeItem) Take(player, drop);
                 if (drop.active) LeftBehind = true;
             }
         }

@@ -64,7 +64,20 @@ namespace TranscendPlugins.Shared.Building
         /// </summary>
         public static bool IsBusy(Player player)
         {
-            return player.dead || player.ghost || player.CCed || player.noBuilding || player.HasLockedInventory();
+            return BusyWith(player) != null;
+        }
+
+        /// <summary>
+        /// Why the player cannot build or break right now, in a few words, or null when they can.
+        /// </summary>
+        public static string BusyWith(Player player)
+        {
+            if (player.dead || player.ghost) return "você renascer";
+            if (player.CCed) return "você poder se mexer";
+            if (player.noBuilding) return "o jogo deixar construir aqui";
+            if (player.HasLockedInventory()) return "os itens acabarem de ir para os baús";
+
+            return null;
         }
 
         #region What can be done

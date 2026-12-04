@@ -179,7 +179,7 @@ namespace TranscendPlugins.Shared.UI
         {
             get
             {
-                if (Note == Note.Solo && Main.netMode != 0) return Option.SoloOnly;
+                if (Note == Note.Solo && Main.netMode != 0 && !ServerLink.Active) return Option.SoloOnly;
 
                 return Blocker == null ? null : Blocker();
             }
@@ -187,7 +187,7 @@ namespace TranscendPlugins.Shared.UI
 
         public bool On
         {
-            get { return Get() && !(Note == Note.Solo && Main.netMode != 0); }
+            get { return Get() && !(Note == Note.Solo && Main.netMode != 0 && !ServerLink.Active); }
         }
 
         /// <summary>
@@ -268,7 +268,7 @@ namespace TranscendPlugins.Shared.UI
         /// <summary>
         /// Hosting a game starts a server of its own, which is as much of one as anybody else's.
         /// </summary>
-        public const string SoloOnly = "Só funciona no singleplayer. Criar e Jogar conta como multiplayer.";
+        public const string SoloOnly = "Só funciona no singleplayer, ou sendo o host no Criar e Jogar com o servidor com patch.";
 
         public string Name;
         public bool Solo;
@@ -282,7 +282,7 @@ namespace TranscendPlugins.Shared.UI
         {
             get
             {
-                if (Solo && Main.netMode != 0) return SoloOnly;
+                if (Solo && Main.netMode != 0 && !ServerLink.Active) return SoloOnly;
 
                 return Blocker == null ? null : Blocker();
             }
@@ -459,6 +459,24 @@ namespace TranscendPlugins.Shared.UI
         }
     }
 
+    /// <summary>
+    /// What a tab shows in place of sections, for something that needs the whole page, such as a list beside the
+    /// details of what is picked in it.
+    /// </summary>
+    public interface ITabBody
+    {
+        /// <summary>
+        /// Draws it, and reads the mouse over it. The wheel notches are this frame's, for whatever scrolls under the
+        /// mouse.
+        /// </summary>
+        void Draw(Rectangle area, int wheelNotches);
+
+        /// <summary>
+        /// Goes back one step inside it. Returns false when there was nothing to go back from.
+        /// </summary>
+        bool Back();
+    }
+
     public sealed class Tab
     {
         public string Id;
@@ -466,6 +484,11 @@ namespace TranscendPlugins.Shared.UI
         public string Icon;
 
         public readonly List<Section> Sections = new List<Section>();
+
+        /// <summary>
+        /// What the tab shows instead of sections, or null for a tab of sections.
+        /// </summary>
+        public ITabBody Body;
 
         public Tab(string id, string name, string icon, params Section[] sections)
         {
@@ -475,6 +498,14 @@ namespace TranscendPlugins.Shared.UI
 
             foreach (var section in sections)
                 if (section.Items.Count > 0) Sections.Add(section);
+        }
+
+        public Tab(string id, string name, string icon, ITabBody body)
+        {
+            Id = id;
+            Name = name;
+            Icon = icon;
+            Body = body;
         }
 
         public IEnumerable<Feature> Features

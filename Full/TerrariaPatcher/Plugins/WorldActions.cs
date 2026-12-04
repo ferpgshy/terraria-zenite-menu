@@ -3,6 +3,7 @@ using System.Diagnostics;
 using Microsoft.Xna.Framework;
 using PluginLoader;
 using Terraria;
+using TranscendPlugins.Shared;
 using Terraria.GameContent.Events;
 using Terraria.ID;
 using Terraria.Localization;
@@ -82,7 +83,7 @@ namespace TranscendPlugins
 
         private static bool ServerOwnsWorld()
         {
-            if (Main.netMode == 0) return false;
+            if (Main.netMode != 1) return false;
 
             Refuse("Só funciona no singleplayer.");
             return true;
@@ -117,6 +118,8 @@ namespace TranscendPlugins
         /// </summary>
         private static void ToggleLanterns()
         {
+            if (ServerLink.Forward("WorldActions", "Lanterns")) return;
+
             if (ServerOwnsWorld()) return;
 
             if (LanternNight.LanternsUp)
@@ -142,6 +145,8 @@ namespace TranscendPlugins
 
         private static void ToggleSandstorm()
         {
+            if (ServerLink.Forward("WorldActions", "Sandstorms")) return;
+
             if (ServerOwnsWorld()) return;
 
             if (Sandstorm.Happening)
@@ -172,6 +177,8 @@ namespace TranscendPlugins
         /// </summary>
         private static void ToggleStars()
         {
+            if (ServerLink.Forward("WorldActions", "Stars")) return;
+
             if (ServerOwnsWorld()) return;
 
             if (Main.dayTime && !Main.remixWorld)
@@ -194,6 +201,8 @@ namespace TranscendPlugins
 
         private static void NextMoonPhase()
         {
+            if (ServerLink.Forward("WorldActions", "MoonPhase")) return;
+
             if (ServerOwnsWorld()) return;
 
             Main.moonPhase = (Math.Max(Main.moonPhase, 0) + 1) % moonPhases.Length;
@@ -204,6 +213,8 @@ namespace TranscendPlugins
 
         private static void CallTheMerchant()
         {
+            if (ServerLink.Forward("WorldActions", "CallMerchant")) return;
+
             if (ServerOwnsWorld()) return;
 
             if (Terraria.NPC.AnyNPCs(NPCID.TravellingMerchant))
@@ -270,6 +281,8 @@ namespace TranscendPlugins
         /// </summary>
         private static void BringTheResidents()
         {
+            if (ServerLink.Forward("WorldActions", "BringResidents")) return;
+
             if (ServerOwnsWorld()) return;
 
             if (!IsOnDryGround())
@@ -288,6 +301,7 @@ namespace TranscendPlugins
 
                 npc.Bottom = Player.Bottom;
                 npc.velocity = Vector2.Zero;
+                npc.netUpdate = true;
                 count++;
             }
 
@@ -304,7 +318,7 @@ namespace TranscendPlugins
         /// </summary>
         private static void ClearTheItems()
         {
-            if (!sinceAsked.IsRunning || sinceAsked.ElapsedMilliseconds > TimeToConfirm)
+            if (!ServerLink.IsServer && (!sinceAsked.IsRunning || sinceAsked.ElapsedMilliseconds > TimeToConfirm))
             {
                 sinceAsked.Restart();
                 Refuse("Isso apaga os itens do chão. Use de novo para confirmar.");
@@ -313,6 +327,8 @@ namespace TranscendPlugins
 
             sinceAsked.Reset();
 
+            if (ServerLink.Forward("WorldActions", "ClearItems")) return;
+
             var count = 0;
 
             for (var i = 0; i < Main.maxItems; i++)
@@ -320,7 +336,7 @@ namespace TranscendPlugins
                 var item = Main.item[i];
                 if (item == null || item.IsAir || ItemID.Sets.RecoverableImportantItem[item.type]) continue;
 
-                if (Main.netMode != 0 && !item.instanced && item.playerIndexTheItemIsReservedFor != Main.myPlayer)
+                if (Main.netMode == 1 && !item.instanced && item.playerIndexTheItemIsReservedFor != Main.myPlayer)
                     continue;
 
                 item.TurnToAirAndSync();

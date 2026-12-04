@@ -67,6 +67,17 @@ namespace TranscendPlugins.Shared.UI
 
         private bool needsOrdering;
 
+        /// <summary>
+        /// The groups the list can be narrowed to, and the one picked, or null for a kind of id with none.
+        /// </summary>
+        private string[] chips;
+        private int chip;
+
+        /// <summary>
+        /// Whether the groups are the ones the entries name themselves, rather than worked out from the game.
+        /// </summary>
+        private bool chipsByDetail;
+
         public IdPicker()
         {
             filter.Changed = text => needsOrdering = true;
@@ -117,8 +128,44 @@ namespace TranscendPlugins.Shared.UI
             filter.Text = "";
             scroller.Reset();
 
+            PrepareChips();
             Read();
             Order();
+        }
+
+        /// <summary>
+        /// Lists the groups for this kind of id. A list of items starts on what the player has, when they have
+        /// anything.
+        /// </summary>
+        private void PrepareChips()
+        {
+            chips = Categories.ChipsFor(domain.IdClass);
+            chipsByDetail = false;
+            chip = 0;
+
+            if (chips.Length == 0)
+            {
+                var details = new List<string> { Categories.All };
+
+                foreach (var entry in domain.Entries)
+                    if (entry.Detail != null && !details.Contains(entry.Detail)) details.Add(entry.Detail);
+
+                chips = details.Count > 2 ? details.ToArray() : null;
+                chipsByDetail = chips != null;
+                return;
+            }
+
+            if (chips[0] == Categories.Owned && !Categories.OwnsAnything()) chip = 1;
+        }
+
+        private bool InChip(IdDomain.Entry entry)
+        {
+            if (chips == null) return true;
+
+            var wanted = chips[chip];
+            if (wanted == Categories.All) return true;
+
+            return chipsByDetail ? entry.Detail == wanted : Categories.Holds(domain.IdClass, wanted, entry.Id);
         }
 
         public void Close()
@@ -223,8 +270,9 @@ namespace TranscendPlugins.Shared.UI
             {
                 if (!Matches(entry, text, search)) continue;
 
+                // What is chosen stays in sight whichever group is picked.
                 if (chosen.Contains(entry.KeyFor(byName))) rows.Add(entry);
-                else if (owner == null || owner.Takes(entry.Id)) rest.Add(entry);
+                else if ((owner == null || owner.Takes(entry.Id)) && InChip(entry)) rest.Add(entry);
             }
 
             if (rows.Count > 0 && rest.Count > 0) rows.Add(null);
@@ -275,9 +323,24 @@ namespace TranscendPlugins.Shared.UI
             if (Gui.Button(resort, Gui.Resort)) Order();
             if (Gui.Hover(resort)) Gui.Tooltip("Juntar os escolhidos no topo da lista");
 
+            var top = filterRow.Bottom + 8;
+
+            if (chips != null)
+            {
+                int chipsHeight;
+                var clicked = Gui.Chips(new Rectangle(area.X, top, area.Width, Gui.ChipHeight), chips, chip, out chipsHeight);
+
+                if (clicked >= 0 && clicked != chip)
+                {
+                    chip = clicked;
+                    needsOrdering = true;
+                }
+
+                top += chipsHeight + 8;
+            }
+
             var footerHeight = control + 6;
-            var list = new Rectangle(area.X, filterRow.Bottom + 8, area.Width - 10,
-                area.Bottom - footerHeight - 8 - (filterRow.Bottom + 8));
+            var list = new Rectangle(area.X, top, area.Width - 10, area.Bottom - footerHeight - 8 - top);
 
             DrawList(list, wheelNotches);
             DrawFooter(new Rectangle(area.X, area.Bottom - footerHeight, area.Width, footerHeight));

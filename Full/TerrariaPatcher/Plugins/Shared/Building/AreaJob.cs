@@ -137,6 +137,19 @@ namespace TranscendPlugins.Shared.Building
         protected abstract void Work(Player player);
 
         /// <summary>
+        /// What it is waiting for in this update, to show the player, or null when it is getting on with it.
+        /// </summary>
+        public string Waiting { get; protected set; }
+
+        /// <summary>
+        /// How long it can go without doing anything before it gives up, in updates.
+        /// </summary>
+        private const int LongestStill = 1200;
+
+        private int doneBefore = -1;
+        private int still;
+
+        /// <summary>
         /// Goes on with it. Called in every update, after the player's.
         /// </summary>
         public void Step(Player player)
@@ -156,11 +169,43 @@ namespace TranscendPlugins.Shared.Building
                 return;
             }
 
-            // Hardmode and some bosses change the world on another thread.
-            if (WorldGen.TransformingWorld) return;
+            Waiting = null;
 
-            Kit.Limit.Ping();
-            Kit.Quietly(() => Work(player));
+            // Hardmode and some bosses change the world on another thread.
+            if (WorldGen.TransformingWorld) Waiting = "o mundo está mudando";
+            else
+            {
+                Kit.Limit.Ping();
+                Kit.Quietly(() => Work(player));
+            }
+
+            if (IsOver) return;
+
+            if (Done != doneBefore)
+            {
+                doneBefore = Done;
+                still = 0;
+                return;
+            }
+
+            // Whatever it waits for should never take this long, so it stops rather than looking busy forever.
+            if (++still < LongestStill) return;
+
+            var why = Waiting ?? "nada mudou no caminho";
+            Log(GetType().Name + " parado em " + Progress + ", esperando: " + why + ", rede " + Main.netMode);
+            End("Parei: nada andou em 20 segundos (" + why + "). Clique de novo para continuar.", true);
+        }
+
+        private static void Log(string text)
+        {
+            try
+            {
+                System.IO.File.AppendAllText("ZeniteMenu.log", DateTime.Now.ToString("s") + " " + text + Environment.NewLine);
+            }
+            catch (Exception)
+            {
+                // Only for finding out why later.
+            }
         }
 
         /// <summary>

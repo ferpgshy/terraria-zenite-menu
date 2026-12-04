@@ -29,6 +29,8 @@ namespace TranscendPlugins.Shared.UI
 
         private static readonly string[] SeasonParts = { "Xmas", "Halloween" };
 
+        private static readonly string[] LightParts = { "OnCursor", "OnPlayer" };
+
         private static readonly string[] SurvivalParts =
         {
             "FreeMana", "LessDamage", "Regeneration", "MoreLife", "MoreMana", "NoKnockback", "SafeSurroundings",
@@ -66,7 +68,7 @@ namespace TranscendPlugins.Shared.UI
         /// </summary>
         private static readonly string[] Services =
         {
-            "ItemSpawner", "NPC", "Bind", "Weather", "EasyBuild", "SummonBosses"
+            "ItemSpawner", "NPC", "Bind", "Weather", "EasyBuild", "SummonBosses", "RecipeBook"
         };
 
         private static bool built;
@@ -227,6 +229,14 @@ namespace TranscendPlugins.Shared.UI
         }
 
         /// <summary>
+        /// One of the world's rules that a server also takes from its host, through the Journey mode powers.
+        /// </summary>
+        private static Feature HostRule(string id, string setting, string name, string about)
+        {
+            return Noted(Part(id, "WorldControl", setting, WorldParts, name, about), Note.Partial);
+        }
+
+        /// <summary>
         /// Something that is done rather than switched on, which the plugin's own key does too, even while the plugin
         /// is off.
         /// </summary>
@@ -305,7 +315,7 @@ namespace TranscendPlugins.Shared.UI
             feature.Quiet = true;
             feature.Blocker = () =>
             {
-                if (get()) return Main.netMode == 0 ? null : "Só o servidor pode parar.";
+                if (get()) return Main.netMode == 0 || ServerLink.Active ? null : "Só o servidor pode parar.";
 
                 return cannotStart == null ? null : cannotStart();
             };
@@ -481,6 +491,15 @@ namespace TranscendPlugins.Shared.UI
             return new ActionOption { Name = name, Tip = tip, Run = () => Command(plugin, command, args) };
         }
 
+        /// <summary>
+        /// Asks for a second click before doing something that cannot be undone.
+        /// </summary>
+        private static ActionOption Confirmed(ActionOption action)
+        {
+            if (action != null) action.Confirm = true;
+            return action;
+        }
+
         private static ActionOption Time(string name, string hour, string time)
         {
             return Do(name, hour + ". No multiplayer, muda para todos, se o servidor deixar.", "Time", "time", time);
@@ -541,11 +560,12 @@ namespace TranscendPlugins.Shared.UI
 
             var tabs = new[]
             {
-                Player(), Movement(), Combat(), Items(), Building(), World(), Enemies(), Bosses(), Places(), Settings()
+                Player(), Movement(), Combat(), Items(), Recipes(), Building(), World(), Enemies(), Bosses(), Places(),
+                Settings()
             };
 
             // With fewer plugins, as in the light version, there can be nothing left in some of them.
-            Tabs.AddRange(tabs.Where(tab => tab.Sections.Count > 0));
+            Tabs.AddRange(tabs.Where(tab => tab != null && (tab.Sections.Count > 0 || tab.Body != null)));
 
             var tiles = new HashSet<Feature>(Tabs.SelectMany(tab => tab.Sections).SelectMany(section => section.Items)
                 .OfType<TileGroup>().SelectMany(group => group.Features));
@@ -645,7 +665,14 @@ namespace TranscendPlugins.Shared.UI
                         Choose("BuffImmunity", "Buffs", "Escolher efeitos"))),
                 new Section("Visão",
                     Whole("luz", "FullBright", "Luz total", "Ilumina tudo, até as cavernas."),
-                    Whole("lanterna", "Flashlight", "Lanterna no cursor", "Ilumina em volta do cursor."),
+                    With(Part("lanterna", "Flashlight", "OnCursor", LightParts, "Lanterna no cursor",
+                            "Ilumina em volta do cursor."),
+                        Range("Flashlight", "CursorStrength", "Força", 10, 500, 10, "%"),
+                        Range("Flashlight", "CursorSize", "Tamanho", 1, 40, 1, " blocos")),
+                    With(Part("lanternapersonagem", "Flashlight", "OnPlayer", LightParts, "Lanterna no personagem",
+                            "Ilumina em volta de você, aonde for."),
+                        Range("Flashlight", "PlayerStrength", "Força", 10, 500, 10, "%"),
+                        Range("Flashlight", "PlayerSize", "Tamanho", 1, 40, 1, " blocos")),
                     Perk("informacoes", "Information", "Informações na tela",
                         "Mostra tudo o que o Telefone Celular mostra, sem precisar dele."),
                     Perk("escondidos", "HiddenThings", "Ver fios e blocos ocultos",
@@ -788,6 +815,14 @@ namespace TranscendPlugins.Shared.UI
                         Switch("Perks", "LavaFishing", "Pescar na lava")),
                     Noted(Whole("missoes", "AnglerQuests", "Pescador sem limite",
                         "Faça várias missões por dia. No multiplayer, o peixe só muda ao amanhecer."), Note.Partial)),
+                new Section("Inventário",
+                    With(Keyed(Whole("autolixo", "AutoTrash", "Lixo automático",
+                                "Itens da lista vão direto para o lixo ao pegar do chão. A tecla põe na lista o item sob o mouse."),
+                            "AutoTrash", "MarkKey"),
+                        Choose("AutoTrash", "Items", "Escolher itens"),
+                        Confirmed(Do("Jogar fora os que já tenho",
+                            "Manda para o lixo os itens da lista que estão no inventário. Os favoritos ficam.",
+                            "AutoTrash", "autolixo", "agora")))),
                 new Section("Criar e duplicar",
                     Whole("criar", "CreativeCrafting", "Criação livre",
                         "Cria qualquer receita sem materiais nem estação."),
@@ -822,6 +857,14 @@ namespace TranscendPlugins.Shared.UI
                         "Todo morador cobra o menor preço que a felicidade permite.")));
         }
 
+        /// <summary>
+        /// The recipe book, which takes the whole page.
+        /// </summary>
+        private static Tab Recipes()
+        {
+            return Plugin("RecipeBook") == null ? null : new Tab(RecipeView.TabId, "Guia", "book", GuideView.Instance);
+        }
+
         private static ChoiceOption AccessoryPrefix()
         {
             var own = Setting("ItemPrefix", "FixedAccessoryPrefix");
@@ -854,8 +897,8 @@ namespace TranscendPlugins.Shared.UI
 #endif
                     ),
                 new Section("Velocidade",
-                    Part("minerar", "UseTime", "MaxPickSpeed", BuildingParts, "Mineração instantânea",
-                        "Acelera picaretas, machados e martelos."),
+                    Part("minerar", "UseTime", "MaxPickSpeed", BuildingParts, "Quebrar instantâneo",
+                        "Picaretas, machados e martelos quebram com um golpe o que já podiam quebrar."),
                     Noted(Part("blocos", "UseTime", "MaxTileSpeed", BuildingParts, "Blocos instantâneos", risky),
                         Note.Careful),
                     Noted(Part("paredes", "UseTime", "MaxWallSpeed", BuildingParts, "Paredes instantâneas", risky),
@@ -910,15 +953,15 @@ namespace TranscendPlugins.Shared.UI
                 "No multiplayer, só dá para pedir para começar.", () => Main.slimeRain);
 
             if (slimes != null)
-                slimes.Blocker = () => Main.netMode != 0 && Main.slimeRain ? "Só o servidor pode parar." : null;
+                slimes.Blocker = () => Main.netMode != 0 && !ServerLink.Active && Main.slimeRain ? "Só o servidor pode parar." : null;
 
             return new Tab("mundo", "Mundo", "moon",
                 new Section("Hora do dia", Buttons(
                         Time("Amanhecer", "4h30", "dawn"), Time("Meio-dia", "12h", "noon"),
                         Time("Entardecer", "19h30", "dusk"), Time("Meia-noite", "0h", "midnight")),
-                    Rule("parartempo", "StopTime", "Parar o tempo", "O relógio para. O resto do mundo continua."),
-                    With(Rule("ritmo", "ChangeTimeSpeed", "Velocidade do tempo",
-                            "Dias e noites passam mais rápido ou mais devagar."),
+                    HostRule("parartempo", "StopTime", "Parar o tempo", "O relógio para. No multiplayer, só se você for o host."),
+                    With(HostRule("ritmo", "ChangeTimeSpeed", "Velocidade do tempo",
+                            "Dias e noites mais rápidos ou lentos. No multiplayer, só acelera, e só para o host."),
                         Range("WorldControl", "TimeSpeed", "Velocidade", 0.5, 24, 0.5, "x")),
                     Noted(Once("fasedalua", "WorldActions", "MoonPhase", "Mudar a fase da Lua",
                         "Passa para a próxima fase e mostra qual é."), Note.Solo)),
@@ -970,8 +1013,8 @@ namespace TranscendPlugins.Shared.UI
                     Noted(Once("produtos", "WorldActions", "NewGoods", "Trocar produtos do Caixeiro",
                         "Sorteia outros, só para você. Abra a loja dele de novo."), Note.Partial)),
                 new Section("Natureza",
-                    Rule("infeccao", "StopInfection", "Parar a infecção",
-                        "A Corrupção, o Carmim e o Sagrado não se espalham."),
+                    HostRule("infeccao", "StopInfection", "Parar a infecção",
+                        "A Corrupção, o Carmim e o Sagrado não se espalham. No multiplayer, só para o host."),
                     With(Rule("plantas", "FasterGrowth", "Plantas crescem rápido",
                             "Acelera plantas, árvores e ervas, sem acelerar a infecção."),
                         Range("WorldControl", "GrowthSpeed", "Velocidade", 2, 24, 1, "x"))),

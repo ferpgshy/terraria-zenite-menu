@@ -144,6 +144,15 @@ namespace TranscendPlugins.Shared.UI
             return byKeyAsName.TryGetValue(key, out byName) ? byName : null;
         }
 
+        /// <summary>
+        /// The entry for an id, or null for one the id class does not declare.
+        /// </summary>
+        public Entry ById(int id)
+        {
+            Entry entry;
+            return byId.TryGetValue(id, out entry) ? entry : null;
+        }
+
         private static Dictionary<int, string> tileNames;
 
         /// <summary>

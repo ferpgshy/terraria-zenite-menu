@@ -79,7 +79,7 @@ namespace TranscendPlugins.Shared.UI
         {
             this.kind = kind;
 
-            groups = kind == Kind.Items ? ItemGroups : (kind == Kind.Npcs ? NpcGroups : NoGroups);
+            groups = kind == Kind.Items ? ItemGroups : (kind == Kind.Npcs ? NpcGroups : Categories.ChipsFor(typeof(PrefixID)));
             amounts = kind == Kind.Items ? ItemAmounts : (kind == Kind.Npcs ? NpcAmounts : NoAmounts);
 
             amountLabels = new string[amounts.Length];
@@ -125,7 +125,7 @@ namespace TranscendPlugins.Shared.UI
         /// </summary>
         private string Blocked
         {
-            get { return kind == Kind.Npcs && Main.netMode != 0 ? "Só dá para invocar no singleplayer." : null; }
+            get { return kind == Kind.Npcs && Main.netMode != 0 && !ServerLink.Active ? "Só dá para invocar no singleplayer." : null; }
         }
 
         private void Load()
@@ -202,7 +202,9 @@ namespace TranscendPlugins.Shared.UI
 
             foreach (var entry in entries)
             {
-                if (wanted != null && entry.Group != wanted) continue;
+                if (wanted != null && (kind == Kind.Prefixes
+                    ? !Categories.Holds(typeof(PrefixID), wanted, entry.Content.Id)
+                    : entry.Group != wanted)) continue;
 
                 if (search.Length > 0 && entry.Content.Search.IndexOf(search, StringComparison.Ordinal) < 0 &&
                     entry.Content.Id.ToString() != typed) continue;

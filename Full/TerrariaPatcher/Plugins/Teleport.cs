@@ -86,6 +86,9 @@ namespace TranscendPlugins
 
         public void OnInitialize()
         {
+            // A server has no map. Teleporting is only ever done by the game the player plays.
+            if (Main.dedServ) return;
+
             planteraBulbTileLookup = Terraria.Map.MapHelper.TileToLookup(TileID.PlanteraBulb, 0);
             plant1Lookup = Terraria.Map.MapHelper.TileToLookup(TileID.DyePlants, 8);
             plant2Lookup = Terraria.Map.MapHelper.TileToLookup(TileID.DyePlants, 9);

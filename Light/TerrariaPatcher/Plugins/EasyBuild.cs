@@ -1107,7 +1107,13 @@ namespace TranscendPlugins
                 return message;
             }
 
-            if (job != null) return job.Doing + " " + job.Progress + ".";
+            if (job != null)
+            {
+                if (job.Waiting == null) return job.Doing + " " + job.Progress + ".";
+
+                color = Gui.TextWarn;
+                return job.Doing + " " + job.Progress + ". Esperando: " + job.Waiting + ".";
+            }
 
             if (held == null)
             {

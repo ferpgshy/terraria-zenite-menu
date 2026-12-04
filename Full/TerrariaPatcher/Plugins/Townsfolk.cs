@@ -21,7 +21,7 @@ namespace TranscendPlugins
 
         public void OnUpdate()
         {
-            if (!Main.gameMenu && Main.netMode == 0) KeepEveryone(true);
+            if (!Main.gameMenu && Main.netMode != 1) KeepEveryone(true);
         }
 
         private void KeepEveryone(bool immortal)

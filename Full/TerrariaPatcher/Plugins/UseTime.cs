@@ -32,7 +32,7 @@ namespace TranscendPlugins
                        "client that places more than about one a frame for a couple of seconds, so turn MaxTileSpeed " +
                        "and MaxWallSpeed off on one of those.")]
     public class UseTime : PluginBase, IPluginPreUpdate, IPluginPlayerUpdateBuffs, IPluginPlayerUpdateArmorSets,
-                           IPluginPlayerUpdate, IPluginChatCommand
+                           IPluginPlayerUpdate, IPluginChatCommand, IPluginPlayerPickTile
     {
         private static readonly Setting<bool> MaxPickSpeed = false; // Pick / Hammer / Axe
 #endif
@@ -257,6 +257,8 @@ namespace TranscendPlugins
                 if (!ReferenceEquals(pickaxe, held)) SpeedUp(player, pickaxe);
             }
 
+            if (MaxPickSpeed) ReadyToBreak(player, held);
+
 #endif
             // Player.RollerSkateMovement divides sixteen by the held item's use time scaled by tileSpeed, and a
             // bonus to tileSpeed greater than the use time rounds that divisor to zero. Holding the bonus at the use
@@ -408,6 +410,86 @@ namespace TranscendPlugins
             return MaxWallSpeed && item.createWall > 0;
         }
 #if !LIGHT
+
+        /// <summary>
+        /// Breaks a block with one hit of a pickaxe that can break it. Runs before the game's own hit, which then
+        /// finds the block already as good as broken and breaks it the usual way, drops, messages and all. A
+        /// pickaxe too weak for it, or a block the game will not let go of yet, does nothing, as before.
+        /// </summary>
+        /// <summary>
+        /// Finds the wall a hammer is about to hit, the way the game does. Private in the game.
+        /// </summary>
+        private static readonly MethodInfo findWall = typeof(Player).GetMethod(
+            "ItemCheck_UseMiningTools_TryFindingWallToHammer", BindingFlags.NonPublic | BindingFlags.Static);
+
+        /// <summary>
+        /// Makes an axe or a hammer break what it can break with one hit. The game adds each hit to what was taken
+        /// before and breaks it at 100, so whatever is about to be hit starts out one hit short of that. Only what
+        /// the game itself would let the tool damage: a hammer still bounces off an altar before hard mode, and
+        /// nothing breaks what something standing on it holds.
+        /// </summary>
+        private static void ReadyToBreak(Player player, Item held)
+        {
+            if (held == null || held.axe <= 0 && held.hammer <= 0) return;
+            if (player.itemAnimation <= 0 && !player.controlUseItem) return;
+
+            var x = Player.tileTargetX;
+            var y = Player.tileTargetY;
+            if (!WorldGen.InWorld(x, y, 1)) return;
+
+            var tile = Main.tile[x, y];
+            if (tile == null) return;
+
+            if (tile.active())
+            {
+                var axe = held.axe > 0 && Main.tileAxe[tile.type];
+                var hammer = held.hammer > 0 && Main.tileHammer[tile.type] &&
+                             !(tile.type == TileID.DemonAltar && (held.hammer < 80 || !Main.hardMode));
+
+                if ((axe || hammer) && WorldGen.CanKillTile(x, y)) Fill(player, x, y, 1);
+
+                // A block in front of the wall takes the hit instead.
+                if (axe || Main.tileHammer[tile.type]) return;
+            }
+
+            if (held.hammer <= 0 || findWall == null) return;
+
+            var where = new object[] { 0, 0 };
+
+            try
+            {
+                findWall.Invoke(null, where);
+            }
+            catch (Exception)
+            {
+                return;
+            }
+
+            var wallX = (int) where[0];
+            var wallY = (int) where[1];
+
+            if (WorldGen.InWorld(wallX, wallY, 1) && Main.tile[wallX, wallY] != null && Main.tile[wallX, wallY].wall > 0 &&
+                Player.CanPlayerSmashWall(wallX, wallY))
+                Fill(player, wallX, wallY, 2);
+        }
+
+        private static void Fill(Player player, int x, int y, int kind)
+        {
+            var index = player.hitTile.HitObject(x, y, kind);
+            if (player.hitTile.AddDamage(index, 0, false) < 100) player.hitTile.AddDamage(index, 100);
+        }
+        public void OnPlayerPickTile(Player player, int x, int y, int pickPower)
+        {
+            if (!MaxPickSpeed || player.whoAmI != Main.myPlayer || !WorldGen.InWorld(x, y, 1)) return;
+
+            var tile = Main.tile[x, y];
+            if (tile == null || !tile.active()) return;
+
+            int index, damage;
+            player.PickTile_DetermineDamage(x, y, pickPower, tile, true, out index, out damage);
+
+            if (damage > 0) player.hitTile.AddDamage(index, 100);
+        }
 
         public bool OnChatCommand(string command, string[] args)
         {

@@ -222,7 +222,10 @@ namespace TranscendPlugins.Shared.UI
                     break;
 
                 default:
-                    DrawSections(sections, body);
+                    var whole = Body;
+
+                    if (whole != null) whole.Draw(body, wheelNotches);
+                    else DrawSections(sections, body);
                     break;
             }
         }

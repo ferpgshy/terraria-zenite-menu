@@ -5,23 +5,27 @@ using System.Reflection;
 using Microsoft.Xna.Framework;
 using PluginLoader;
 using Terraria;
+using TranscendPlugins.Shared;
 using Terraria.DataStructures;
 using Terraria.GameContent.Creative;
+using Terraria.GameContent.NetModules;
 using Terraria.ID;
+using Terraria.Net;
+using TranscendPlugins.Shared.UI;
 
 namespace TranscendPlugins
 {
 #if LIGHT
     [PluginDescription("Stops the Corruption, the Crimson and the Hallow from spreading, and gets missing residents " +
                        "to move in within seconds. Single player only, because on a server all of this belongs to " +
-                       "the server. None of it is saved with the world, which is back to normal as soon as it is " +
+                       "infections; the rest belongs to the server. None of it is kept in the world, which is back to normal once it is " +
                        "switched off.")]
     public class WorldControl : PluginBase, IPluginUpdate, IDisposable
     {
 #else
     [PluginDescription("Stops the clock or changes how fast it runs, stops the Corruption, the Crimson and the Hallow " +
                        "from spreading, makes plants grow faster, plays at another difficulty and gets missing " +
-                       "residents to move in within seconds. Single player only, because on a server all of this " +
+                       "residents to move in within seconds. On a server its host can still stop the infections; the rest " +
                        "belongs to the server. None of it is saved with the world, which is back to normal as soon " +
                        "as it is switched off.")]
     public class WorldControl : PluginBase, IPluginPlayerPreUpdate, IPluginUpdateTime, IPluginUpdate, IDisposable
@@ -101,13 +105,19 @@ namespace TranscendPlugins
         /// </summary>
         private static readonly Action<CreativePowers.ModifyTimeRate, int> setTimeRate = FindTimeRate();
 
+#endif
+
         /// <summary>
         /// Raised early in every update, even one that is paused or cut short, and meant for software that is not the
         /// game's own. Found by name because the patcher also makes the field behind it public, and the compiler
         /// cannot tell one from the other.
         /// </summary>
         private static readonly EventInfo tick = typeof(Main).GetEvent("OnTickForThirdPartySoftwareOnly");
-#endif
+
+        /// <summary>
+        /// Raised whether or not the plugin is on, so that what it switched on at a server is switched off again.
+        /// </summary>
+        private readonly Action askServer;
 
         /// <summary>
         /// The game lets these cover bare dirt and mud, and thorns grow, even while infections may not spread.
@@ -139,6 +149,9 @@ namespace TranscendPlugins
         {
             TileEntity._UpdateStart += OnWorldUpdate;
 
+            askServer = AskServer;
+            if (tick != null) tick.AddEventHandler(null, askServer);
+
 #if !LIGHT
             useDifficulty = UseDifficulty;
             if (tick != null) tick.AddEventHandler(null, useDifficulty);
@@ -158,6 +171,7 @@ namespace TranscendPlugins
         public void Dispose()
         {
             TileEntity._UpdateStart -= OnWorldUpdate;
+            if (tick != null) tick.RemoveEventHandler(null, askServer);
 #if !LIGHT
             if (tick != null) tick.RemoveEventHandler(null, useDifficulty);
 
@@ -188,10 +202,12 @@ namespace TranscendPlugins
 
         public void OnPlayerPreUpdate(Player player)
         {
-            if (player.whoAmI != Main.myPlayer || Main.netMode != 0) return;
+            if (!ServerLink.IsTurnOf(player) || Main.netMode == 1) return;
 
             if (tick == null) UseDifficulty();
-            RaiseTimeRate();
+
+            // On a server the clock goes by the Journey mode powers the host asks for, which the players follow too.
+            if (Main.netMode == 0) RaiseTimeRate();
         }
 
         /// <summary>
@@ -200,7 +216,7 @@ namespace TranscendPlugins
         /// </summary>
         private void UseDifficulty()
         {
-            if (Enabled && ChangeDifficulty && Main.netMode == 0 && !Main.gameMenu)
+            if (Enabled && ChangeDifficulty && Main.netMode != 1 && !Main.gameMenu)
                 Main._gameModeDifficultyOverride = Strength(Difficulty);
         }
 
@@ -275,10 +291,10 @@ namespace TranscendPlugins
             growth = 1;
 
             // The title screen has a clock of its own, which comes through here too.
-            if (Main.gameMenu || Main.netMode != 0) return;
+            if (Main.gameMenu || Main.netMode == 1) return;
 
             // A sundial is left to finish, and the clock stops at the hour it was used for.
-            if (!Main.IsFastForwardingTime())
+            if (Main.netMode == 0 && !Main.IsFastForwardingTime())
             {
                 // The power also speeds up the blocks of the world, infections included. Plants have their own setting.
                 Main.desiredWorldTilesUpdateRate = (int) Math.Round(Main.desiredWorldTilesUpdateRate / times);
@@ -316,7 +332,7 @@ namespace TranscendPlugins
         /// </summary>
         private void OnWorldUpdate()
         {
-            if (!Enabled || Main.netMode != 0) return;
+            if (!Enabled || Main.netMode == 1) return;
 
 #if LIGHT
             if (StopInfection) WorldGen.AllowedToSpreadInfections = false;
@@ -339,12 +355,103 @@ namespace TranscendPlugins
             foreach (var type in infected) TileID.Sets.SpreadOverground[type] = grow;
         }
 
+        #region On a server
+
+        /// <summary>
+        /// How often what the server has is compared with what is wanted, in updates.
+        /// </summary>
+        private const int TimeBetweenAsks = 60;
+
+        private int asked;
+
+        /// <summary>
+        /// On a server, the clock and the infections belong to it. It takes the Journey mode powers that stop and speed
+        /// up the clock and stop the infections from its host in any kind of world, and saves them with the world, so
+        /// only what was switched on from here is ever switched off again, here or the next time the world is entered.
+        /// </summary>
+        private void AskServer()
+        {
+            if (Main.gameMenu || ++asked % TimeBetweenAsks != 0) return;
+
+            // Alone, the plugin does all of this itself and nothing is saved, so the powers are only ever switched off
+            // here, which leaves the world as it was before it was played on a server.
+            var on = Enabled && Main.netMode == 1;
+
+            Want<CreativePowers.StopBiomeSpreadPower>("Infeccao", on && StopInfection);
+#if !LIGHT
+            Want<CreativePowers.FreezeTime>("Tempo", on && StopTime);
+            WantRate(on && ChangeTimeSpeed && !StopTime ? (int) Math.Round(Limit(TimeSpeed, 1, FastestTime)) : 1);
+#endif
+        }
+
+        private static string Key(string what)
+        {
+            return Main.worldID + "." + what;
+        }
+
+        private static bool Mine(string what)
+        {
+            return MenuStore.Read("NoServidor", Key(what), "0") == "1";
+        }
+
+        private static void SetMine(string what, bool mine)
+        {
+            MenuStore.Write("NoServidor", Key(what), mine ? "1" : "0");
+        }
+
+        private static void Want<T>(string what, bool wanted) where T : CreativePowers.ASharedTogglePower
+        {
+            var power = CreativePowerManager.Instance.GetPower<T>();
+            if (power == null || power.Enabled == wanted) return;
+
+            // What somebody else switched on stays on.
+            if (!wanted && !Mine(what)) return;
+            if (!Allowed(power)) return;
+
+            var packet = NetCreativePowersModule.PreparePacket(power.PowerId, 1);
+            packet.Writer.Write(wanted);
+            NetManager.Instance.SendToServerOrLoopback(packet);
+
+            SetMine(what, wanted);
+        }
+#if !LIGHT
+
+        private static void WantRate(int rate)
+        {
+            var power = CreativePowerManager.Instance.GetPower<CreativePowers.ModifyTimeRate>();
+            if (power == null || power.TargetTimeRate == rate) return;
+            if (rate == 1 && !Mine("Ritmo")) return;
+            if (!Allowed(power)) return;
+
+            var packet = NetCreativePowersModule.PreparePacket(power.PowerId, sizeof(float));
+            packet.Writer.Write((rate - 1) / (float) (FastestTime - 1));
+            NetManager.Instance.SendToServerOrLoopback(packet);
+
+            SetMine("Ritmo", rate != 1);
+        }
+#endif
+
+        private static bool told;
+
+        private static bool Allowed(ICreativePower power)
+        {
+            if (CreativePowersHelper.IsAvailableForPlayer(power, Main.myPlayer)) return true;
+
+            if (!told) Main.NewText("Só o host do servidor pode mudar o tempo e a infecção.", 230, 190, 110);
+            told = true;
+
+            return false;
+        }
+
+        #endregion
+
         #region Residents
 
         public void OnUpdate()
         {
+
             // The game only lets people move in under these conditions too.
-            if (!FasterResidents || Main.netMode != 0 || Main.gameMenu || !Main.dayTime || Main.eclipse ||
+            if (!FasterResidents || Main.netMode == 1 || Main.gameMenu || !Main.dayTime || Main.eclipse ||
                 Main.invasionType > 0)
                 return;
 
@@ -429,7 +536,7 @@ namespace TranscendPlugins
         {
             var center = homes.Count > 0 && Main.rand.Next(2) == 0
                 ? homes.Values.ElementAt(Main.rand.Next(homes.Count))
-                : Player.Center.ToTileCoordinates();
+                : ServerLink.Someone().Center.ToTileCoordinates();
 
             for (var i = 0; i < 30; i++)
             {

@@ -1,0 +1,175 @@
+﻿using System;
+using System.Collections.Generic;
+using Microsoft.Xna.Framework.Input;
+using PluginLoader;
+using Terraria;
+using Terraria.ID;
+
+namespace TranscendPlugins
+{
+    [PluginDescription("Sends the items on its list straight to the trash slot when you pick them up from the ground, " +
+                       "so they never fill your inventory. A key puts the item under the mouse on the list or takes " +
+                       "it off, and the menu can also throw away the ones already in your inventory.")]
+    public class AutoTrash : PluginBase, IPluginPlayerGetItem, IPluginChatCommand
+    {
+        [SettingIds(typeof(ItemID))]
+        [SettingDescription("The items that go straight to the trash when you pick them up.")]
+        private static readonly Setting<int[]> Items = new int[0];
+
+        [SettingDescription("Puts the item under the mouse on the list, or takes it off.")]
+        private readonly HotkeySetting MarkKey = new Hotkey();
+
+        /// <summary>
+        /// The last slots of the inventory hold the item on the mouse, which is not the player's to lose.
+        /// </summary>
+        private const int InventorySlots = 58;
+
+        public AutoTrash() : base(false, Keys.None)
+        {
+            MarkKey.Value.Action = Mark;
+        }
+
+        private static bool IsListed(int type)
+        {
+            var list = Items.Value;
+            return type > 0 && list != null && Array.IndexOf(list, type) >= 0;
+        }
+
+        /// <summary>
+        /// Takes what is picked up from the ground before the game puts it away. Whatever else hands the player an
+        /// item, such as a chest, a shop or crafting, is left alone, since the player asked for that one.
+        /// </summary>
+        public bool OnPlayerGetItem(Player player, Item newItem, GetItemSettings settings, out Item resultItem)
+        {
+            resultItem = null;
+
+            if (player.whoAmI != Main.myPlayer || newItem == null || newItem.IsAir || newItem.IsACoin) return false;
+            if (!IsListed(newItem.type) || !IsOnTheGround(newItem)) return false;
+
+            Throw(player, newItem.Clone());
+
+            // Nothing is left to put on the ground, so the game takes it out of the world, and tells the server so.
+            resultItem = new Item();
+            return true;
+        }
+
+        /// <summary>
+        /// Whether the item is one lying in the world. Picking one up hands the game's own copy over, which nothing
+        /// else does.
+        /// </summary>
+        private static bool IsOnTheGround(Item item)
+        {
+            for (var i = 0; i < Main.item.Length; i++)
+            {
+                var found = Main.item[i];
+                if (found != null && ReferenceEquals(found.inner, item)) return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Puts an item in the trash slot. More of what is already there joins it, as far as the stack goes, and
+        /// anything else takes its place, as it does when the player trashes something by hand. The game sends the
+        /// slot to the server by itself.
+        /// </summary>
+        private static void Throw(Player player, Item item)
+        {
+            var trash = player.trashItem;
+
+            if (trash != null && !trash.IsAir && trash.type == item.type)
+            {
+                trash.stack = Math.Min(trash.maxStack, trash.stack + item.stack);
+                return;
+            }
+
+            item.favorited = false;
+            item.newAndShiny = false;
+            player.trashItem = item;
+        }
+
+        #region The list
+
+        private void Mark()
+        {
+            var item = Main.HoverItem;
+
+            if (item == null || item.IsAir)
+            {
+                Main.NewText("Lixo automático: deixe o mouse sobre um item e aperte a tecla.", 230, 190, 110);
+                return;
+            }
+
+            if (item.IsACoin)
+            {
+                Main.NewText("Lixo automático: moedas não vão para o lixo.", 230, 190, 110);
+                return;
+            }
+
+            var list = new List<int>(Items.Value ?? new int[0]);
+            var name = Lang.GetItemNameValue(item.type);
+            var added = !list.Remove(item.type);
+
+            if (added) list.Add(item.type);
+            Items.Value = list.ToArray();
+
+            Main.NewText("Lixo automático: " + name + (added ? " entrou na lista." : " saiu da lista.") +
+                         (added && !Enabled ? " Ligue o Lixo automático no menu." : ""), 170, 170, 170);
+        }
+
+        #endregion
+
+        #region Throwing away what is already there
+
+        public bool OnChatCommand(string command, string[] args)
+        {
+            if (command != "autolixo") return false;
+
+            if (args.Length > 0 && args[0] == "agora")
+            {
+                ThrowAway(Main.LocalPlayer);
+                return true;
+            }
+
+            Main.NewText("Escolha os itens no menu, em Itens > Lixo automático. /autolixo agora joga fora os que você já tem.",
+                170, 170, 170);
+            return true;
+        }
+
+        /// <summary>
+        /// Sends the listed items in the inventory to the trash, apart from favourites and the item in use.
+        /// </summary>
+        private static void ThrowAway(Player player)
+        {
+            if (Main.gameMenu || player == null) return;
+
+            // The server is still putting things away in chests, and would send those stacks back over whatever was
+            // done to them meanwhile.
+            if (player.HasLockedInventory())
+            {
+                Main.NewText("Lixo automático: espere os itens acabarem de ir para os baús.", 230, 190, 110);
+                return;
+            }
+
+            var thrown = 0;
+
+            for (var i = 0; i < InventorySlots && i < player.inventory.Length; i++)
+            {
+                var item = player.inventory[i];
+                if (item == null || item.IsAir || item.favorited || item.IsACoin || !IsListed(item.type)) continue;
+                if (i == player.selectedItem && (player.itemAnimation > 0 || player.itemTime > 0)) continue;
+
+                Throw(player, item.Clone());
+                player.inventory[i] = new Item();
+                thrown++;
+            }
+
+            Main.NewText(thrown == 0
+                ? "Lixo automático: nenhum item da lista no inventário, fora os favoritos."
+                : "Lixo automático: " + thrown + (thrown == 1 ? " monte foi" : " montes foram") +
+                  " para o lixo. O último ainda está lá.", 170, 170, 170);
+        }
+
+        #endregion
+    }
+}

@@ -1,6 +1,7 @@
 ﻿using Microsoft.Xna.Framework.Input;
 using PluginLoader;
 using Terraria;
+using TranscendPlugins.Shared;
 using Terraria.GameContent.Creative;
 using Terraria.GameContent.NetModules;
 using Terraria.Net;
@@ -81,7 +82,9 @@ namespace TranscendPlugins
 
         private static void ToggleSlimeRaining()
         {
-            if (Main.netMode != 0)
+            if (ServerLink.Forward("Weather", "ToggleSlimeRain")) return;
+
+            if (Main.netMode == 1)
             {
                 if (Main.slimeRain)
                 {

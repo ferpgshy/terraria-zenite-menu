@@ -5,9 +5,9 @@ Um mod menu em português para o **Terraria 1.4.6.2** da Steam, sem tModLoader. 
 | | **Light** | **Full** |
 |---|---|---|
 | Para quem quer | Facilitar sem estragar o jogo | Todas as opções |
-| O que tem | Construção, veios inteiros, alcance, informações na tela e atalhos | Tudo do Light, mais combate, sobrevivência, itens, movimento, teletransporte, eventos e chefes |
+| O que tem | Construção, veios inteiros, alcance, lixo automático, o Guia do jogo, informações na tela e atalhos | Tudo do Light, mais combate, sobrevivência, itens, movimento, teletransporte, eventos e chefes |
 | Dá poder, itens ou dinheiro? | Não | Sim |
-| Plugins | 14 | 68 |
+| Plugins | 16 | 70 |
 | Baixar | ⬇️ [**Light**](https://github.com/ferpgshy/terraria-mod-menu-lite/releases/latest/download/terraria-mod-menu-lite.zip) | ⬇️ [**Full**](https://github.com/ferpgshy/terraria-mod-menu-lite/releases/latest/download/terraria-mod-menu-full.zip) |
 
 Escolha **uma** das duas. Na primeira vez, **todas as trapaças do menu começam desligadas**, e você liga só o que quiser. No Full, duas opções do instalador já vêm marcadas (veja o passo 5).
@@ -67,13 +67,29 @@ Entre em um mundo e aperte **Insert** para abrir ou fechar o menu. Se preferir, 
 
 Cada bloco gasta um item seu, e você não precisa estar perto. Em servidores de outras pessoas, a construção é lenta para você não ser expulso.
 
+### Guia (Light e Full)
+
+A aba **Guia** do menu tem sete livros, com busca e categorias, que leem os dados do próprio jogo:
+
+| Livro | O que mostra |
+|---|---|
+| **Receitas** | Todos os itens, com a receita, a estação, para que mais servem e de onde mais vêm |
+| **Bestiário** | Vida, defesa, dano, onde aparece e o que cada criatura solta, com a chance |
+| **Progressão** | Chefes e eventos na ordem, o que já foi vencido neste mundo, como chamar cada um e o próximo passo |
+| **Poções** | Poções, frascos e comidas: o efeito, quanto dura, o tempo que falta e como fazer |
+| **Pesca** | Onde pescar cada item e a raridade, o seu poder de pesca e o peixe que o Pescador quer hoje |
+| **Moradores** | Como trazer cada um, do que gosta e o que odeia, se está feliz agora e o que vende agora |
+| **Equipamentos** | Armaduras, asas e acessórios, com a defesa, o que fazem e o bônus do conjunto |
+
+Clique em qualquer item para ver a receita dele. Também dá para digitar `/receita` e o nome do item no chat, ou escolher uma tecla que abre a receita do item embaixo do mouse.
+
 ## O que tem no Light
 
 | Aba | Funções |
 |---|---|
 | **Construir** | Construir fácil, blocos e paredes instantâneos, alcance para construir (1 a 300 blocos a mais), puxar itens de longe (até 15 blocos a mais), minerar o veio inteiro e uso automático |
-| **Jogador** | Lanterna no cursor, informações na tela (as do Telefone Celular) e ver fios e blocos ocultos |
-| **Itens** | Guia portátil e Dríade com todas as sementes |
+| **Jogador** | Lanterna no cursor e no personagem, com força e tamanho, informações na tela (as do Telefone Celular) e ver fios e blocos ocultos |
+| **Itens** | Lixo automático (os itens da sua lista vão direto para o lixo quando você pega), Guia portátil e Dríade com todas as sementes |
 | **Combate** | Explosões sem estragos (não quebram blocos) e Arma de Areia sem sujeira |
 | **Mundo** *(só singleplayer)* | Moradores chegam rápido e parar a infecção |
 | **Viagem** | Voltar onde saí |
@@ -91,7 +107,7 @@ Tudo do Light, sem os limites dele, e mais:
 | **Movimento** | Velocidade, voo infinito, pulos, sem dano de queda, atravessar blocos e andar sobre líquidos |
 | **Combate** | Multiplicar dano, sempre crítico, mais tiros, tiros teleguiados, armas maiores, munição infinita, lacaios e sentinelas extras |
 | **Itens** | Pegar qualquer item, itens infinitos, itens raros garantidos, criação livre, duplicar itens, melhores prefixos e preços menores |
-| **Construir** | Quebrar fácil, trocar blocos e paredes com o Construir fácil, mineração instantânea e velocidade máxima |
+| **Construir** | Quebrar fácil, trocar blocos e paredes com o Construir fácil, quebrar com um golpe (picareta, machado e martelo) e velocidade máxima |
 | **Mundo** | Hora do dia, clima, eventos, invasões, moradores imortais, plantas rápidas e menu do modo Jornada |
 | **Inimigos** | Hit kill, aura da morte, vida e velocidade dos inimigos, dificuldade, menos inimigos e invocar criaturas |
 | **Chefes** | 30 chefes: invocar no lugar e na hora certos, ou só ir até lá |
@@ -107,7 +123,7 @@ Tudo do Light, sem os limites dele, e mais:
 ## No multiplayer
 
 - O mod só muda o seu jogo, e os outros jogadores não precisam instalar. Mesmo assim, o que você constrói, quebra ou invoca muda o mundo de todos.
-- **Criar e Jogar conta como multiplayer.** No menu, **só solo** quer dizer que a função só funciona no singleplayer, e **parcial** quer dizer que no multiplayer ela faz só uma parte do que faz no singleplayer.
+- **Criar e Jogar conta como multiplayer.** No menu, **só solo** quer dizer que a função só funciona no singleplayer, e **parcial** quer dizer que no multiplayer ela faz só uma parte do que faz no singleplayer. Fazer as funções só solo valerem para o host precisa de um patch no servidor do jogo, que ainda não vem nos pacotes.
 - Alguns pedidos ao servidor mudam o jogo de **todo mundo**. No Full, é o caso da hora do dia, da chuva, dos eventos e dos chefes que precisam da noite.
 - Nas funções com **cuidado**, leia a explicação antes de ligar. Algumas podem fazer você ser expulso de servidores com `secure=1`.
 - Em servidores de outras pessoas, **pergunte antes** se pode usar. Servidores com proteção própria, como os de TShock, podem bloquear funções ou expulsar você.

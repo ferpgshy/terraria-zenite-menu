@@ -327,6 +327,13 @@ namespace TranscendPlugins.Shared.UI
 
             P("TrashRemovesPrefix", "Lixo Tira o Prefixo");
 
+            P("AutoTrash", "Lixo Automático");
+            S("AutoTrash.Items", "Itens que vão para o lixo", "Vão direto para o lixo quando você pega do chão.");
+            S("AutoTrash.MarkKey", "Pôr na lista o item sob o mouse", "Põe na lista do lixo automático o item sob o mouse, ou tira.");
+
+            P("RecipeBook", "Livro de Receitas");
+            S("RecipeBook.LookUpKey", "Receita do item sob o mouse", "Abre o livro de receitas no item que está sob o mouse.");
+
             P("DryadSeeds", "Sementes da Dríade");
 
             P("ShopSellsScalingPotions", "Poções do Comerciante");
@@ -341,7 +348,7 @@ namespace TranscendPlugins.Shared.UI
             P("InfiniteFlight", "Voo Infinito");
 
             P("UseTime", "Construção Rápida");
-            S("UseTime.MaxPickSpeed", "Mineração instantânea", "Acelera picaretas, machados e martelos.");
+            S("UseTime.MaxPickSpeed", "Quebrar instantâneo", "Picaretas, machados e martelos quebram com um golpe o que já podiam quebrar.");
             S("UseTime.MaxTileSpeed", "Blocos instantâneos", "Coloca blocos e fios na hora. Desligue em servidores com secure=1.");
             S("UseTime.MaxWallSpeed", "Paredes instantâneas", "Coloca paredes na hora. Desligue em servidores com secure=1.");
             S("UseTime.EnableBonusBlockReach", "Alcance extra de blocos", "Liga o alcance extra para minerar e construir.");
@@ -364,6 +371,7 @@ namespace TranscendPlugins.Shared.UI
             S("EasyBuild.FastOnline", "Rápido neste servidor", "Servidores com secure=1 expulsam quem constrói rápido. Desliga quando você sai.");
             S("EasyBuild.Target", "O que quebrar", "Blocos, paredes ou os dois.");
             S("EasyBuild.OnlyHeld", "Só igual ao da mão", "Quebra só o que for igual ao item que você está segurando.");
+            S("EasyBuild.KeepItems", "Guardar o que sai", "Desligado, o que é quebrado ou trocado some em vez de ir para o inventário.");
             S("EasyBuild.OnRelease", "Fazer ao soltar", "Não espera você confirmar. Assim que soltar o botão, já faz.");
             S("EasyBuild.GoAhead", "Confirmar a área marcada", "Faz o mesmo que clicar na área marcada. Só com a ferramenta aberta.");
             S("EasyBuild.TakeBack", "Desfazer a construção", "Tira o que você construiu por último e devolve os itens. Só com a ferramenta aberta.");
@@ -391,7 +399,13 @@ namespace TranscendPlugins.Shared.UI
 
             P("FullBright", "Luz Total");
 
-            P("Flashlight", "Lanterna no Cursor");
+            P("Flashlight", "Lanterna");
+            S("Flashlight.OnCursor", "Lanterna no cursor", "Ilumina em volta do cursor.");
+            S("Flashlight.CursorStrength", "Força da lanterna no cursor", "Quanto mais, mais forte a luz.");
+            S("Flashlight.CursorSize", "Tamanho da lanterna no cursor", "Até quantos blocos a luz chega.");
+            S("Flashlight.OnPlayer", "Lanterna no personagem", "Ilumina em volta de você.");
+            S("Flashlight.PlayerStrength", "Força da lanterna no personagem", "Quanto mais, mais forte a luz.");
+            S("Flashlight.PlayerSize", "Tamanho da lanterna no personagem", "Até quantos blocos a luz chega.");
         }
 
         private static void AddPlayer()

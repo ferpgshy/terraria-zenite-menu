@@ -5,15 +5,19 @@ using System.Reflection;
 using Microsoft.Xna.Framework;
 using PluginLoader;
 using Terraria;
+using TranscendPlugins.Shared;
 using Terraria.DataStructures;
 using Terraria.GameContent.Creative;
+using Terraria.GameContent.NetModules;
 using Terraria.ID;
+using Terraria.Net;
+using TranscendPlugins.Shared.UI;
 
 namespace TranscendPlugins
 {
     [PluginDescription("Stops the Corruption, the Crimson and the Hallow from spreading, and gets missing residents " +
                        "to move in within seconds. Single player only, because on a server all of this belongs to " +
-                       "the server. None of it is saved with the world, which is back to normal as soon as it is " +
+                       "infections; the rest belongs to the server. None of it is kept in the world, which is back to normal once it is " +
                        "switched off.")]
     public class WorldControl : PluginBase, IPluginUpdate, IDisposable
     {
@@ -27,6 +31,18 @@ namespace TranscendPlugins
         /// How often the game works out who can move in, in updates.
         /// </summary>
         private const int TimeBetweenChecks = 7200;
+
+        /// <summary>
+        /// Raised early in every update, even one that is paused or cut short, and meant for software that is not the
+        /// game's own. Found by name because the patcher also makes the field behind it public, and the compiler
+        /// cannot tell one from the other.
+        /// </summary>
+        private static readonly EventInfo tick = typeof(Main).GetEvent("OnTickForThirdPartySoftwareOnly");
+
+        /// <summary>
+        /// Raised whether or not the plugin is on, so that what it switched on at a server is switched off again.
+        /// </summary>
+        private readonly Action askServer;
 
         /// <summary>
         /// The game lets these cover bare dirt and mud, and thorns grow, even while infections may not spread.
@@ -48,6 +64,9 @@ namespace TranscendPlugins
         {
             TileEntity._UpdateStart += OnWorldUpdate;
 
+            askServer = AskServer;
+            if (tick != null) tick.AddEventHandler(null, askServer);
+
             EnabledChanged += () =>
             {
                 LetInfectedGrassGrow(true);
@@ -59,6 +78,7 @@ namespace TranscendPlugins
         public void Dispose()
         {
             TileEntity._UpdateStart -= OnWorldUpdate;
+            if (tick != null) tick.RemoveEventHandler(null, askServer);
             LetInfectedGrassGrow(true);
         }
 
@@ -68,7 +88,7 @@ namespace TranscendPlugins
         /// </summary>
         private void OnWorldUpdate()
         {
-            if (!Enabled || Main.netMode != 0) return;
+            if (!Enabled || Main.netMode == 1) return;
 
             if (StopInfection) WorldGen.AllowedToSpreadInfections = false;
 
@@ -80,12 +100,82 @@ namespace TranscendPlugins
             foreach (var type in infected) TileID.Sets.SpreadOverground[type] = grow;
         }
 
+        #region On a server
+
+        /// <summary>
+        /// How often what the server has is compared with what is wanted, in updates.
+        /// </summary>
+        private const int TimeBetweenAsks = 60;
+
+        private int asked;
+
+        /// <summary>
+        /// On a server, the clock and the infections belong to it. It takes the Journey mode powers that stop and speed
+        /// up the clock and stop the infections from its host in any kind of world, and saves them with the world, so
+        /// only what was switched on from here is ever switched off again, here or the next time the world is entered.
+        /// </summary>
+        private void AskServer()
+        {
+            if (Main.gameMenu || ++asked % TimeBetweenAsks != 0) return;
+
+            // Alone, the plugin does all of this itself and nothing is saved, so the powers are only ever switched off
+            // here, which leaves the world as it was before it was played on a server.
+            var on = Enabled && Main.netMode == 1;
+
+            Want<CreativePowers.StopBiomeSpreadPower>("Infeccao", on && StopInfection);
+        }
+
+        private static string Key(string what)
+        {
+            return Main.worldID + "." + what;
+        }
+
+        private static bool Mine(string what)
+        {
+            return MenuStore.Read("NoServidor", Key(what), "0") == "1";
+        }
+
+        private static void SetMine(string what, bool mine)
+        {
+            MenuStore.Write("NoServidor", Key(what), mine ? "1" : "0");
+        }
+
+        private static void Want<T>(string what, bool wanted) where T : CreativePowers.ASharedTogglePower
+        {
+            var power = CreativePowerManager.Instance.GetPower<T>();
+            if (power == null || power.Enabled == wanted) return;
+
+            // What somebody else switched on stays on.
+            if (!wanted && !Mine(what)) return;
+            if (!Allowed(power)) return;
+
+            var packet = NetCreativePowersModule.PreparePacket(power.PowerId, 1);
+            packet.Writer.Write(wanted);
+            NetManager.Instance.SendToServerOrLoopback(packet);
+
+            SetMine(what, wanted);
+        }
+
+        private static bool told;
+
+        private static bool Allowed(ICreativePower power)
+        {
+            if (CreativePowersHelper.IsAvailableForPlayer(power, Main.myPlayer)) return true;
+
+            if (!told) Main.NewText("Só o host do servidor pode mudar o tempo e a infecção.", 230, 190, 110);
+            told = true;
+
+            return false;
+        }
+
+        #endregion
+
         #region Residents
 
         public void OnUpdate()
         {
             // The game only lets people move in under these conditions too.
-            if (!FasterResidents || Main.netMode != 0 || Main.gameMenu || !Main.dayTime || Main.eclipse ||
+            if (!FasterResidents || Main.netMode == 1 || Main.gameMenu || !Main.dayTime || Main.eclipse ||
                 Main.invasionType > 0)
                 return;
 
@@ -170,7 +260,7 @@ namespace TranscendPlugins
         {
             var center = homes.Count > 0 && Main.rand.Next(2) == 0
                 ? homes.Values.ElementAt(Main.rand.Next(homes.Count))
-                : Player.Center.ToTileCoordinates();
+                : ServerLink.Someone().Center.ToTileCoordinates();
 
             for (var i = 0; i < 30; i++)
             {

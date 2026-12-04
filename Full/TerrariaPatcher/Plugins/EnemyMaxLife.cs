@@ -79,7 +79,7 @@ namespace TranscendPlugins
 
         public void OnUpdate()
         {
-            if (Main.gameMenu || Main.netMode != 0) return;
+            if (Main.gameMenu || Main.netMode == 1) return;
 
             for (var i = 0; i < changes.Length; i++)
             {
@@ -139,6 +139,8 @@ namespace TranscendPlugins
             if (npc.type == NPCID.QueenSlimeBoss) npc.localAI[0] *= (float) ratio;
 
             change.Now = life;
+
+            if (Main.netMode == 2) npc.netUpdate = true;
         }
 
         private static int Multiply(int value, double ratio)

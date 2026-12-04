@@ -4,6 +4,7 @@ using System.Linq;
 using Microsoft.Xna.Framework;
 using PluginLoader;
 using Terraria;
+using TranscendPlugins.Shared;
 using Terraria.GameContent.Events;
 using Terraria.ID;
 using TranscendPlugins.Shared.Bosses;
@@ -645,7 +646,9 @@ namespace TranscendPlugins
 
         private static void SendThemAway()
         {
-            if (Main.netMode != 0)
+            if (ServerLink.Forward("SummonBosses", "SendAway")) return;
+
+            if (Main.netMode == 1)
             {
                 Panel.Tell(Option.SoloOnly, true);
                 return;
@@ -664,6 +667,7 @@ namespace TranscendPlugins
                 // Taken away rather than killed, which would count as beating them.
                 npc.life = 0;
                 npc.active = false;
+                if (Main.netMode == 2) NetMessage.SendData(23, -1, -1, null, npc.whoAmI);
                 any = true;
             }
 

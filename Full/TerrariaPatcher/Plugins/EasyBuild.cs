@@ -71,6 +71,9 @@ namespace TranscendPlugins
         [SettingDescription("Whether only what is the same as the item in your hand is broken.")]
         private static readonly Setting<bool> OnlyHeld = false;
 
+        [SettingDescription("Whether what is broken or swapped goes into your inventory. Off, it is thrown away.")]
+        private static readonly Setting<bool> KeepItems = true;
+
 #endif
         [SettingDescription("Whether it goes ahead as soon as the mouse button is let go.")]
         private static readonly Setting<bool> OnRelease = false;
@@ -320,6 +323,9 @@ namespace TranscendPlugins
 #if !LIGHT
 
                 kit.Limit.Unlimited = FastOnline;
+
+                // Read for each block, so a job already going follows the switch.
+                kit.Drops.Keep = KeepItems;
 #endif
 
                 if (job == null) return;
@@ -1162,6 +1168,10 @@ namespace TranscendPlugins
                     PlaceFlag(flow, "Cantos lisos", "Corta os cantos dos blocos. Escadas viram rampas.", SmoothCorners,
                         draw);
 
+                if (Replace)
+                    PlaceFlag(flow, "Guardar o que sai",
+                        "Desligado, o que é trocado some em vez de ir para o inventário.", KeepItems, draw);
+
                 if (Main.netMode == 1 && !ServerLimit.IsOwnServer)
                     PlaceFlag(flow, "Rápido neste servidor",
                         "Desligado, constrói devagar. Servidores com secure=1 expulsam quem constrói rápido. " +
@@ -1180,6 +1190,9 @@ namespace TranscendPlugins
 
                 PlaceFlag(flow, "Só igual ao da mão", "Quebra só o que for igual ao item que você está segurando.",
                     OnlyHeld, draw);
+
+                PlaceFlag(flow, "Guardar o que sai",
+                    "Desligado, o que é quebrado some em vez de ir para o inventário.", KeepItems, draw);
             }
 #endif
 
@@ -1307,7 +1320,13 @@ namespace TranscendPlugins
                 return message;
             }
 
-            if (job != null) return job.Doing + " " + job.Progress + ".";
+            if (job != null)
+            {
+                if (job.Waiting == null) return job.Doing + " " + job.Progress + ".";
+
+                color = Gui.TextWarn;
+                return job.Doing + " " + job.Progress + ". Esperando: " + job.Waiting + ".";
+            }
 
 #if LIGHT
             if (held == null)

@@ -105,7 +105,7 @@ namespace TranscendPlugins
 
         private void DropMore(DropAttemptInfo info)
         {
-            if (repeating || retired || !Enabled || info.IsInSimulation || Main.netMode != 0) return;
+            if (repeating || retired || !Enabled || info.IsInSimulation || Main.netMode == 1) return;
 
             var value = info.npc.value;
 

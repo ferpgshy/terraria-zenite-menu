@@ -77,22 +77,51 @@ namespace TranscendPlugins.Shared.UI
             var width = (int) Math.Ceiling(Math.Max(widest, Lettering.Name.Measure(title))) + 16;
             var height = titleHeight + rows.Count * rowHeight;
 
+            var left = OnLeft;
             var y = Math.Max(0, Main.screenHeight - BottomMargin - height);
-            var whole = new Rectangle(OnLeft ? Margin : Main.screenWidth - Margin - width, y, width, height);
+            var whole = new Rectangle(left ? Margin : Main.screenWidth - Margin - width, y, width, height);
+
+            // The lines the game writes under the map, for the information accessories, are on the right too. The
+            // list goes under them, or to the left when there is no room there.
+            var info = InfoLines();
+
+            if (!left && whole.Intersects(info))
+            {
+                if (info.Bottom + 6 + height <= Main.screenHeight - 8) y = info.Bottom + 6;
+                else left = true;
+
+                whole = new Rectangle(left ? Margin : Main.screenWidth - Margin - width, y, width, height);
+            }
 
             if (whole.Intersects(window)) return;
 
-            DrawRow(title, y, titleHeight, Lettering.Name, Theme.Now.Accent, Theme.Now.OnAccent);
+            DrawRow(title, y, titleHeight, Lettering.Name, Theme.Now.Accent, Theme.Now.OnAccent, left);
 
             for (var i = 0; i < rows.Count; i++)
                 DrawRow(rows[i], y + titleHeight + i * rowHeight, rowHeight, Lettering.Small, new Color(0, 0, 0, 160),
-                    Theme.Now.Soft);
+                    Theme.Now.Soft, left);
         }
 
-        private static void DrawRow(string text, int y, int height, Lettering font, Color back, Color color)
+        /// <summary>
+        /// Where the game wrote the lines of the information accessories this frame, worked out the way it places
+        /// them with the inventory closed. Empty when there are none.
+        /// </summary>
+        private static Rectangle InfoLines()
+        {
+            var count = Terraria.UI.Gamepad.UILinkPointNavigator.Shortcuts.INFOACCCOUNT;
+            if (count <= 0) return Rectangle.Empty;
+
+            var x = Main.screenWidth - 280;
+            var top = -32 + (Main.mapStyle == 1 && Main.mapEnabled ? 261 : 0) + 74 + 48;
+            var line = Main.screenHeight < 650 ? 20 : 22;
+
+            return new Rectangle(x - 10, top, Main.screenWidth - x + 10, count * line + 30);
+        }
+
+        private static void DrawRow(string text, int y, int height, Lettering font, Color back, Color color, bool left)
         {
             var width = (int) Math.Ceiling(font.Measure(text)) + 16;
-            var row = new Rectangle(OnLeft ? Margin : Main.screenWidth - Margin - width, y, width, height);
+            var row = new Rectangle(left ? Margin : Main.screenWidth - Margin - width, y, width, height);
 
             Gui.Fill(row, back);
             Gui.TextCentered(text, row, color, font);

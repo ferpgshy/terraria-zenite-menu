@@ -13,10 +13,15 @@ namespace TranscendPlugins
 
         public void OnUpdate()
         {
-            if (Main.netMode != 0) return;
+            if (Main.netMode == 1) return;
+
+            var waited = Main.sundialCooldown != 0 || Main.moondialCooldown != 0;
 
             Main.sundialCooldown = 0;
             Main.moondialCooldown = 0;
+
+            // The players only find out with the rest of the world.
+            if (waited && Main.netMode == 2) NetMessage.SendData(7);
         }
     }
 }

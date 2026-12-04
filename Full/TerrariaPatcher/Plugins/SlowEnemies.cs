@@ -4,6 +4,7 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 using PluginLoader;
 using Terraria;
+using TranscendPlugins.Shared;
 using Terraria.ID;
 
 namespace TranscendPlugins
@@ -67,11 +68,11 @@ namespace TranscendPlugins
         /// </summary>
         public void OnPlayerUpdate(Player player)
         {
-            if (player.whoAmI != Main.myPlayer) return;
+            if (!ServerLink.IsTurnOf(player)) return;
 
             ReleaseAll();
 
-            if (Main.netMode != 0 || Waiting >= NPCID.Sets.NoMultiplayerSmoothingByAI.Length) return;
+            if (Main.netMode == 1 || Waiting >= NPCID.Sets.NoMultiplayerSmoothingByAI.Length) return;
 
             saved += Math.Max(Math.Min(Speed.Value, 100) / 100f, SlowestSpeed);
 

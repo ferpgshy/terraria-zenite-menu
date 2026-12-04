@@ -20,7 +20,7 @@ Estes plugins vieram do [TerrariaPatcher 1.4.0.2](https://github.com/TerrariaPat
 - `HelpfulHotkeys` tem trechos adaptados do mod [Helpful Hotkeys](https://github.com/JavidPack/HelpfulHotkeys), de JavidPack.
 - `ItemConfig` foi baseado em [um código publicado por YellowAfterlife](https://gist.github.com/YellowAfterlife/1edaa4060191823ee366).
 
-Os plugins `AllBanners`, `AnglerQuests`, `BiggerWeapons`, `DamageBoost`, `EasyBuild`, `EndlessItems`, `EnemyLife`, `EnemyMaxLife`, `FreeBuffs`, `HappyResidents`, `Loot`, `MapFinder`, `Movement`, `Perks`, `SafeExplosions`, `Shots`, `SlowEnemies`, `SummonBosses`, `Survival`, `Townsfolk`, `WorldActions`, `WorldControl` foram feitos para este menu e usam a base do TerrariaPatcher.
+Os plugins `AllBanners`, `AnglerQuests`, `AutoTrash`, `BiggerWeapons`, `DamageBoost`, `EasyBuild`, `EndlessItems`, `EnemyLife`, `EnemyMaxLife`, `FreeBuffs`, `HappyResidents`, `Loot`, `MapFinder`, `Movement`, `Perks`, `RecipeBook`, `SafeExplosions`, `Shots`, `SlowEnemies`, `SummonBosses`, `Survival`, `Townsfolk`, `WorldActions`, `WorldControl` foram feitos para este menu e usam a base do TerrariaPatcher.
 
 ## Mono.Cecil
 

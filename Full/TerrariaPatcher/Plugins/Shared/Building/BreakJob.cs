@@ -166,11 +166,27 @@ namespace TranscendPlugins.Shared.Building
 
             CheckRequests();
 
-            if (Main.GameUpdateCount < startAt || Placing.IsBusy(player)) return;
-            if (queue.Count == 0 && !FillQueue()) return;
+            if (Main.GameUpdateCount < startAt)
+            {
+                Waiting = "o servidor mandar essa parte do mundo";
+                return;
+            }
+
+            Waiting = Placing.BusyWith(player);
+            if (Waiting != null) return;
+
+            if (queue.Count == 0 && !FillQueue())
+            {
+                if (!IsOver) Waiting = requests.Count > 0 ? "o servidor responder" : "o que está caindo chegar ao chão";
+                return;
+            }
 
             if (!DropCollector.HasPlaces || !DropCollector.CanCollect(player) || CountProjectiles() > MostProjectiles)
             {
+                Waiting = !DropCollector.HasPlaces ? "sobrar lugar para itens no chão (tem itens demais caídos)"
+                    : CountProjectiles() > MostProjectiles ? "sumirem projéteis (tem projéteis demais no mundo)"
+                    : "você poder pegar itens";
+
                 if (++waited >= LongestWait)
                     End("Parei: tem itens demais no chão ou areia demais caindo.", true);
 
@@ -325,7 +341,7 @@ namespace TranscendPlugins.Shared.Building
                     continue;
                 }
 
-                if (!room.Fits(player, DropOf(cell)))
+                if (Kit.Drops.Keep && !room.Fits(player, DropOf(cell)))
                 {
                     End(NoRoom, true);
                     return;
@@ -411,7 +427,7 @@ namespace TranscendPlugins.Shared.Building
 
                 var item = DropOf(cell);
 
-                if (!room.Fits(player, item))
+                if (Kit.Drops.Keep && !room.Fits(player, item))
                 {
                     // What is on its way may still take up less than was set aside for it.
                     if (requests.Count == 0) End(NoRoom, true);
