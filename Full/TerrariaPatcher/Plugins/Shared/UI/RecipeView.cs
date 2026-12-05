@@ -40,6 +40,11 @@ namespace TranscendPlugins.Shared.UI
 
         private static readonly string[] Modes = { "Com receita", "Todos os itens" };
 
+        /// <summary>
+        /// The place of "Todos os itens" in Modes. A constant, because Instance is made before Modes is filled in.
+        /// </summary>
+        private const int EveryItem = 1;
+
         private readonly TextBox filter = new TextBox { Placeholder = "Buscar item pelo nome" };
         private readonly Scroller listScroll = new Scroller();
 
@@ -54,7 +59,8 @@ namespace TranscendPlugins.Shared.UI
         /// Starts on every item, so that nothing seems to be missing: one that is found, bought or dropped, and not
         /// made, shows where it comes from instead of a recipe.
         /// </summary>
-        private int mode = Modes.Length - 1;
+        private int mode = EveryItem;
+
 
 
         /// <summary>

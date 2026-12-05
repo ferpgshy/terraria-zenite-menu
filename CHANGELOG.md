@@ -1,5 +1,10 @@
 ﻿# O que mudou
 
+## 2.2.4: menu volta a abrir
+
+- **Corrigido:** na 2.2.2 e na 2.2.3, o menu fechava ao entrar no mundo com *"O menu teve um erro e foi fechado"*. O livro de Receitas, que passou a abrir em "Todos os itens", lia a lista de filtros antes de ela existir. Agora o Guia e os sete livros foram abertos no código do próprio jogo antes de publicar.
+
+
 ## 2.2.3: instalador em qualquer PC
 
 - **Corrigido:** em alguns PCs o instalador parava com *"Não foi possível carregar arquivo ou assembly ... TerrariaPatcher.exe ... Operação sem suporte (0x80131515)"*. O Windows marca como "baixado da internet" os arquivos extraídos de um zip baixado, e o .NET não carrega um programa marcado assim. Agora o instalador tira essa marca do pacote antes de começar.
