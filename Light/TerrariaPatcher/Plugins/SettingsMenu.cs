@@ -96,6 +96,9 @@ namespace TranscendPlugins
             Pending.Run();
             Try(panel.Update);
             if (QuestsOn) Try(QuestState.Update);
+
+            // The Pilha Rápida's setup shared through the chat, kept in this copy of the code with its window.
+            if (IsOn("ChestStacker")) Try(Shared.Storage.SetupShare.Update);
         }
 
         /// <summary>

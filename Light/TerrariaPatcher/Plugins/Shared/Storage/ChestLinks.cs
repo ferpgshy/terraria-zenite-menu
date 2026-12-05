@@ -158,7 +158,23 @@ namespace TranscendPlugins.Shared.Storage
             Save();
         }
 
+        /// <summary>
+        /// Takes a whole setup in place of the one there was, in this world: what another player shared.
+        /// </summary>
+        public static void ReplaceAll(IEnumerable<KeyValuePair<Point, int>> chosen)
+        {
+            Fresh();
+            if (world == null) return;
+
+            links.Clear();
+            foreach (var pair in chosen)
+                if (StorageCategories.Get(pair.Value) != null) links[pair.Key] = pair.Value;
+
+            Save();
+        }
+
         public static void Remove(Point chest)
+
         {
             Fresh();
             if (world == null || !links.Remove(chest)) return;

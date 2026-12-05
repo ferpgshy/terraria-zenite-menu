@@ -261,17 +261,59 @@ namespace TranscendPlugins.Shared.UI
             GameLook.Title("Pilha Rápida", inside.X + 4, inside.Y, GameLook.Gold, 0.8f);
             if (GameLook.Button(new Rectangle(inside.Right - 40, inside.Y, 40, 36), "X")) Close();
 
+            var buttonsRight = inside.Right - 52;
+
             // The full version's automatic putting away, switched from here.
             if (StorageView.HasAutomatic)
             {
                 var label = "Depósito automático: " + (StorageView.Automatic ? "ligado" : "desligado");
                 var buttonWidth = GameLook.ButtonWidth(label);
-                if (GameLook.Button(new Rectangle(inside.Right - 52 - buttonWidth, inside.Y, buttonWidth, 36), label,
+                if (GameLook.Button(new Rectangle(buttonsRight - buttonWidth, inside.Y, buttonWidth, 36), label,
                         StorageView.Automatic))
                     StorageView.Automatic = !StorageView.Automatic;
+
+                buttonsRight -= buttonWidth + 8;
+            }
+
+            // Online, the setup can go to the others in the game.
+            if (Main.netMode == 1)
+            {
+                const string share = "Enviar para a partida";
+                var shareWidth = GameLook.ButtonWidth(share);
+                var shareButton = new Rectangle(buttonsRight - shareWidth, inside.Y, shareWidth, 36);
+
+                if (GameLook.Button(shareButton, share) && SetupShare.CanSend) SetupShare.Send();
+                if (Gui.Hover(shareButton))
+                    Gui.Tooltip("Manda as categorias dos seus baús pelo chat. Quem tem o Zênite recebe um aviso com o " +
+                                "botão Usar; quem não tem vê uma linha de código.");
             }
 
             var top = inside.Y + 50;
+
+            // A setup someone shared, to use or not.
+            var offer = SetupShare.Pending;
+            if (offer != null)
+            {
+                var banner = new Rectangle(inside.X, top, inside.Width, 44);
+                GameLook.Panel(banner, GameLook.Hot, GameLook.Gold);
+
+                const string use = "Usar", ignore = "Ignorar";
+                var ignoreWidth = GameLook.ButtonWidth(ignore);
+                var useWidth = GameLook.ButtonWidth(use);
+                var ignoreButton = new Rectangle(banner.Right - 6 - ignoreWidth, banner.Y + 4, ignoreWidth, 36);
+                var useButton = new Rectangle(ignoreButton.X - 6 - useWidth, banner.Y + 4, useWidth, 36);
+
+                var text = offer.From + " compartilhou o setup dos baús (" + offer.Links.Count +
+                           (offer.Links.Count == 1 ? " baú" : " baús") + "). Usar troca o seu deste mundo pelo dele.";
+                GameLook.Say(GameLook.Fit(text, useButton.X - banner.X - 20, 0.8f), banner.X + 12,
+                    banner.Y + (banner.Height - GameLook.LineHeight(0.8f)) / 2f + 2, GameLook.Gold, 0.8f);
+
+                if (GameLook.Button(useButton, use, true)) SetupShare.Use();
+                else if (GameLook.Button(ignoreButton, ignore)) SetupShare.Ignore();
+
+                top = banner.Bottom + 8;
+            }
+
             var listWidth = Math.Max(300, Math.Min(380, inside.Width * 40 / 100));
             var list = new Rectangle(inside.X, top, listWidth, inside.Bottom - top);
             var details = new Rectangle(list.Right + 10, top, inside.Right - list.Right - 10, inside.Bottom - top);

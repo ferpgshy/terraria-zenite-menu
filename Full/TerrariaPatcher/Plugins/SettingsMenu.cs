@@ -97,6 +97,10 @@ namespace TranscendPlugins
             Try(panel.Update);
             if (QuestsOn) Try(QuestState.Update);
 
+            // The Pilha Rápida's setup shared through the chat, kept in this copy of the code with its window.
+            if (IsOn("ChestStacker")) Try(Shared.Storage.SetupShare.Update);
+
+
 #if !LIGHT
             // Twice a second is soon enough to undo a hotkey.
             if (!Main.gameMenu && FullLock.IsLocked && ++lockTicks % 30 == 0) Try(KeepLockedOff);
