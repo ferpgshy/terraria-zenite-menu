@@ -318,11 +318,49 @@ namespace TranscendPlugins.Shared.UI
 
             if (text.Length > 0) return results;
 
-            if (tab == FavoritesTab)
-                return new List<Section> { new Section("Seus favoritos", Favorites.All.ToArray<object>()) };
+            if (tab == FavoritesTab) return FavoriteSections();
 
             return FeatureList.Tabs.First(found => found.Id == tab).Sections;
         }
+
+        private List<Section> favoriteSections;
+        private string favoritesShown;
+
+        /// <summary>
+        /// The favourites, each under the tab it comes from and in that tab's order, so that the page reads like the
+        /// tabs themselves and fills both columns. Worked out again only when the favourites change.
+        /// </summary>
+        private List<Section> FavoriteSections()
+        {
+            var all = Favorites.All;
+            var key = string.Join(",", all.Select(feature => feature.Id).ToArray());
+
+            if (favoriteSections != null && key == favoritesShown) return favoriteSections;
+
+            favoritesShown = key;
+            favoriteSections = new List<Section>();
+
+            if (all.Count == 0)
+            {
+                // Empty, the page says how to add some.
+                favoriteSections.Add(new Section("Seus favoritos", new object[0]));
+                return favoriteSections;
+            }
+
+            var placed = new HashSet<Feature>();
+
+            foreach (var found in FeatureList.Tabs)
+            {
+                var here = found.Features.Where(feature => all.Contains(feature) && placed.Add(feature)).ToArray<object>();
+                if (here.Length > 0) favoriteSections.Add(new Section(found.Name, here));
+            }
+
+            var rest = all.Where(feature => !placed.Contains(feature)).ToArray<object>();
+            if (rest.Length > 0) favoriteSections.Add(new Section("Outros", rest));
+
+            return favoriteSections;
+        }
+
 
         /// <summary>
         /// Finds features in every tab, by name or by what they do, with or without accents.

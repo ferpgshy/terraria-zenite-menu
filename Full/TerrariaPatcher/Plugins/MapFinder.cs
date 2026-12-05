@@ -536,18 +536,26 @@ namespace TranscendPlugins
         }
 
         /// <summary>
-        /// Whether Teleport will do something with the right button, so that the label never offers it for nothing.
+        /// Whether the full version's travel plugin will do something with the right button, so that the label never
+        /// offers it for nothing.
+
         /// </summary>
         private static bool CanGo
         {
             get
             {
+#if LIGHT
+                // The light version only shows the way: going there is the player's walk.
+                return false;
+#else
                 // The camera has its own use for that button.
                 if (CaptureManager.Instance.Active) return false;
 
                 // Compiled apart from this one, it cannot tell what is under the mouse, and would go to the exact spot.
                 var teleport = Loader.GetPlugin("Teleport");
                 return teleport != null && teleport.Enabled && teleport.GetType().Assembly == typeof(MapFinder).Assembly;
+#endif
+
             }
         }
 

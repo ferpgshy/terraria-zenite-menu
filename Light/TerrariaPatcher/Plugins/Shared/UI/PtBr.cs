@@ -255,6 +255,10 @@ namespace TranscendPlugins.Shared.UI
             S("VeinMiner.MaxBlocks", "Máximo de blocos", "Quantos blocos de um veio são minerados de uma vez.");
             S("VeinMiner.Tiles", "Blocos do veio", "Quais blocos são minerados juntos.");
 
+            P("MapFinder", "Localizar no Mapa");
+            S("MapFinder.Targets", "O que mostrar", "No multiplayer, só procura no que o servidor já enviou.");
+            S("MapFinder.MaxIcons", "Máximo de ícones", "Com mais do que isso, cada ícone vale por uma área maior.");
+
             P("SavePosition", "Salvar a Posição");
 
             P("Flashlight", "Lanterna");

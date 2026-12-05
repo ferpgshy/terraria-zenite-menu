@@ -1284,7 +1284,12 @@ namespace TranscendPlugins.Shared.UI
                     Noted(Keyed(Whole("mapa", "Reveal", "Revelar o mapa",
                         "Abra o mapa em tela cheia e aperte a tecla."), "Reveal", "RevealKey"), Note.Partial),
                     Noted(With(Whole("localizar", "MapFinder", "Localizar no mapa",
+#if LIGHT
+                            "Mostra no mapa o ícone de minérios, gemas, baús e mais, com a distância até você."),
+#else
                             "Mostra no mapa o ícone de minérios, gemas, baús e mais. Clique com o direito para ir."),
+#endif
+
                         Presets("MapFinder", "O que mostrar"),
                         Choose("MapFinder", "Targets", "Escolher um por um"),
                         Range("MapFinder", "MaxIcons", "Máximo de ícones no mapa", 50, 500, 50)), Note.Partial),

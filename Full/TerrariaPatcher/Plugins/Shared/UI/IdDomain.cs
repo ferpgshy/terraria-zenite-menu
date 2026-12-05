@@ -7,9 +7,7 @@ using Terraria;
 using Terraria.GameContent;
 using PluginLoader;
 using Terraria.ID;
-#if !LIGHT
 using TranscendPlugins.Shared.Finding;
-#endif
 
 namespace TranscendPlugins.Shared.UI
 {
@@ -97,12 +95,10 @@ namespace TranscendPlugins.Shared.UI
                     Display = DisplayName(idClass, id, field.Name)
                 };
 
-#if !LIGHT
                 // The id means nothing to the player here, and the group does. It can be searched for as well.
                 var target = idClass == typeof(MapTargetID) ? MapTargets.Find(id) : null;
                 if (target != null) entry.Detail = target.Group;
 
-#endif
                 entry.Search = PtBr.Fold(entry.Display + " " + entry.Constant + " " + entry.Detail);
 
                 Entries.Add(entry);
@@ -120,19 +116,15 @@ namespace TranscendPlugins.Shared.UI
                 return string.Compare(left.Display, right.Display, StringComparison.CurrentCultureIgnoreCase);
             });
 
-#if !LIGHT
             // These keep the order of their table, which has them in groups and each ore next to its alternative.
             if (idClass == typeof(MapTargetID))
                 Entries.Sort((left, right) => OrderOf(left).CompareTo(OrderOf(right)));
-#endif
         }
-#if !LIGHT
 
         private static int OrderOf(Entry entry)
         {
             return MapTargets.All.FindIndex(target => target.Id == entry.Id);
         }
-#endif
 
         /// <summary>
         /// Whether a field holds a content id. The id classes do not agree on a width: <c>ItemID</c> uses int,
@@ -228,13 +220,11 @@ namespace TranscendPlugins.Shared.UI
                     var text = Lang.GetProjectileName(id);
                     if (text != null && !string.IsNullOrEmpty(text.Value)) return text.Value;
                 }
-#if !LIGHT
                 else if (idClass == typeof(MapTargetID))
                 {
                     var target = MapTargets.Find(id);
                     if (target != null) return target.Name;
                 }
-#endif
                 else if (idClass == typeof(TileID))
                 {
                     string name;
@@ -350,10 +340,8 @@ namespace TranscendPlugins.Shared.UI
         {
             get
             {
-#if !LIGHT
                 if (IdClass == typeof(MapTargetID)) return true;
 
-#endif
                 return IdClass == typeof(ItemID) || IdClass == typeof(BuffID) || IdClass == typeof(NPCID) ||
                        IdClass == typeof(TileID) || IdClass == typeof(ProjectileID) || IdClass == typeof(PrefixID);
             }
@@ -366,13 +354,11 @@ namespace TranscendPlugins.Shared.UI
         private int ItemFor(int id)
         {
             if (IdClass == typeof(ItemID)) return id;
-#if !LIGHT
             if (IdClass == typeof(MapTargetID))
             {
                 var target = MapTargets.Find(id);
                 return target == null ? id : target.Item;
             }
-#endif
             if (IdClass == typeof(TileID)) return Lookup(ref placers, item => item.createTile, 0, id);
             if (IdClass == typeof(ProjectileID)) return Lookup(ref shooters, item => item.shoot, 1, id);
 

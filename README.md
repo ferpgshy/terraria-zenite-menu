@@ -24,7 +24,7 @@ Duas edições, um clique para instalar, e o seu Terraria da Steam continua send
 | **Dá poder, itens ou dinheiro?** | Não. Nunca dá mais do que um item do próprio jogo daria | Sim, tudo |
 | **Cria itens, inimigos ou moradores?** | Não | Sim |
 | **Teletransporte** | Só voltar para casa, voltar onde saiu e ir até um aliado | Para onde quiser |
-| **Plugins** | 19 | 75 |
+| **Plugins** | 20 | 75 |
 | **Precisa de senha?** | Não, é livre | Sim. Sem a senha, use o Light |
 | **Baixar** | ⬇️ [**Zênite Light**](https://github.com/ferpgshy/terraria-zenite-menu/releases/latest/download/terraria-zenite-menu-light.zip) | ⬇️ [**Zênite Full**](https://github.com/ferpgshy/terraria-zenite-menu/releases/latest/download/terraria-zenite-menu-full.zip) |
 
@@ -102,7 +102,8 @@ Entre num mundo e aperte **Insert** para abrir ou fechar o menu, ou digite `/men
 
 - Ligue as funções no switch. Cada uma tem uma explicação curta, e algumas têm opções embaixo.
 - Clique na caixinha ao lado de uma função para dar uma tecla a ela. **Esc** tira a tecla.
-- A estrela põe a função nos **Favoritos**.
+- A estrela põe a função nos **Favoritos**, que ficam separados pela aba de onde vieram.
+
 - Em **Ajustes** ficam os perfis, a cor do menu e a tecla que abre o menu. Tudo fica salvo.
 
 | Onde | O que abre |
@@ -121,7 +122,7 @@ Entre num mundo e aperte **Insert** para abrir ou fechar o menu, ou digite `/men
 |---|---|
 | **Construir** | Construir fácil, blocos e paredes na hora, minerar o veio inteiro (10 a 60 blocos, dentro do seu alcance e gastando mana), alcance para construir (1 a 10 blocos a mais) e puxar itens de longe (1 a 9 blocos a mais) |
 | **Itens** | Barra de atalhos limpa (o que você pega vai para o inventário), lixo automático, Guia portátil, Dríade com todas as sementes, janela de criação e Pilha Rápida |
-| **Jogador** | Lanterna no cursor, uso automático, explosões que não quebram blocos, Arma de Areia sem sujeira, voltar onde saiu e ir até um aliado |
+| **Jogador** | Lanterna no cursor, uso automático, explosões que não quebram blocos, Arma de Areia sem sujeira, localizar no mapa (ícones de minérios, gemas, baús e mais, com a distância), voltar onde saiu e ir até um aliado |
 | **Guia** | Os sete livros |
 | **Ajustes** | Voltar para casa com o seu espelho ou poção, trocar armadura, acessórios e munição, perfis e cor do menu |
 

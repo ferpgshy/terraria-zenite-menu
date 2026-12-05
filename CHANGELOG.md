@@ -1,5 +1,11 @@
 ﻿# O que mudou
 
+## 2.2.5: mapa no Light e Favoritos organizados
+
+- **Localizar no mapa no Light:** mostra no mapa os ícones de minérios, gemas, baús e outras coisas, com a distância até você. No Light não tem o "ir até lá": o caminho é seu.
+- **Favoritos por aba:** em vez de uma lista só, cada favorito aparece sob a aba de onde veio (Jogador, Combate, Itens, Construir…), em duas colunas.
+
+
 ## 2.2.4: menu volta a abrir
 
 - **Corrigido:** na 2.2.2 e na 2.2.3, o menu fechava ao entrar no mundo com *"O menu teve um erro e foi fechado"*. O livro de Receitas, que passou a abrir em "Todos os itens", lia a lista de filtros antes de ela existir. Agora o Guia e os sete livros foram abertos no código do próprio jogo antes de publicar.
