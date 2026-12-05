@@ -24,7 +24,7 @@ Duas edições, um clique para instalar, e o seu Terraria da Steam continua send
 | **Dá poder, itens ou dinheiro?** | Não. Nunca dá mais do que um item do próprio jogo daria | Sim, tudo |
 | **Cria itens, inimigos ou moradores?** | Não | Sim |
 | **Teletransporte** | Só voltar para casa, voltar onde saiu e ir até um aliado | Para onde quiser |
-| **Plugins** | 18 | 74 |
+| **Plugins** | 19 | 75 |
 | **Precisa de senha?** | Não, é livre | Sim. Sem a senha, use o Light |
 | **Baixar** | ⬇️ [**Zênite Light**](https://github.com/ferpgshy/terraria-zenite-menu/releases/latest/download/terraria-zenite-menu-light.zip) | ⬇️ [**Zênite Full**](https://github.com/ferpgshy/terraria-zenite-menu/releases/latest/download/terraria-zenite-menu-full.zip) |
 
@@ -56,6 +56,9 @@ Na primeira vez, **todas as trapaças começam desligadas**: você liga só o qu
 **🧱 Construir fácil.** Segure um bloco ou uma parede e escolha a forma: livre, balde, retângulo, círculo, escada, andares, quartos e outras. Arraste para marcar, clique para construir, e desfaça se não gostar. Cada bloco gasta um item seu.
 
 **🛠️ Janela de criação.** O inventário já abre com a janela de criação nova do jogo, em vez da lista em coluna. É só desligar em **Itens → Criação** se preferir a lista.
+
+**🎒 Barra de atalhos limpa.** O que você pega do chão vai para o inventário, nunca para um espaço vazio da barra de atalhos. A barra fica só com o que você colocou nela. Já vem ligada, e dá para desligar em **Itens → Inventário**.
+
 
 ---
 
@@ -117,7 +120,7 @@ Entre num mundo e aperte **Insert** para abrir ou fechar o menu, ou digite `/men
 | Aba | Funções |
 |---|---|
 | **Construir** | Construir fácil, blocos e paredes na hora, minerar o veio inteiro (10 a 60 blocos, dentro do seu alcance e gastando mana), alcance para construir (1 a 10 blocos a mais) e puxar itens de longe (1 a 9 blocos a mais) |
-| **Itens** | Lixo automático, Guia portátil, Dríade com todas as sementes, janela de criação e Pilha Rápida |
+| **Itens** | Barra de atalhos limpa (o que você pega vai para o inventário), lixo automático, Guia portátil, Dríade com todas as sementes, janela de criação e Pilha Rápida |
 | **Jogador** | Lanterna no cursor, uso automático, explosões que não quebram blocos, Arma de Areia sem sujeira, voltar onde saiu e ir até um aliado |
 | **Guia** | Os sete livros |
 | **Ajustes** | Voltar para casa com o seu espelho ou poção, trocar armadura, acessórios e munição, perfis e cor do menu |

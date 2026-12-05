@@ -1,5 +1,21 @@
 ﻿# O que mudou
 
+## 2.2.2: Pilha Rápida no multiplayer e Guia completo
+
+**Novo**
+- **Barra de atalhos limpa** (Light e Full, já ligada): o que você pega do chão vai para o inventário, nunca para um espaço vazio da barra de atalhos. Dá para desligar em Itens → Inventário.
+- No livro de Receitas, a **estação de trabalho** de uma receita agora é um link: clique na Serraria, por exemplo, para ver a receita dela.
+
+**Corrigido**
+- **Pilha Rápida no multiplayer:** os baús não falham mais com "alguém está com eles abertos, ou a área ainda não carregou". O jogo fechava, do seu lado, todo baú fora do alcance da mão antes de o mod conseguir encher. Agora cada baú é cheio no instante em que chega, sem a espera de 1,5 s, e funciona até com baús em áreas que ainda não carregaram. Um baú aberto com outra pessoa é tentado de novo no final, e abrir os baús não faz mais barulho.
+- **Pilha Rápida:** girassóis, abóboras e plantas estranhas agora vão para Plantas. As mensagens dizem o que ficou sem baú e lembram que a barra de atalhos e os favoritos nunca são guardados.
+- **Bestiário do Guia:** mostra as 546 criaturas do Bestiário do jogo. Antes eram 472, porque as variantes com o mesmo nome (zumbis, esqueletos, geleias, vespas…) sumiam. Agora elas aparecem numeradas.
+- **Livro de Receitas:** abre em "Todos os itens", então itens que não se fabricam, como a Pelúcia do Spiffo, aparecem de cara.
+- **Full, invocar criaturas:** entraram as 65 variantes que faltavam, como a Geleia Verde, a Geleia Roxa e o Rosado.
+- **Instalador:** um erro inesperado não fecha mais a janela sem dizer nada. Agora ele aparece numa caixa de aviso, com o caminho do registro. Se o próprio Windows impedir o instalador de rodar, a janela fica aberta com a mensagem.
+
+
+
 ## 2.2.1: Full com senha
 
 - **O Full agora pede uma senha** na primeira vez que o menu abre. Depois ela fica guardada naquele computador. Enquanto ele não é liberado, todas as funções do Full ficam desligadas, as missões não dão recompensa e a Pilha Rápida não guarda sozinha.

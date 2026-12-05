@@ -927,7 +927,10 @@ namespace TranscendPlugins.Shared.UI
                     Noted(Whole("missoes", "AnglerQuests", "Pescador sem limite",
                         "Faça várias missões por dia. No multiplayer, o peixe só muda ao amanhecer."), Note.Partial)),
                 new Section("Inventário",
+                    Whole("barralimpa", "PickupToInventory", "Barra de atalhos limpa",
+                        "O que você pega do chão vai para o inventário, nunca para um espaço vazio da barra de atalhos."),
                     With(Keyed(Whole("autolixo", "AutoTrash", "Lixo automático",
+
                                 "Itens da lista vão direto para o lixo ao pegar do chão. A tecla põe na lista o item sob o mouse."),
                             "AutoTrash", "MarkKey"),
                         Choose("AutoTrash", "Items", "Escolher itens"),

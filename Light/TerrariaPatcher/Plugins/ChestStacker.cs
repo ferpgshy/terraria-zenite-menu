@@ -11,7 +11,7 @@ namespace TranscendPlugins
                        "the chests nearby, as far as the game's own button for nearby chests reaches. Set up from the " +
                        "open inventory.")]
 
-    public class ChestStacker : PluginBase, IPluginChatCommand, IPluginPreUpdate
+    public class ChestStacker : PluginBase, IPluginChatCommand, IPluginPreUpdate, IPluginPlayerPreUpdate, IPluginPlaySound
     {
         private static uint lastPrune;
 
@@ -33,6 +33,23 @@ namespace TranscendPlugins
             var menu = Loader.GetPlugin("SettingsMenu") as IPluginChatCommand;
             if (menu != null) menu.OnChatCommand("menu", new[] { "pilha" });
             return true;
+        }
+
+        /// <summary>
+        /// Online, a chest asked for is filled here, between the game reading it and the game closing it for being
+        /// out of reach.
+        /// </summary>
+        public void OnPlayerPreUpdate(Player player)
+        {
+            if (player.whoAmI == Main.myPlayer && !Main.gameMenu) Depositor.OnLocalPlayerPreUpdate(player);
+        }
+
+        /// <summary>
+        /// Chests opened only to be filled make no sound, as the game's own button for nearby chests makes none.
+        /// </summary>
+        public bool OnPlaySound(int type, int x, int y, int style)
+        {
+            return Depositor.IsOpening && (type == 10 || type == 11 || type == 12);
         }
 
         public void OnPreUpdate()

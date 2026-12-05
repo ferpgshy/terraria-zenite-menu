@@ -13,9 +13,10 @@ namespace TranscendPlugins.Shared.Storage
     /// </summary>
     /// <remarks>
     /// In single player the chests are all there to be changed. Online the game only sends a chest to the one who
-    /// opens it, so each chest is asked for as the game does when a chest is opened, filled once it has arrived, and
-    /// closed again. A chest someone else has open, one rigged to wires, or one in a part of the world not sent yet
-    /// is left out, and what was meant for it stays in the inventory.
+    /// opens it, so each chest is asked for as the game does when a chest is opened, wherever it is. It is filled the
+    /// moment it arrives, at the start of the player's own update: later in that update the game closes a chest that
+    /// is out of the player's reach, which every chest asked for from afar is. A chest someone else has open is tried
+    /// once more at the end; one rigged to wires is left alone, as opening it would set the wires off.
     /// </remarks>
     public static class Depositor
     {
@@ -26,14 +27,20 @@ namespace TranscendPlugins.Shared.Storage
         private const int LastSlot = 49;
 
         /// <summary>
-        /// How long to wait for a chest the server was asked for, in updates.
+        /// How long to wait for a chest the server was asked for, in updates. The server never answers for a chest
+        /// another player has open.
         /// </summary>
-        private const int WaitForChest = 90;
+        private const int WaitForChest = 45;
 
         private sealed class Target
         {
             public Point Chest;
             public int Kind;
+
+            /// <summary>
+            /// How many times the server has not answered for it.
+            /// </summary>
+            public int Tries;
 
             /// <summary>
             /// Only these items, for what was picked up, or every item of the kind when null.
@@ -45,7 +52,8 @@ namespace TranscendPlugins.Shared.Storage
         {
             public int Moved;
             public bool Full;
-            public bool Busy;
+            public int Busy;
+            public int Rigged;
         }
 
         private static readonly Queue<Target> queue = new Queue<Target>();
@@ -59,6 +67,14 @@ namespace TranscendPlugins.Shared.Storage
         public static bool IsBusy
         {
             get { return waitingFor != null || queue.Count > 0; }
+        }
+
+        /// <summary>
+        /// While a chest is on its way from the server, whose opening and closing should make no sound.
+        /// </summary>
+        public static bool IsOpening
+        {
+            get { return Main.netMode == 1 && waitingFor != null; }
         }
 
         #region Starting
@@ -91,13 +107,18 @@ namespace TranscendPlugins.Shared.Storage
             quiet = false;
 
             var noChestNearby = new List<string>();
+            var noChestAtAll = new List<string>();
 
             foreach (var category in StorageCategories.All)
             {
                 if (!HasAny(player, category.Number, null)) continue;
 
                 var chests = ChestLinks.ChestsFor(category.Number);
-                if (chests.Count == 0) continue;
+                if (chests.Count == 0)
+                {
+                    noChestAtAll.Add(category.Name + " (" + FirstOf(player, category.Number) + ")");
+                    continue;
+                }
 
                 var near = 0;
                 foreach (var chest in chests)
@@ -114,9 +135,13 @@ namespace TranscendPlugins.Shared.Storage
             if (noChestNearby.Count > 0)
                 Tell("Nenhum baú perto o bastante para: " + string.Join(", ", noChestNearby) + ".", Warn);
 
+            if (noChestAtAll.Count > 0)
+                Tell("Sem baú escolhido para: " + string.Join(", ", noChestAtAll) + ". Escolha em Configurar.", Warn);
+
             if (queue.Count == 0)
             {
-                if (noChestNearby.Count == 0) Tell("Nada para depositar: nenhum item tem baú configurado.", Warn);
+                if (noChestNearby.Count == 0 && noChestAtAll.Count == 0)
+                    Tell("Nada para guardar. A barra de atalhos (1 a 0) e os itens favoritos nunca são guardados.", Warn);
                 return;
             }
 
@@ -198,30 +223,14 @@ namespace TranscendPlugins.Shared.Storage
         {
             if (waitingFor != null)
             {
-                if (player.chest >= 0 && player.chestX == waitingFor.Chest.X && player.chestY == waitingFor.Chest.Y &&
-                    Main.chest[player.chest] != null)
-                {
-                    var target = waitingFor;
-                    var index = player.chest;
-                    waitingFor = null;
+                if (++waited <= WaitForChest) return;
 
-                    Fill(player, Main.chest[index], index, target, true);
+                // No answer: someone else has it open. It gets one more try once the others are done.
+                var late = waitingFor;
+                waitingFor = null;
 
-                    // Closing it the way the game does: the next sync of the player tells the server.
-                    player.chest = -1;
-                    Main.playerInventory = inventoryWasOpen;
-                    Recipe.UpdateRecipeList();
-                }
-                else if (++waited > WaitForChest)
-                {
-                    // Someone else has it open, so the server never sent it.
-                    TallyOf(waitingFor.Kind).Busy = true;
-                    waitingFor = null;
-                }
-                else
-                {
-                    return;
-                }
+                if (late.Tries++ == 0) queue.Enqueue(late);
+                else TallyOf(late.Kind).Busy++;
             }
 
             // One chest at a time, and never while the player has one of their own open.
@@ -229,29 +238,56 @@ namespace TranscendPlugins.Shared.Storage
             {
                 if (player.chest != -1 || player.HasLockedInventory()) return;
 
-                var target = queue.Peek();
-                if (!HasAny(player, target.Kind, target.Only))
-                {
-                    queue.Dequeue();
-                    continue;
-                }
+                var target = queue.Dequeue();
+                if (!HasAny(player, target.Kind, target.Only)) continue;
 
                 var x = target.Chest.X;
                 var y = target.Chest.Y;
 
-                if (!ChestLinks.IsLoaded(x, y) || ChestLinks.ChestAt(x, y) != target.Chest || WorldGen.IsChestRigged(x, y))
+                // Where the world around it has arrived, it can be checked first. Elsewhere the server is simply
+                // asked: it opens a chest anywhere, and does not answer for one that is not there.
+                if (ChestLinks.IsLoaded(x, y))
                 {
-                    queue.Dequeue();
-                    TallyOf(target.Kind).Busy = true;
-                    continue;
+                    if (ChestLinks.ChestAt(x, y) != target.Chest) continue;
+
+                    if (WorldGen.IsChestRigged(x, y))
+                    {
+                        TallyOf(target.Kind).Rigged++;
+                        continue;
+                    }
                 }
 
-                queue.Dequeue();
                 waitingFor = target;
                 waited = 0;
                 inventoryWasOpen = Main.playerInventory;
                 NetMessage.SendData(31, -1, -1, null, x, y);
             }
+
+            if (!IsBusy) Report(player);
+        }
+
+        /// <summary>
+        /// Fills the chest asked for as soon as it has arrived. Called at the start of the local player's update,
+        /// after the game has read what the server sent and before it closes chests out of reach.
+        /// </summary>
+        public static void OnLocalPlayerPreUpdate(Player player)
+        {
+            if (Main.netMode != 1 || waitingFor == null) return;
+
+            var index = player.chest;
+            if (index < 0 || index >= Main.chest.Length || Main.chest[index] == null) return;
+            if (player.chestX != waitingFor.Chest.X || player.chestY != waitingFor.Chest.Y) return;
+
+            var target = waitingFor;
+            waitingFor = null;
+
+            Fill(player, Main.chest[index], index, target, true);
+
+            // Closed here, the way the game closes a chest: the player's next sync tells the server. The next chest
+            // is asked for on the next update, once the server has been told.
+            player.chest = -1;
+            Main.playerInventory = inventoryWasOpen;
+            Recipe.UpdateRecipeList();
 
             if (!IsBusy) Report(player);
         }
@@ -274,6 +310,17 @@ namespace TranscendPlugins.Shared.Storage
                 if (Matches(player.inventory[slot], kind, only)) return true;
 
             return false;
+        }
+
+        /// <summary>
+        /// The name of the first item of a kind in the inventory, to say what has no chest.
+        /// </summary>
+        private static string FirstOf(Player player, int kind)
+        {
+            for (var slot = FirstSlot; slot <= LastSlot; slot++)
+                if (Matches(player.inventory[slot], kind, null)) return player.inventory[slot].Name;
+
+            return "";
         }
 
         /// <summary>
@@ -381,9 +428,13 @@ namespace TranscendPlugins.Shared.Storage
 
                 if (tally.Full && HasAny(player, pair.Key, null))
                     Tell("Os baús de " + category.Name + " estão cheios. O resto ficou no inventário.", Warn);
-                else if (tally.Busy && tally.Moved == 0 && !quiet)
-                    Tell("Não deu para usar os baús de " + category.Name +
-                         " agora: alguém está com eles abertos, ou a área ainda não carregou.", Warn);
+                else if (tally.Busy > 0 && !quiet && HasAny(player, pair.Key, null))
+                    Tell((tally.Busy == 1 ? "Um baú" : tally.Busy + " baús") + " de " + category.Name +
+                         " estava aberto com outro jogador. Tente de novo daqui a pouco.", Warn);
+
+                if (tally.Rigged > 0 && !quiet && HasAny(player, pair.Key, null))
+                    Tell((tally.Rigged == 1 ? "Um baú" : tally.Rigged + " baús") + " de " + category.Name +
+                         " está ligado a fios e não é usado, para não disparar os fios.", Warn);
             }
 
             tallies.Clear();

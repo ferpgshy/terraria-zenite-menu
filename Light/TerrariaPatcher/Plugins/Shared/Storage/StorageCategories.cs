@@ -66,7 +66,9 @@ namespace TranscendPlugins.Shared.Storage
             Make(Ores, "Minérios, barras e gemas", "Minérios, barras e gemas.", new Color(255, 215, 60), ItemID.GoldOre),
             Make(Materials, "Materiais", "Gel, lentes, almas, fragmentos, couro e outros de criação.",
                 new Color(150, 230, 120), ItemID.Gel),
-            Make(Plants, "Plantas", "Ervas, sementes, cogumelos e bolotas.", new Color(60, 180, 80), ItemID.Daybloom),
+            Make(Plants, "Plantas", "Ervas, sementes, cogumelos, bolotas, girassóis e abóboras.", new Color(60, 180, 80),
+                ItemID.Daybloom),
+
             Make(Blocks, "Blocos e paredes", "Terra, pedra, areia, madeira, tijolos, paredes e plataformas.",
                 new Color(170, 120, 80), ItemID.StoneBlock),
             Make(Furniture, "Móveis e decoração",
@@ -127,7 +129,11 @@ namespace TranscendPlugins.Shared.Storage
         {
             ItemID.Daybloom, ItemID.Moonglow, ItemID.Blinkroot, ItemID.Deathweed, ItemID.Waterleaf,
             ItemID.Fireblossom, ItemID.Shiverthorn, ItemID.Mushroom, ItemID.GlowingMushroom, ItemID.VileMushroom,
-            ItemID.ViciousMushroom, ItemID.Acorn
+            ItemID.ViciousMushroom, ItemID.Acorn,
+
+            // Flowers and plants that stand in the world, which would otherwise count as decoration.
+            ItemID.Sunflower, ItemID.Pumpkin, ItemID.StrangePlant1, ItemID.StrangePlant2, ItemID.StrangePlant3,
+            ItemID.StrangePlant4
         };
 
         /// <summary>

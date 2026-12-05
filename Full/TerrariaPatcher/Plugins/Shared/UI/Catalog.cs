@@ -142,6 +142,25 @@ namespace TranscendPlugins.Shared.UI
                 var found = GroupOf(content.Id);
                 if (found != null) entries.Add(new Entry { Content = content, Group = found });
             }
+
+            // The game keeps colour and size variants of some creatures under negative ids, which have no constant:
+            // the green, purple and red slimes, Pinky, the many zombies, skeletons and hornets.
+            if (kind != Kind.Npcs) return;
+
+            foreach (var pair in ContentSamples.NpcsByNetId)
+            {
+                if (pair.Key >= 0) continue;
+
+                var name = Lang.GetNPCNameValue(pair.Key);
+                if (string.IsNullOrEmpty(name) || name.StartsWith("NPCName.")) continue;
+
+                var found = GroupOfNpc(pair.Key);
+                if (found == null) continue;
+
+                var content = new IdDomain.Entry { Id = pair.Key, Constant = pair.Key.ToString(), Display = name };
+                content.Search = PtBr.Fold(name);
+                entries.Add(new Entry { Content = content, Group = found });
+            }
         }
 
         /// <summary>
@@ -177,7 +196,8 @@ namespace TranscendPlugins.Shared.UI
         private static string GroupOfNpc(int id)
         {
             Terraria.NPC npc;
-            if (!ContentSamples.NpcsByNetId.TryGetValue(id, out npc) || npc.type != id) return null;
+            if (!ContentSamples.NpcsByNetId.TryGetValue(id, out npc) || npc.netID != id) return null;
+
 
             if (npc.boss) return "Chefes";
             if (npc.townNPC) return "Moradores";

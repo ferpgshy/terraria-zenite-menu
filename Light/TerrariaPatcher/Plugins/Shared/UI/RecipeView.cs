@@ -50,7 +50,11 @@ namespace TranscendPlugins.Shared.UI
 
         private readonly List<IdDomain.Entry> matches = new List<IdDomain.Entry>();
         private bool stale = true;
-        private int mode;
+        /// <summary>
+        /// Starts on every item, so that nothing seems to be missing: one that is found, bought or dropped, and not
+        /// made, shows where it comes from instead of a recipe.
+        /// </summary>
+        private int mode = Modes.Length - 1;
 
         /// <summary>
         /// The groups the list can be narrowed to, and the one picked, which starts on everything.
@@ -690,15 +694,25 @@ namespace TranscendPlugins.Shared.UI
                 if (draw)
                 {
                     var picture = new Rectangle(at, row + (height - ChipIcon) / 2, ChipIcon, ChipIcon);
+                    var nameWidth = (int) Math.Ceiling(Lettering.Body.Measure(station.Name));
 
-                    if (station.Item > 0)
+                    // The picture and the name together are a link to the station's own recipe.
+                    var link = new Rectangle(at - 3, row, ChipIcon + 6 + nameWidth + 6, height);
+                    var pointed = station.Item > 0 && Gui.Hover(link);
+
+                    if (pointed) Gui.Fill(link, Theme.Now.Raised);
+                    if (station.Item > 0) DrawItem(station.Item, picture);
+
+                    var textY = row + (height - Lettering.Body.Height) / 2f;
+                    Lettering.Body.Draw(text, at + ChipIcon + 6, textY, pointed ? Theme.Now.Soft : Gui.TextNormal);
+
+                    if (pointed)
                     {
-                        DrawItem(station.Item, picture);
-                        if (Gui.Hover(picture)) ShowItem(station.Item);
-                        if (Gui.Click(picture)) Select(station.Item);
+                        Gui.Fill(new Rectangle(at + ChipIcon + 6, (int) textY + Lettering.Body.Height - 1, nameWidth, 1), Theme.Now.Soft);
+                        ShowItem(station.Item);
                     }
 
-                    Lettering.Body.Draw(text, at + ChipIcon + 6, row + (height - Lettering.Body.Height) / 2f, Gui.TextNormal);
+                    if (station.Item > 0 && Gui.Click(link)) Select(station.Item);
                 }
 
                 at += chip;

@@ -291,16 +291,20 @@ namespace TranscendPlugins.Shared.UI
                 }
                 else if (IdClass == typeof(NPCID))
                 {
-                    if (entry.Id <= 0 || entry.Id >= TextureAssets.Npc.Length) return false;
+                    // A variant, under a negative id, is drawn with the picture of the creature it varies.
+                    Terraria.NPC npc;
+                    var known = ContentSamples.NpcsByNetId.TryGetValue(entry.Id, out npc);
+                    var type = entry.Id < 0 && known ? npc.type : entry.Id;
 
-                    Main.instance.LoadNPC(entry.Id);
-                    texture = TextureAssets.Npc[entry.Id].Value;
-                    frame = new Rectangle(0, 0, texture.Width, texture.Height / Math.Max(1, Main.npcFrameCount[entry.Id]));
+                    if (type <= 0 || type >= TextureAssets.Npc.Length) return false;
+
+                    Main.instance.LoadNPC(type);
+                    texture = TextureAssets.Npc[type].Value;
+                    frame = new Rectangle(0, 0, texture.Width, texture.Height / Math.Max(1, Main.npcFrameCount[type]));
 
                     // Slimes and a few others share one grey image, which the game colours in.
-                    Terraria.NPC npc;
-                    if (ContentSamples.NpcsByNetId.TryGetValue(entry.Id, out npc) && npc.color != default(Color))
-                        color = new Color(npc.color.R, npc.color.G, npc.color.B);
+                    if (known && npc.color != default(Color)) color = new Color(npc.color.R, npc.color.G, npc.color.B);
+
                 }
                 else return false;
 

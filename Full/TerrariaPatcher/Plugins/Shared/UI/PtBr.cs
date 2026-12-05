@@ -335,6 +335,8 @@ namespace TranscendPlugins.Shared.UI
             P("Quests", "Missões");
             P("Allies", "Aliados");
             P("CraftingWindow", "Janela de criação");
+            P("PickupToInventory", "Barra de atalhos limpa");
+
             P("ChestStacker", "Pilha Rápida");
             S("ChestStacker.AutoDeposit", "Depósito automático", "O que você pega do chão vai direto para o baú da categoria, de qualquer lugar.");
             S("Allies.NextAllyKey", "Ir até um aliado", "Vai até alguém do seu time. Cada vez, para o próximo.");

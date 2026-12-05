@@ -1,4 +1,4 @@
-# Créditos e licenças de terceiros
+﻿# Créditos e licenças de terceiros
 
 O Zênite é distribuído sob a [GPL-3.0](LICENSE). Ele foi construído sobre o TerrariaPatcher e outras obras com licença MIT, que permite isso. Os avisos delas continuam valendo para as partes que vieram de lá, e estão todos abaixo.
 
@@ -50,7 +50,8 @@ Estes plugins vieram do [TerrariaPatcher 1.4.0.2](https://github.com/TerrariaPat
 - `HelpfulHotkeys` tem trechos adaptados do mod [Helpful Hotkeys](https://github.com/JavidPack/HelpfulHotkeys), de JavidPack.
 - `ItemConfig` foi baseado em [um código publicado por YellowAfterlife](https://gist.github.com/YellowAfterlife/1edaa4060191823ee366).
 
-Os plugins `Allies`, `AllBanners`, `AnglerQuests`, `AutoTrash`, `BiggerWeapons`, `ChestStacker`, `CraftingWindow`, `DamageBoost`, `EasyBuild`, `EndlessItems`, `EnemyLife`, `EnemyMaxLife`, `FreeBuffs`, `HappyResidents`, `Loot`, `MapFinder`, `Movement`, `Perks`, `Quests`, `RecipeBook`, `SafeExplosions`, `Shots`, `SlowEnemies`, `SummonBosses`, `Survival`, `Townsfolk`, `WorldActions`, `WorldControl` foram feitos para este menu e usam a base do TerrariaPatcher.
+Os plugins `Allies`, `AllBanners`, `AnglerQuests`, `AutoTrash`, `BiggerWeapons`, `ChestStacker`, `CraftingWindow`, `DamageBoost`, `EasyBuild`, `EndlessItems`, `EnemyLife`, `EnemyMaxLife`, `FreeBuffs`, `HappyResidents`, `Loot`, `MapFinder`, `Movement`, `Perks`, `PickupToInventory`, `Quests`, `RecipeBook`
+, `SafeExplosions`, `Shots`, `SlowEnemies`, `SummonBosses`, `Survival`, `Townsfolk`, `WorldActions`, `WorldControl` foram feitos para este menu e usam a base do TerrariaPatcher.
 
 ## Mono.Cecil
 

@@ -44,7 +44,10 @@ namespace TranscendPlugins.Shared.UI
         protected override List<GuideEntry> Load()
         {
             var list = new List<GuideEntry>();
-            var seen = new HashSet<string>();
+
+            // One line for each page of the game's Bestiary. The pieces of one worm or boss share a page; variants
+            // that share a name, such as the many zombies, have pages of their own.
+            var seen = new HashSet<BestiaryEntry>();
 
             foreach (var pair in ContentSamples.NpcsByNetId)
             {
@@ -66,10 +69,26 @@ namespace TranscendPlugins.Shared.UI
 
                 if (entry == null || entry.Info == null || entry.Info.Count == 0) continue;
 
-                // Several pieces of one worm or boss share a name.
-                if (!seen.Add(name)) continue;
+                if (!seen.Add(entry)) continue;
 
                 list.Add(new GuideEntry { Id = pair.Key, Npc = pair.Key, Name = name, Group = GroupOf(npc) });
+            }
+
+            // Variants with one name are told apart by a number, in the game's own order.
+            var named = new Dictionary<string, List<GuideEntry>>();
+            foreach (var entry in list)
+            {
+                List<GuideEntry> same;
+                if (!named.TryGetValue(entry.Name, out same)) named[entry.Name] = same = new List<GuideEntry>();
+                same.Add(entry);
+            }
+
+            foreach (var same in named.Values)
+            {
+                if (same.Count < 2) continue;
+
+                same.Sort((left, right) => Math.Abs(left.Npc).CompareTo(Math.Abs(right.Npc)));
+                for (var i = 0; i < same.Count; i++) same[i].Name += " (" + (i + 1) + ")";
             }
 
             list.Sort((left, right) => string.Compare(left.Name, right.Name, StringComparison.CurrentCultureIgnoreCase));

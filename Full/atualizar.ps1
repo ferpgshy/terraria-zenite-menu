@@ -30,7 +30,7 @@ if ($PSVersionTable.PSVersion.Major -lt 5)
 {
     [System.Windows.Forms.MessageBox]::Show('Este instalador precisa do Windows 10 ou 11. Instale pelo TerrariaPatcher.exe, como no README.',
         'Mod menu do Terraria') | Out-Null
-    exit 1
+    exit 2
 }
 
 # A versão do Terraria para a qual estes plugins foram feitos.
@@ -95,7 +95,30 @@ function Parar([string]$texto)
     Avisar $texto 'Error'
 
     if ($Jogar) { Abrir-Jogo }
-    exit 1
+    exit 2
+}
+
+# Um erro que ninguém previu também aparece numa caixa de aviso, com o que foi e em que linha, em vez de a janela
+# sumir sem mostrar nada. O código 1 fica para quando o próprio PowerShell não consegue rodar este arquivo, e aí o
+# .bat segura a janela aberta.
+trap
+{
+    $onde = ''
+    if ($_.InvocationInfo -and $_.InvocationInfo.ScriptLineNumber -gt 0) { $onde = ' (linha ' + $_.InvocationInfo.ScriptLineNumber + ')' }
+
+    $registro = Join-Path $env:TEMP 'terraria-mod-menu-atualizar.log'
+    Dizer ('Erro inesperado: ' + $_.Exception.Message + $onde) 'Red'
+    try { Dizer ($_ | Out-String) } catch { }
+
+    try
+    {
+        Avisar ("Algo deu errado na instalação:`n`n" + $_.Exception.Message + $onde + "`n`nO passo a passo fica em " +
+            $registro + '. Mande esse arquivo para quem te passou o mod.') 'Error'
+    }
+    catch { }
+
+    if ($Jogar) { try { Abrir-Jogo } catch { } }
+    exit 3
 }
 
 # O TerrariaPatcher é um programa de 32 bits, e o Windows só deixa usar o código dele de um PowerShell de 32 bits.
@@ -474,7 +497,8 @@ while (-not $JogoPodeEstarAberto -and (Get-Process -Name 'Terraria', 'TerrariaSe
 
     $resposta = [System.Windows.Forms.MessageBox]::Show('O Terraria está aberto. Feche o jogo e clique em OK.',
         'Mod menu do Terraria', 'OKCancel', 'Warning')
-    if ($resposta -ne 'OK') { exit 1 }
+    if ($resposta -ne 'OK') { exit 2 }
+
 }
 
 $exe = Join-Path $Jogo 'Terraria.exe'

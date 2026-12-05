@@ -221,6 +221,8 @@ namespace TranscendPlugins.Shared.UI
             P("Quests", "Missões");
             P("Allies", "Aliados");
             P("CraftingWindow", "Janela de criação");
+            P("PickupToInventory", "Barra de atalhos limpa");
+
             P("ChestStacker", "Pilha Rápida");
             S("Allies.NextAllyKey", "Ir até um aliado", "Vai até alguém do seu time. Cada vez, para o próximo.");
             S("RecipeBook.LookUpKey", "Receita do item sob o mouse", "Abre o livro de receitas no item que está sob o mouse.");
