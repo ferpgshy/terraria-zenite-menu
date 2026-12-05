@@ -20,9 +20,10 @@ namespace TranscendPlugins
         private readonly HotkeySetting MarkKey = new Hotkey();
 
         /// <summary>
-        /// The last slots of the inventory hold the item on the mouse, which is not the player's to lose.
+        /// The slots thrown from: the inventory past the hotbar. The hotbar, the coins and the ammo hold what the
+        /// player put there on purpose.
         /// </summary>
-        private const int InventorySlots = 58;
+        private const int FirstSlot = 10, LastSlot = 49;
 
         public AutoTrash() : base(false, Keys.None)
         {
@@ -46,11 +47,23 @@ namespace TranscendPlugins
             if (player.whoAmI != Main.myPlayer || newItem == null || newItem.IsAir || newItem.IsACoin) return false;
             if (!IsListed(newItem.type) || !IsOnTheGround(newItem)) return false;
 
+            // What the player keeps in the hotbar is in use, so more of it joins that stack instead.
+            if (InHotbar(player, newItem.type)) return false;
+
             Throw(player, newItem.Clone());
 
             // Nothing is left to put on the ground, so the game takes it out of the world, and tells the server so.
             resultItem = new Item();
             return true;
+        }
+
+        private static bool InHotbar(Player player, int type)
+        {
+            for (var slot = 0; slot < FirstSlot; slot++)
+                if (player.inventory[slot] != null && !player.inventory[slot].IsAir && player.inventory[slot].type == type)
+                    return true;
+
+            return false;
         }
 
         /// <summary>
@@ -137,7 +150,7 @@ namespace TranscendPlugins
         }
 
         /// <summary>
-        /// Sends the listed items in the inventory to the trash, apart from favourites and the item in use.
+        /// Sends the listed items in the inventory to the trash, apart from favourites and what is in the hotbar.
         /// </summary>
         private static void ThrowAway(Player player)
         {
@@ -153,11 +166,10 @@ namespace TranscendPlugins
 
             var thrown = 0;
 
-            for (var i = 0; i < InventorySlots && i < player.inventory.Length; i++)
+            for (var i = FirstSlot; i <= LastSlot && i < player.inventory.Length; i++)
             {
                 var item = player.inventory[i];
                 if (item == null || item.IsAir || item.favorited || item.IsACoin || !IsListed(item.type)) continue;
-                if (i == player.selectedItem && (player.itemAnimation > 0 || player.itemTime > 0)) continue;
 
                 Throw(player, item.Clone());
                 player.inventory[i] = new Item();
@@ -165,7 +177,8 @@ namespace TranscendPlugins
             }
 
             Main.NewText(thrown == 0
-                ? "Lixo automático: nenhum item da lista no inventário, fora os favoritos."
+                ? "Lixo automático: nenhum item da lista no inventário. A barra de atalhos e os favoritos ficam."
+
                 : "Lixo automático: " + thrown + (thrown == 1 ? " monte foi" : " montes foram") +
                   " para o lixo. O último ainda está lá.", 170, 170, 170);
         }

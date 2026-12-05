@@ -1,5 +1,11 @@
 ﻿# O que mudou
 
+## 2.2.7: o lixo respeita a barra de atalhos
+
+- **Lixo automático:** nunca mais mexe na barra de atalhos nem na munição. "Jogar fora os que já tenho" só pega o inventário, e um item da lista que você tem na barra (como tochas) soma ao monte da barra em vez de ir para o lixo.
+- **Pilha Rápida:** os ícones em cima dos baús somem durante a conversa com um morador, uma placa ou as configurações, em vez de ficar por cima delas.
+
+
 ## 2.2.6: compartilhar a Pilha Rápida
 
 - **Enviar para a partida:** no multiplayer, um botão na janela da Pilha Rápida manda as categorias dos seus baús pelo chat. Quem tem o Zênite não vê código nenhum: recebe um aviso e, na Pilha Rápida, os botões **Usar** e **Ignorar**. Usar troca o setup daquele mundo pelo que foi enviado. Quem não tem o mod vê uma linha de código no chat.

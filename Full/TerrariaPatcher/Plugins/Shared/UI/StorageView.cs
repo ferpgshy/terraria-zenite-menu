@@ -689,9 +689,14 @@ namespace TranscendPlugins.Shared.UI
         public static void Draw()
         {
             // They are drawn on top of the game's windows, so they stay out of the way while any of them is open:
-            // the inventory, the crafting window with it, the Bestiary and the like, and the quests. Picking chests
-            // closes the inventory, so they are always there then.
-            var covered = Main.playerInventory || Main.InGameUI.CurrentState != null || QuestWindow.IsOpen;
+            // the inventory, the crafting window with it, the Bestiary and the like, the quests, a resident's chat,
+            // a sign and the settings. Picking chests closes the inventory, so they are always there then.
+
+            var player = Main.LocalPlayer;
+            var covered = Main.playerInventory || Main.InGameUI.CurrentState != null || QuestWindow.IsOpen ||
+                          player.talkNPC != -1 || !string.IsNullOrEmpty(Main.npcChatText) || player.sign != -1 ||
+                          Main.editSign || Main.editChest || Main.ingameOptionsWindow;
+
 
             if (!covered)
                 foreach (var pair in ChestLinks.All())

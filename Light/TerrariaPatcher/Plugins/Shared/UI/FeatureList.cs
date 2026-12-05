@@ -931,11 +931,13 @@ namespace TranscendPlugins.Shared.UI
                         "O que você pega do chão vai para o inventário, nunca para um espaço vazio da barra de atalhos."),
                     With(Keyed(Whole("autolixo", "AutoTrash", "Lixo automático",
 
-                                "Itens da lista vão direto para o lixo ao pegar do chão. A tecla põe na lista o item sob o mouse."),
+                                "Itens da lista vão para o lixo ao pegar do chão, menos os que estão na barra. A tecla põe na lista o item do mouse."
+),
+
                             "AutoTrash", "MarkKey"),
                         Choose("AutoTrash", "Items", "Escolher itens"),
                         Confirmed(Do("Jogar fora os que já tenho",
-                            "Manda para o lixo os itens da lista que estão no inventário. Os favoritos ficam.",
+                            "Manda para o lixo os itens da lista que estão no inventário. A barra de atalhos e os favoritos ficam.",
                             "AutoTrash", "autolixo", "agora")))),
                 new Section("Criar e duplicar",
                     Whole("janelacriacao", "CraftingWindow", "Abrir janela de criação",
