@@ -1,5 +1,10 @@
 ﻿# O que mudou
 
+## 2.2.6: compartilhar a Pilha Rápida
+
+- **Enviar para a partida:** no multiplayer, um botão na janela da Pilha Rápida manda as categorias dos seus baús pelo chat. Quem tem o Zênite não vê código nenhum: recebe um aviso e, na Pilha Rápida, os botões **Usar** e **Ignorar**. Usar troca o setup daquele mundo pelo que foi enviado. Quem não tem o mod vê uma linha de código no chat.
+
+
 ## 2.2.5: mapa no Light e Favoritos organizados
 
 - **Localizar no mapa no Light:** mostra no mapa os ícones de minérios, gemas, baús e outras coisas, com a distância até você. No Light não tem o "ir até lá": o caminho é seu.

@@ -39,7 +39,8 @@ Na primeira vez, **todas as trapaças começam desligadas**: você liga só o qu
 
 **📜 Missões.** O Terraria não diz o que fazer a seguir. O Zênite diz. São 67 missões, da primeira casa até o Senhor da Lua, numa janela com o visual do próprio jogo. Ela abre pelo livro ao lado da sua barra de itens. Você escolhe o formato: a história com missões paralelas, só a história, ou a lista livre. No Full, cada missão dá uma recompensa.
 
-**📦 Pilha Rápida.** Escolha os baús de cada uma das 14 categorias (armas, poções, blocos, minérios e as outras) e guarde o inventário inteiro com um botão, ao lado da lixeira. Cada baú mostra o ícone da categoria dele. Depois de guardar, o jogo organiza cada baú. O Light guarda nos baús a até uns 37 blocos de você, o mesmo alcance do botão do jogo. O Full guarda de qualquer lugar do mundo, e pode guardar sozinho o que você pega do chão.
+**📦 Pilha Rápida.** Escolha os baús de cada uma das 14 categorias (armas, poções, blocos, minérios e as outras) e guarde o inventário inteiro com um botão, ao lado da lixeira. Cada baú mostra o ícone da categoria dele. Depois de guardar, o jogo organiza cada baú. O Light guarda nos baús a até uns 37 blocos de você, o mesmo alcance do botão do jogo. O Full guarda de qualquer lugar do mundo, e pode guardar sozinho o que você pega do chão. No multiplayer, **Enviar para a partida** passa o seu setup pelo chat para quem também tem o Zênite, que só precisa clicar em Usar.
+
 
 **📖 Guia.** Sete livros com busca, que leem os dados do próprio jogo:
 
