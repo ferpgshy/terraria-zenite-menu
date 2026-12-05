@@ -44,6 +44,11 @@ $GanchosEsperados = 35
 $aqui = $PSScriptRoot
 $patcher = Join-Path $aqui 'TerrariaPatcher'
 
+# O Windows marca como "baixado da internet" tudo que sai de um .zip baixado, e o .NET se recusa a carregar o
+# TerrariaPatcher.exe marcado assim (0x80131515, "Operação sem suporte"). A marca sai de tudo que veio no pacote.
+try { Get-ChildItem -LiteralPath $aqui -Recurse -File -ErrorAction SilentlyContinue | Unblock-File -ErrorAction SilentlyContinue } catch { }
+
+
 function Dizer([string]$texto, [string]$cor = 'Gray')
 {
     Write-Host $texto -ForegroundColor $cor

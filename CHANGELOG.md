@@ -1,5 +1,10 @@
 ﻿# O que mudou
 
+## 2.2.3: instalador em qualquer PC
+
+- **Corrigido:** em alguns PCs o instalador parava com *"Não foi possível carregar arquivo ou assembly ... TerrariaPatcher.exe ... Operação sem suporte (0x80131515)"*. O Windows marca como "baixado da internet" os arquivos extraídos de um zip baixado, e o .NET não carrega um programa marcado assim. Agora o instalador tira essa marca do pacote antes de começar.
+
+
 ## 2.2.2: Pilha Rápida no multiplayer e Guia completo
 
 **Novo**
