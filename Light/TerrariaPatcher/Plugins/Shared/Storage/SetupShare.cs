@@ -10,21 +10,36 @@ using Terraria.GameContent.UI.Chat;
 namespace TranscendPlugins.Shared.Storage
 {
     /// <summary>
-    /// Shares which chest is kept for which kind with the others in the game, through the chat: a vanilla server
-    /// only passes on chat, so the setup goes as a short line of code. Whoever has this mod never sees that line,
-    /// only a notice with a button to use it; whoever does not see the code.
+    /// Shares a setup with the others in the game, through the chat: a vanilla server only passes on chat, so it goes
+    /// as short lines of code. Whoever has this mod never sees those lines, only a notice and, in the window the
+    /// setup belongs to, a choice to use it; whoever does not see the code. Three things can be shared: which chest
+    /// keeps which kind, the protected parts of the base, and the automatic trash's list.
     /// </summary>
     public static class SetupShare
     {
-        /// <summary>
-        /// What starts every line of code, with its version. No brackets or colons, which the chat reads as tags.
-        /// </summary>
-        private const string Mark = "ZPR1";
+        public const int Chests = 0, Protection = 1, Trash = 2;
 
         /// <summary>
-        /// How much of the setup goes in one chat line: whole chests of seven letters each.
+        /// What starts each kind of line, with its version. No brackets or colons, which the chat reads as tags.
         /// </summary>
-        private const int ChestsPerLine = 25;
+        private static readonly string[] Marks = { "ZPR1", "ZPB1", "ZLX1" };
+
+        /// <summary>
+        /// The letters one chest, one area or one item takes.
+        /// </summary>
+        private static readonly int[] Widths = { 7, 10, 3 };
+
+        /// <summary>
+        /// Whether the setup only means something in the world it was made in.
+        /// </summary>
+        private static readonly bool[] OfAWorld = { true, true, false };
+
+        private static readonly string[] Things = { "o setup dos baús", "a proteção da base", "a lista do Lixo automático" };
+
+        /// <summary>
+        /// How many letters of setup go in one chat line, at most.
+        /// </summary>
+        private const int LettersPerLine = 180;
 
         /// <summary>
         /// The updates between two lines sent, so the chat is not flooded.
@@ -36,14 +51,30 @@ namespace TranscendPlugins.Shared.Storage
         public sealed class Offer
         {
             public string From;
+            public int Kind;
             public string World;
-            public List<KeyValuePair<Point, int>> Links;
+            public string Payload;
+
+            public int Count
+            {
+                get { return Payload.Length / Widths[Kind]; }
+            }
+        }
+
+        private static readonly Offer[] pending = new Offer[Marks.Length];
+
+        public static Offer PendingOf(int kind)
+        {
+            return pending[kind];
         }
 
         /// <summary>
-        /// The last setup someone shared in this world, waiting for the player to use it or not.
+        /// The chests' setup someone shared in this world, waiting for the player to use it or not.
         /// </summary>
-        public static Offer Pending { get; private set; }
+        public static Offer Pending
+        {
+            get { return pending[Chests]; }
+        }
 
         private static readonly Queue<string> outgoing = new Queue<string>();
         private static readonly Dictionary<string, string[]> arriving = new Dictionary<string, string[]>();
@@ -61,32 +92,61 @@ namespace TranscendPlugins.Shared.Storage
             get { return Main.netMode == 1 && outgoing.Count == 0; }
         }
 
+        /// <summary>
+        /// Sends which chest keeps which kind.
+        /// </summary>
         public static void Send()
         {
-            if (Main.netMode != 1) return;
-
             var links = ChestLinks.All();
-            if (links.Count == 0)
+            var text = new StringBuilder();
+            foreach (var link in links)
+                text.Append(Base36((uint) link.Key.X, 3)).Append(Base36((uint) link.Key.Y, 3)).Append(Base36((uint) link.Value, 1));
+
+            Send(Chests, text.ToString(), "Nada para compartilhar: escolha os baús das categorias primeiro.");
+        }
+
+        public static void SendProtection()
+        {
+            var text = new StringBuilder();
+            foreach (var area in Guard.Areas)
+                text.Append(Base36((uint) area.X, 3)).Append(Base36((uint) area.Y, 3)).Append(Base36((uint) area.Width, 2))
+                    .Append(Base36((uint) area.Height, 2));
+
+            Send(Protection, text.ToString(), "Nada para compartilhar: marque os blocos protegidos primeiro.");
+        }
+
+        public static void SendTrash(int[] items)
+        {
+            var text = new StringBuilder();
+            foreach (var item in items ?? new int[0])
+                if (item > 0) text.Append(Base36((uint) item, 3));
+
+            Send(Trash, text.ToString(), "Nada para compartilhar: a lista do Lixo automático está vazia.");
+        }
+
+        private static void Send(int kind, string payload, string empty)
+        {
+            if (Main.netMode != 1 || !CanSend) return;
+
+            if (payload.Length == 0)
             {
-                Depositor.Tell("Nada para compartilhar: escolha os baús das categorias primeiro.", new Color(255, 170, 90));
+                Depositor.Tell(empty, new Color(255, 170, 90));
                 return;
             }
 
-            var lines = (links.Count + ChestsPerLine - 1) / ChestsPerLine;
+            var width = Widths[kind];
+            var perLine = LettersPerLine / width * width;
+            var lines = (payload.Length + perLine - 1) / perLine;
+            var world = OfAWorld[kind] ? WorldCode : "0";
 
             for (var line = 0; line < lines; line++)
             {
-                var text = new StringBuilder(Mark + "." + WorldCode + "." + (line + 1) + "." + lines + ".");
-
-                for (var i = line * ChestsPerLine; i < Math.Min(links.Count, (line + 1) * ChestsPerLine); i++)
-                    text.Append(Base36((uint) links[i].Key.X, 3)).Append(Base36((uint) links[i].Key.Y, 3))
-                        .Append(Base36((uint) links[i].Value, 1));
-
-                outgoing.Enqueue(text.ToString());
+                var piece = payload.Substring(line * perLine, Math.Min(perLine, payload.Length - line * perLine));
+                outgoing.Enqueue(Marks[kind] + "." + world + "." + (line + 1) + "." + lines + "." + piece);
             }
 
-            Depositor.Tell("Setup enviado para a partida: " + Chests(links.Count) +
-                           ". Quem tem o Zênite recebe um aviso para usar.", new Color(150, 235, 120));
+            Main.NewText("Enviado para a partida: " + Things[kind] + " (" + Amount(kind, payload.Length / width) +
+                         "). Quem tem o Zênite recebe um aviso para usar.", 150, 235, 120);
         }
 
         /// <summary>
@@ -103,11 +163,12 @@ namespace TranscendPlugins.Shared.Storage
             {
                 outgoing.Clear();
                 arriving.Clear();
-                Pending = null;
+                for (var kind = 0; kind < pending.Length; kind++) pending[kind] = null;
                 return;
             }
 
-            if (Pending != null && Pending.World != WorldCode) Pending = null;
+            for (var kind = 0; kind < pending.Length; kind++)
+                if (pending[kind] != null && OfAWorld[kind] && pending[kind].World != WorldCode) pending[kind] = null;
 
             if (outgoing.Count == 0 || Main.netMode != 1 || Main.GameUpdateCount - lastSent < SendEvery) return;
 
@@ -126,13 +187,21 @@ namespace TranscendPlugins.Shared.Storage
         {
             if (string.IsNullOrEmpty(line)) return false;
 
-            var at = line.IndexOf(Mark + ".", StringComparison.Ordinal);
-            if (at < 0) return false;
+            for (var kind = 0; kind < Marks.Length; kind++)
+            {
+                var at = line.IndexOf(Marks[kind] + ".", StringComparison.Ordinal);
+                if (at >= 0) return Take(line, kind, line.Substring(at));
+            }
 
-            var fields = line.Substring(at).Trim().Split('.');
+            return false;
+        }
+
+        private static bool Take(string line, int kind, string code)
+        {
+            var fields = code.Trim().Split('.');
             int part, total;
             if (fields.Length != 5 || !int.TryParse(fields[2], out part) || !int.TryParse(fields[3], out total) ||
-                part < 1 || total < 1 || part > total || total > 40 || fields[4].Length % 7 != 0)
+                part < 1 || total < 1 || part > total || total > 60 || fields[4].Length % Widths[kind] != 0)
                 return false;
 
             var match = nameTag.Match(line);
@@ -141,9 +210,10 @@ namespace TranscendPlugins.Shared.Storage
             QuietBubble(from);
 
             // One's own setup comes back from the server too, and a setup for another world means nothing here.
-            if (from.Length == 0 || Main.gameMenu || from == Main.LocalPlayer.name || fields[1] != WorldCode) return true;
+            if (from.Length == 0 || Main.gameMenu || from == Main.LocalPlayer.name) return true;
+            if (OfAWorld[kind] && fields[1] != WorldCode) return true;
 
-            var key = from + "|" + fields[1] + "|" + total;
+            var key = kind + "|" + from + "|" + fields[1] + "|" + total;
             string[] pieces;
             if (!arriving.TryGetValue(key, out pieces)) arriving[key] = pieces = new string[total];
             pieces[part - 1] = fields[4];
@@ -152,23 +222,15 @@ namespace TranscendPlugins.Shared.Storage
 
             arriving.Remove(key);
 
-            var links = new List<KeyValuePair<Point, int>>();
-            foreach (var piece in pieces)
-                for (var i = 0; i + 7 <= piece.Length; i += 7)
-                {
-                    int x, y, kind;
-                    if (!FromBase36(piece.Substring(i, 3), out x) || !FromBase36(piece.Substring(i + 3, 3), out y) ||
-                        !FromBase36(piece.Substring(i + 6, 1), out kind) || StorageCategories.Get(kind) == null)
-                        continue;
+            var offer = new Offer { From = from, Kind = kind, World = fields[1], Payload = string.Concat(pieces) };
+            if (offer.Count == 0) return true;
 
-                    links.Add(new KeyValuePair<Point, int>(new Point(x, y), kind));
-                }
+            pending[kind] = offer;
 
-            if (links.Count == 0) return true;
-
-            Pending = new Offer { From = from, World = fields[1], Links = links };
-            Main.NewText("Pilha Rápida: " + from + " compartilhou o setup dos baús (" + Chests(links.Count) +
-                         "). Abra a Pilha Rápida para usar.", 255, 231, 69);
+            var where = kind == Chests ? "Abra a Pilha Rápida" : kind == Protection ? "Abra a Proteção da base" :
+                "Abra Itens > Lixo automático > Escolher itens";
+            Main.NewText(from + " compartilhou " + Things[kind] + " (" + Amount(kind, offer.Count) + "). " + where +
+                         " para usar.", 255, 231, 69);
             return true;
         }
 
@@ -183,30 +245,103 @@ namespace TranscendPlugins.Shared.Storage
                 if (player != null && player.active && player.name == from) player.chatOverhead.timeLeft = 0;
         }
 
+        #endregion
+
+        #region Using
+
         /// <summary>
-        /// Keeps the shared setup in place of the player's own, in this world.
+        /// Keeps the shared chests' setup in place of the player's own, in this world.
         /// </summary>
         public static void Use()
         {
-            var offer = Pending;
+            var offer = pending[Chests];
             if (offer == null) return;
 
-            Pending = null;
-            ChestLinks.ReplaceAll(offer.Links);
-            Depositor.Tell("Agora você usa o setup de " + offer.From + ": " + Chests(offer.Links.Count) + ".",
+            pending[Chests] = null;
+
+            var links = new List<KeyValuePair<Point, int>>();
+            foreach (var entry in Entries(offer))
+            {
+                int x, y, kind;
+                if (FromBase36(entry.Substring(0, 3), out x) && FromBase36(entry.Substring(3, 3), out y) &&
+                    FromBase36(entry.Substring(6, 1), out kind) && StorageCategories.Get(kind) != null)
+                    links.Add(new KeyValuePair<Point, int>(new Point(x, y), kind));
+            }
+
+            ChestLinks.ReplaceAll(links);
+            Depositor.Tell("Agora você usa o setup de " + offer.From + ": " + Amount(Chests, links.Count) + ".",
                 new Color(150, 235, 120));
         }
 
         public static void Ignore()
         {
-            Pending = null;
+            pending[Chests] = null;
+        }
+
+        public static void Ignore(int kind)
+        {
+            pending[kind] = null;
+        }
+
+        /// <summary>
+        /// Takes the shared protected areas, in place of the player's own or as well as them.
+        /// </summary>
+        public static void UseProtection(bool keepMine)
+        {
+            var offer = pending[Protection];
+            if (offer == null) return;
+
+            pending[Protection] = null;
+
+            var areas = new List<Rectangle>();
+            foreach (var entry in Entries(offer))
+            {
+                int x, y, width, height;
+                if (FromBase36(entry.Substring(0, 3), out x) && FromBase36(entry.Substring(3, 3), out y) &&
+                    FromBase36(entry.Substring(6, 2), out width) && FromBase36(entry.Substring(8, 2), out height) &&
+                    width > 0 && height > 0)
+                    areas.Add(new Rectangle(x, y, width, height));
+            }
+
+            Guard.Take(areas, keepMine);
+            Main.NewText("Proteção da base: agora você " + (keepMine ? "também usa" : "usa") + " as áreas de " +
+                         offer.From + " (" + Amount(Protection, areas.Count) + ").", 150, 235, 120);
+        }
+
+        /// <summary>
+        /// The items of a shared trash list, and forgets the offer.
+        /// </summary>
+        public static int[] TakeTrash()
+        {
+            var offer = pending[Trash];
+            if (offer == null) return new int[0];
+
+            pending[Trash] = null;
+
+            var items = new List<int>();
+            foreach (var entry in Entries(offer))
+            {
+                int item;
+                if (FromBase36(entry, out item) && item > 0 && item < Terraria.ID.ItemID.Count && !items.Contains(item))
+                    items.Add(item);
+            }
+
+            return items.ToArray();
+        }
+
+        private static IEnumerable<string> Entries(Offer offer)
+        {
+            var width = Widths[offer.Kind];
+            for (var i = 0; i + width <= offer.Payload.Length; i += width) yield return offer.Payload.Substring(i, width);
         }
 
         #endregion
 
-        private static string Chests(int count)
+        public static string Amount(int kind, int count)
         {
-            return count == 1 ? "1 baú" : count + " baús";
+            if (kind == Chests) return count == 1 ? "1 baú" : count + " baús";
+            if (kind == Protection) return count == 1 ? "1 área" : count + " áreas";
+            return count == 1 ? "1 item" : count + " itens";
         }
 
         private const string Digits = "0123456789abcdefghijklmnopqrstuvwxyz";

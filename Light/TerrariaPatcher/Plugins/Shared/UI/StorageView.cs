@@ -111,7 +111,8 @@ namespace TranscendPlugins.Shared.UI
         /// <summary>
         /// A place in the world as it shows in the interface, with the game's zoom and the interface's scale.
         /// </summary>
-        private static Vector2 ToScreen(Vector2 world)
+        public static Vector2 ToScreen(Vector2 world)
+
         {
             var screen = Vector2.Transform(world - Main.screenPosition, Main.GameViewMatrix.ZoomMatrix);
             return screen / Main.UIScale;
@@ -122,7 +123,16 @@ namespace TranscendPlugins.Shared.UI
         /// </summary>
         public static Point MouseTile()
         {
-            var screen = new Vector2(Main.mouseX, Main.mouseY) * Main.UIScale;
+            return MouseTileAt(new Vector2(Main.mouseX, Main.mouseY));
+        }
+
+        /// <summary>
+        /// The block under a point of the interface.
+        /// </summary>
+        public static Point MouseTileAt(Vector2 point)
+        {
+            var screen = point * Main.UIScale;
+
             var world = Vector2.Transform(screen, Matrix.Invert(Main.GameViewMatrix.ZoomMatrix)) + Main.screenPosition;
             return new Point((int) Math.Floor(world.X / 16f), (int) Math.Floor(world.Y / 16f));
         }
@@ -303,8 +313,8 @@ namespace TranscendPlugins.Shared.UI
                 var ignoreButton = new Rectangle(banner.Right - 6 - ignoreWidth, banner.Y + 4, ignoreWidth, 36);
                 var useButton = new Rectangle(ignoreButton.X - 6 - useWidth, banner.Y + 4, useWidth, 36);
 
-                var text = offer.From + " compartilhou o setup dos baús (" + offer.Links.Count +
-                           (offer.Links.Count == 1 ? " baú" : " baús") + "). Usar troca o seu deste mundo pelo dele.";
+                var text = offer.From + " compartilhou o setup dos baús (" + offer.Count +
+                           (offer.Count == 1 ? " baú" : " baús") + "). Usar troca o seu deste mundo pelo dele.";
                 GameLook.Say(GameLook.Fit(text, useButton.X - banner.X - 20, 0.8f), banner.X + 12,
                     banner.Y + (banner.Height - GameLook.LineHeight(0.8f)) / 2f + 2, GameLook.Gold, 0.8f);
 

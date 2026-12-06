@@ -1,4 +1,14 @@
-﻿# O que mudou
+# O que mudou
+
+## 2.2.8: proteção da base
+
+**Novo**
+- **Proteção da base** (Light e Full): em Construir → Proteção da base, marque blocos protegidos arrastando uma área ou clicando num bloco; o botão direito tira. Nada protegido quebra (picareta, machado, martelo, Minerar o veio, Quebrar fácil e as trocas do Construir fácil) até você ligar o **Modo obra**, que tem tecla própria. Um contorno na cor do seu time, ou cinza sem time, mostra o que está protegido.
+- **Compartilhar** a proteção da base e a lista do Lixo automático com a partida, como a Pilha Rápida. Quem recebe escolhe **Usar**, **Juntar** ou **Ignorar** dentro da janela de cada um.
+
+**Corrigido**
+- A janela de **Missões** fecha com o Esc.
+- A missão **"Uma casa para o Guia"** completava sozinha: contava o Velho da porta do Calabouço, que o jogo cria com casa. Agora só vale o Guia numa casa que você fez.
 
 ## 2.2.7: o lixo respeita a barra de atalhos
 

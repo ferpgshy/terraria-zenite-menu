@@ -99,7 +99,7 @@ namespace TranscendPlugins.Shared.Building
         /// </summary>
         public static bool CanBreakBlock(int x, int y, BreakChoice choice, bool isGoingOn = false)
         {
-            if (!choice.Blocks || !AreaBlocks.IsKnown(x, y)) return false;
+            if (!choice.Blocks || !AreaBlocks.IsKnown(x, y) || Storage.Guard.Stops(x, y)) return false;
 
             var tile = Main.tile[x, y];
             if (!tile.active() || !IsChosen(tile, choice) || !IsWanted(tile.type, choice)) return false;
@@ -128,7 +128,8 @@ namespace TranscendPlugins.Shared.Building
 
         public static bool CanBreakWall(int x, int y, BreakChoice choice)
         {
-            if (!choice.Walls || !AreaBlocks.IsKnown(x, y)) return false;
+            if (!choice.Walls || !AreaBlocks.IsKnown(x, y) || Storage.Guard.Stops(x, y)) return false;
+
 
             var tile = Main.tile[x, y];
             var wall = tile.wall;

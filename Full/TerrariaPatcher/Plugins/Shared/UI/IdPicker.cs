@@ -175,6 +175,18 @@ namespace TranscendPlugins.Shared.UI
         }
 
         /// <summary>
+        /// Reads the setting again after it was changed from outside, such as a list shared by another player.
+        /// </summary>
+        public void Reload()
+        {
+            if (Setting == null) return;
+
+            Read();
+            Order();
+        }
+
+
+        /// <summary>
         /// Loads what the setting holds now, which is also how an edit made in Plugins.ini while the window is open
         /// finds its way in.
         /// </summary>

@@ -124,19 +124,20 @@ namespace TranscendPlugins.Shared.Quests
         }
 
         /// <summary>
-        /// Town residents with a house, not counting pets.
+        /// Whether the Guide lives in a house the player built. The Old Man at the Dungeon's door is made with a home
+        /// of his own there, so counting any resident with a home would finish this before anything is built; and
+        /// online a resident arrives looking housed, with no home yet, until the server sends where it lives.
         /// </summary>
-        private static int Housed()
+        private static bool GuideHoused()
         {
-            var count = 0;
-
             for (var i = 0; i < Main.maxNPCs; i++)
             {
                 var npc = Main.npc[i];
-                if (npc.active && npc.townNPC && !npc.homeless && !NPCID.Sets.TownCritter[npc.type]) count++;
+                if (npc.active && npc.type == NPCID.Guide && !npc.homeless && npc.homeTileX > 0 && npc.homeTileY > 0)
+                    return true;
             }
 
-            return count;
+            return false;
         }
 
         private static int Residents()
@@ -222,7 +223,8 @@ namespace TranscendPlugins.Shared.Quests
             Add("casa", ItemID.WoodenDoor, "Uma casa para o Guia",
                 "Construa uma casa que sirva para morador e deixe o Guia morar nela.",
                 "A casa precisa de paredes de fundo, uma porta, uma mesa ou bancada, uma cadeira e uma luz. Veja se serve " +
-                "pelo ícone de casas, no inventário.", player => Housed() >= 1, ItemID.SilverCoin, 50, ItemID.Torch, 20);
+                "pelo ícone de casas, no inventário.", player => GuideHoused(), ItemID.SilverCoin, 50, ItemID.Torch, 20);
+
             Add("fornalha", ItemID.Furnace, "Fornalha", "Faça uma Fornalha e fique perto dela.",
                 "Na Bancada: 20 de pedra, 4 de madeira e 3 tochas. Na fornalha você transforma minério em barras.",
                 player => Near(player, TileID.Furnaces) || Has(player, ItemID.Furnace), ItemID.Rope, 50);

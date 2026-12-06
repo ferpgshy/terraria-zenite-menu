@@ -232,6 +232,9 @@ namespace TranscendPlugins
             var tile = Main.tile[x, y];
             if (tile == null || !tile.active() || tile.type != veinType) return;
 
+            // A protected part of the base is never followed into.
+            if (Shared.Storage.Guard.Stops(x, y)) return;
+
             // The same reach the game gives the player for mining by hand, so a vein is never followed through a wall or across the map.
             if (RangeLimit &&
                 !player.IsInTileInteractionRange(x, y, TileReachCheckSettings.Simple, Held(player).tileBoost)) return;

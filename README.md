@@ -1,4 +1,4 @@
-﻿<div align="center">
+<div align="center">
 
 # ⚔️ Zênite
 
@@ -55,6 +55,10 @@ Na primeira vez, **todas as trapaças começam desligadas**: você liga só o qu
 | **Equipamentos** | Armaduras, asas e acessórios, com a defesa, o que fazem e o bônus do conjunto |
 
 **🧱 Construir fácil.** Segure um bloco ou uma parede e escolha a forma: livre, balde, retângulo, círculo, escada, andares, quartos e outras. Arraste para marcar, clique para construir, e desfaça se não gostar. Cada bloco gasta um item seu.
+
+**🛡️ Proteção da base.** Arraste uma área (ou clique num bloco) para protegê-la: nada ali quebra, nem com picareta, machado, martelo, Minerar o veio ou Quebrar fácil. Um contorno na cor do seu time mostra o que está protegido. Para mexer na base, ligue o **Modo obra**. Fica em Construir → Proteção da base.
+
+**🤝 Compartilhar com a partida.** No multiplayer, mande para os outros, pelo chat, o setup da Pilha Rápida, a proteção da base e a lista do Lixo automático. Quem tem o Zênite escolhe se usa ou junta ao seu.
 
 **🛠️ Janela de criação.** O inventário já abre com a janela de criação nova do jogo, em vez da lista em coluna. É só desligar em **Itens → Criação** se preferir a lista.
 
@@ -121,7 +125,7 @@ Entre num mundo e aperte **Insert** para abrir ou fechar o menu, ou digite `/men
 
 | Aba | Funções |
 |---|---|
-| **Construir** | Construir fácil, blocos e paredes na hora, minerar o veio inteiro (10 a 60 blocos, dentro do seu alcance e gastando mana), alcance para construir (1 a 10 blocos a mais) e puxar itens de longe (1 a 9 blocos a mais) |
+| **Construir** | Construir fácil, blocos e paredes na hora, minerar o veio inteiro (10 a 60 blocos, dentro do seu alcance e gastando mana), alcance para construir (1 a 10 blocos a mais), puxar itens de longe (1 a 9 blocos a mais) e proteção da base |
 | **Itens** | Barra de atalhos limpa (o que você pega vai para o inventário), lixo automático, Guia portátil, Dríade com todas as sementes, janela de criação e Pilha Rápida |
 | **Jogador** | Lanterna no cursor, uso automático, explosões que não quebram blocos, Arma de Areia sem sujeira, localizar no mapa (ícones de minérios, gemas, baús e mais, com a distância), voltar onde saiu e ir até um aliado |
 | **Guia** | Os sete livros |
@@ -139,7 +143,7 @@ Tudo do Light, sem os limites, e mais:
 | **Movimento** | Velocidade, voo infinito, pulos, sem dano de queda, atravessar blocos e andar sobre líquidos |
 | **Combate** | Multiplicar dano, sempre crítico, mais tiros, tiros teleguiados, armas maiores, munição infinita, lacaios e sentinelas extras |
 | **Itens** | Pegar qualquer item, itens infinitos, itens raros garantidos, criação livre, duplicar itens, melhores prefixos e preços menores |
-| **Construir** | Quebrar fácil, trocar blocos e paredes, quebrar com um golpe e velocidade máxima |
+| **Construir** | Quebrar fácil, trocar blocos e paredes, quebrar com um golpe, velocidade máxima e proteção da base |
 | **Mundo** | Hora do dia, clima, eventos, invasões, moradores imortais, plantas rápidas e menu do modo Jornada |
 | **Inimigos** | Hit kill, aura da morte, vida e velocidade dos inimigos, dificuldade, menos inimigos e invocar criaturas |
 | **Chefes** | 30 chefes: invocar no lugar e na hora certos, ou só ir até lá |

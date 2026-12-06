@@ -1,7 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Input;
 using Terraria;
+
 using Terraria.Audio;
 using Terraria.GameContent;
 using Terraria.GameInput;
@@ -485,6 +487,11 @@ namespace TranscendPlugins.Shared.UI
 
         public static bool IsOpen { get; private set; }
 
+        /// <summary>
+        /// Whether the inventory was open on the last frame drawn, to put it back after Esc.
+        /// </summary>
+        private static bool inventoryBefore;
+
         public static void Open()
         {
             if (IsOpen) return;
@@ -545,6 +552,16 @@ namespace TranscendPlugins.Shared.UI
             try
             {
                 DrawSlot();
+
+                // Esc closes the window. The game also opens or closes the inventory with it, which is put back.
+                var escape = Main.keyState.IsKeyDown(Keys.Escape) && !Main.oldKeyState.IsKeyDown(Keys.Escape);
+                if (IsOpen && escape && !Main.drawingPlayerChat && !Main.editSign && !Main.editChest)
+                {
+                    Close();
+                    Main.playerInventory = inventoryBefore;
+                }
+
+                inventoryBefore = Main.playerInventory;
 
                 if (IsOpen)
                 {

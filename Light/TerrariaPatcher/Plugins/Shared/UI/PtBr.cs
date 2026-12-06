@@ -222,6 +222,8 @@ namespace TranscendPlugins.Shared.UI
             P("Allies", "Aliados");
             P("CraftingWindow", "Janela de criação");
             P("PickupToInventory", "Barra de atalhos limpa");
+            P("BaseGuard", "Proteção da base");
+            S("BaseGuard.BuildKey", "Modo obra", "Liga e desliga o Modo obra, que deixa os blocos protegidos quebrarem.");
 
             P("ChestStacker", "Pilha Rápida");
             S("Allies.NextAllyKey", "Ir até um aliado", "Vai até alguém do seu time. Cada vez, para o próximo.");

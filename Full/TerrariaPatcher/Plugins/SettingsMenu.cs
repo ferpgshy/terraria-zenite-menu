@@ -162,6 +162,13 @@ namespace TranscendPlugins
                 return true;
             }
 
+            // The base's protection, whose window is kept here.
+            if (args.Length >= 1 && args[0] == "protecao")
+            {
+                Try(GuardWindow.Open);
+                return true;
+            }
+
             // The quests' command, which opens the menu on them.
             if (args.Length >= 1 && args[0] == "missoes")
             {
@@ -228,6 +235,8 @@ namespace TranscendPlugins
                 }
 
                 if (IsOn("ChestStacker")) StorageView.Draw(panel.IsOpen);
+                if (IsOn("BaseGuard")) GuardView.Draw(panel.IsOpen);
+
                 panel.Draw();
             });
         }

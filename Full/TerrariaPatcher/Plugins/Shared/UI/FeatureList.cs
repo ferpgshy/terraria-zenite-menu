@@ -83,7 +83,8 @@ namespace TranscendPlugins.Shared.UI
         /// </summary>
         private static readonly string[] Services =
         {
-            "ItemSpawner", "NPC", "Bind", "Weather", "EasyBuild", "SummonBosses", "RecipeBook", "Quests", "Allies", "ChestStacker"
+            "ItemSpawner", "NPC", "Bind", "Weather", "EasyBuild", "SummonBosses", "RecipeBook", "Quests", "Allies", "ChestStacker", "BaseGuard"
+
 #if LIGHT
             , "FastSplash"
 #endif
@@ -1053,7 +1054,14 @@ namespace TranscendPlugins.Shared.UI
                         Switch("VeinMiner", "RangeLimit", "Só até o meu alcance"),
                         Switch("VeinMiner", "RequireMana", "Gastar mana"),
                         Choose("VeinMiner", "Tiles", "Escolher blocos"))),
+                new Section("Proteção da base",
+                    Plugin("BaseGuard") == null ? null : Keyed(Make("modoobra", Plugin("BaseGuard"), "Modo obra",
+                        "Ligado, os blocos protegidos podem quebrar. Desligado, nada neles quebra.",
+                        () => Shared.Storage.Guard.BuildMode, on => Shared.Storage.Guard.BuildMode = on), "BaseGuard", "BuildKey"),
+                    Buttons(Do("Proteger blocos", "Abre a janela para marcar, tirar e compartilhar os blocos protegidos.",
+                        "BaseGuard", "protecao"))),
                 new Section("Todos os itens",
+
                     Noted(With(Part("rapido", "UseTime", "FasterItems", BuildingParts, "Velocidade máxima",
                             "Acelera armas, ferramentas e blocos. Pode expulsar você de servidores com secure=1."),
                         Range("UseTime", "ItemSpeed", "Velocidade", 2, 10, 1, "x")), Note.Careful),

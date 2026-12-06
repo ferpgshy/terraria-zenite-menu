@@ -343,10 +343,14 @@ namespace TranscendPlugins.Shared.Building
                 if (piece.Kind == PieceKind.Falling && WorldGen.BlockBelowMakesSandFall(x, y)) return Outcome.Later;
             }
 
+            // Swapping takes away what was there, which a protected part of the base keeps.
+            if (Storage.Guard.Stops(x, y)) return Outcome.Skipped;
+
             var material = Materials.Find(player, piece.Material);
             if (material == null) return Outcome.OutOfItems;
 
             // Unlike PlaceTile, these say exactly whether it was done.
+
             if (piece.IsWall)
             {
                 if (!WorldGen.ReplaceWall(x, y, (ushort) piece.Wall)) return Outcome.Skipped;
