@@ -75,7 +75,7 @@ namespace TranscendPlugins.Shared.UI
             var height = Math.Min(FullHeight, Main.screenHeight - ScreenMargin * 2);
 
 #if !LIGHT
-            // Until the password is typed, only a small window that asks for it.
+            // Until the full version is bought, only the window that sells it.
             if (FullLock.IsLocked)
             {
                 width = Math.Min(LockWidth, width);
@@ -447,12 +447,12 @@ namespace TranscendPlugins.Shared.UI
             if (Gui.Click(row)) GoTo(id);
         }
 
-        #region The password
+        #region Buying the full version
 
-        private const int LockWidth = 680;
-        private const int LockHeight = 520;
+        private const int LockWidth = 960;
+        private const int LockHeight = 600;
 
-        private readonly TextBox password = new TextBox { Placeholder = "Digite a senha", Hidden = true };
+        private readonly TextBox keyBox = new TextBox { Placeholder = "Cole aqui a chave que você recebeu" };
 
         /// <summary>
         /// What the window says after a try or a click, and whether it went wrong.
@@ -461,20 +461,21 @@ namespace TranscendPlugins.Shared.UI
         private bool lockNoteBad;
 
         /// <summary>
-        /// Whether the password box has had the typing since the window opened.
+        /// Whether the key box has had the typing since the window opened.
         /// </summary>
         private bool lockFocused;
 
         /// <summary>
-        /// The full version's door: the password, and for whoever has none, the way to the light version.
+        /// The full version's shop window: the price, the PIX code, how to get the key from the author, and the box for
+        /// it. For whoever would rather not pay, the way to the free light version.
         /// </summary>
         private void DrawLock()
         {
-            const int side = 40, gap = 10;
+            const int side = 34, gap = 10;
 
             var x = window.X + side;
             var width = window.Width - side * 2;
-            var y = window.Y + PillarBand + 22;
+            var y = window.Y + PillarBand + 20;
 
             Lettering.Brand.DrawOutlined("ZÊNITE", x, y, Colors.Soft);
             var after = x + (int) Lettering.Brand.Measure("ZÊNITE") + 12;
@@ -487,61 +488,98 @@ namespace TranscendPlugins.Shared.UI
                 return;
             }
 
-            y += Lettering.Brand.Height + 8;
-            y = DrawParagraph("Esta edição é protegida por senha. Digite a senha para liberar o poder absoluto neste " +
-                              "computador. Ela só é pedida uma vez.", x, y, width, Colors.Dim);
-            y += 18;
+            y += Lettering.Brand.Height + 2;
+            Lettering.Name.DrawOutlined("Desbloqueie o poder absoluto", x, y, Colors.Text);
+            var price = FullLock.Price + "  ·  " + FullLock.PriceInReais;
+            Lettering.Title.DrawOutlined(price, x + width - Lettering.Title.Measure(price), y - 8, Colors.Soft);
+            y += Lettering.Name.Height + 16;
 
-            if (password.Committed == null)
-                password.Committed = typed =>
+            // The PIX code on the left, the steps on the right.
+            var codeSize = Math.Min(290, window.Bottom - 26 - y);
+            var code = new Rectangle(x, y, codeSize, codeSize);
+            FullPix.Draw(code);
+
+            var stepsX = code.Right + 26;
+            var stepsWidth = x + width - stepsX;
+            var sy = y;
+
+            Lettering.Name.DrawOutlined("1. Pague pelo PIX", stepsX, sy, Colors.Soft);
+            sy += Lettering.Name.Height;
+            sy = DrawParagraph("Leia o QR ao lado com o app do seu banco. O valor é " + FullLock.PriceInReais + ".", stepsX, sy,
+                stepsWidth, Colors.Dim);
+            sy += 12;
+
+            Lettering.Name.DrawOutlined("2. Chame no Discord", stepsX, sy, Colors.Soft);
+            sy += Lettering.Name.Height;
+            sy = DrawParagraph("Mande o comprovante e o código desta máquina:", stepsX, sy, stepsWidth, Colors.Dim);
+            sy += 4;
+
+            var machine = FullLock.MachineCode;
+            Lettering.Title.DrawOutlined(machine, stepsX, sy, Colors.Text);
+            var copyX = stepsX + (int) Lettering.Title.Measure(machine) + 14;
+            var copyCode = new Rectangle(copyX, sy + (Lettering.Title.Height - ButtonHeight) / 2, 130, ButtonHeight);
+            if (Gui.Button(copyCode, "Copiar código"))
+            {
+                lockNoteBad = !FullLock.Copy(machine);
+                lockNote = lockNoteBad ? "Não deu para copiar. Escreva o código à mão." : "Código da máquina copiado.";
+            }
+
+            sy += Lettering.Title.Height + 8;
+
+            if (Gui.Button(new Rectangle(stepsX, sy, 220, ButtonHeight + 4), "Falar no Discord"))
+            {
+                lockNoteBad = !FullLock.Open(FullLock.Discord);
+                lockNote = lockNoteBad ? "Não deu para abrir o navegador. Use Copiar link." : "O Discord abriu no navegador.";
+            }
+
+            if (Gui.Button(new Rectangle(stepsX + 228, sy, 150, ButtonHeight + 4), "Copiar link"))
+            {
+                lockNoteBad = !FullLock.Copy(FullLock.Discord);
+                lockNote = lockNoteBad ? "Não deu para copiar." : "Link do Discord copiado.";
+            }
+
+            sy += ButtonHeight + 18;
+
+            Lettering.Name.DrawOutlined("3. Cole a chave e ative", stepsX, sy, Colors.Soft);
+            sy += Lettering.Name.Height + 4;
+
+            if (keyBox.Committed == null)
+                keyBox.Committed = typed =>
                 {
                     // Only Enter tries it: the box also commits when it loses the typing to a click.
-                    if (Main.inputTextEnter) TryPassword();
+                    if (Main.inputTextEnter) TryKey();
                 };
 
             if (!lockFocused)
             {
                 lockFocused = true;
-                password.Focus();
+                keyBox.Focus();
             }
 
-            const int goWidth = 190;
-            var box = new Rectangle(x, y, width - goWidth - gap, ButtonHeight + 8);
-            password.Draw(box);
+            const int goWidth = 130;
+            var box = new Rectangle(stepsX, sy, stepsWidth - goWidth - gap, ButtonHeight + 6);
+            keyBox.Draw(box);
 
-            if (Gui.Button(new Rectangle(box.Right + gap, y, goWidth, box.Height), "Liberar o Full")) TryPassword();
+            if (Gui.Button(new Rectangle(box.Right + gap, sy, goWidth, box.Height), "Ativar")) TryKey();
+            sy += box.Height + 8;
 
-            y += box.Height + 10;
-            if (lockNote != null) Lettering.Name.Draw(Gui.Fit(lockNote, width, Lettering.Name), x, y, lockNoteBad ? Gui.TextWarn : Colors.Soft);
+            if (lockNote != null)
+                Lettering.Name.Draw(Gui.Fit(lockNote, stepsWidth, Lettering.Name), stepsX, sy, lockNoteBad ? Gui.TextWarn : Colors.Soft);
 
-            y += Lettering.Name.Height + 22;
-            Gui.Fill(new Rectangle(x, y, width, 2), Colors.Line);
-            y += 18;
+            sy += Lettering.Name.Height + 6;
+            DrawParagraph("A chave vale só para este computador, para sempre, inclusive depois de atualizar o mod.", stepsX, sy,
+                stepsWidth, Colors.Dim);
 
-            Lettering.Name.DrawOutlined("Não tem a senha?", x, y, Colors.Text);
-            y += Lettering.Name.Height + 4;
-            y = DrawParagraph("O Zênite Light é grátis e não pede senha: construção fácil, missões, Pilha Rápida e o Guia do " +
-                              "jogo, sem estragar o desafio.", x, y, width, Colors.Dim);
-            y += 14;
-
-            var half = (width - gap) / 2;
-
-            if (Gui.Button(new Rectangle(x, y, half, ButtonHeight + 4), "Baixar o Zênite Light"))
+            // For whoever would rather not pay.
+            var bottom = window.Bottom - 22 - ButtonHeight;
+            var light = new Rectangle(x + width - 230, bottom, 230, ButtonHeight);
+            Lettering.Body.Draw("Não quer pagar agora? O Zênite Light é grátis.", Math.Max(code.Right + 26, light.X - 380),
+                bottom + (ButtonHeight - Lettering.Body.Height) / 2f, Colors.Dim);
+            if (Gui.Button(light, "Baixar o Light"))
             {
-                lockNoteBad = !FullLock.OpenLightDownload();
-                lockNote = lockNoteBad
-                    ? "Não deu para abrir o navegador. Use Copiar o link."
-                    : "O download do Light abriu no seu navegador.";
+                lockNoteBad = !FullLock.Open(FullLock.LightDownload);
+                lockNote = lockNoteBad ? "Não deu para abrir o navegador." : "O download do Light abriu no navegador.";
             }
-
-            if (Gui.Button(new Rectangle(x + half + gap, y, half, ButtonHeight + 4), "Copiar o link"))
-            {
-                lockNoteBad = !FullLock.CopyLightDownload();
-                lockNote = lockNoteBad ? "Não deu para copiar. O link está escrito abaixo." : "Link do Light copiado.";
-            }
-
-            y += ButtonHeight + 14;
-            Lettering.Small.Draw(Gui.Fit(FullLock.LightDownload, width, Lettering.Small), x, y, Colors.Dim);
         }
 
         private static int DrawParagraph(string text, int x, int y, int width, Color color)
@@ -555,30 +593,29 @@ namespace TranscendPlugins.Shared.UI
             return y;
         }
 
-        private void TryPassword()
+        private void TryKey()
         {
-            if (password.Text.Trim().Length == 0)
+            if (keyBox.Text.Trim().Length == 0)
             {
-                lockNote = "Digite a senha primeiro.";
+                lockNote = "Cole a chave primeiro.";
                 lockNoteBad = true;
-                password.Focus();
+                keyBox.Focus();
                 return;
             }
 
-            if (FullLock.TryUnlock(password.Text))
+            if (FullLock.TryActivate(keyBox.Text))
             {
-                password.Text = "";
+                keyBox.Text = "";
                 TextBox.Unfocus();
                 lockNote = null;
                 lockFocused = false;
-                Say("Zênite Full liberado neste computador");
+                Say("Zênite Full ativado neste computador. Bom jogo!");
                 return;
             }
 
-            password.Text = "";
-            lockNote = "Senha errada. Confira e tente de novo.";
+            lockNote = "Essa chave não é deste computador. Confira se mandou o código certo.";
             lockNoteBad = true;
-            password.Focus();
+            keyBox.Focus();
         }
 
         #endregion

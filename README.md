@@ -25,13 +25,13 @@ Duas edições, um clique para instalar, e o seu Terraria da Steam continua send
 | **Cria itens, inimigos ou moradores?** | Não | Sim |
 | **Teletransporte** | Só voltar para casa, voltar onde saiu e ir até um aliado | Para onde quiser |
 | **Plugins** | 20 | 75 |
-| **Precisa de senha?** | Não, é livre | Sim. Sem a senha, use o Light |
+| **Preço** | Grátis | US$ 2,00 (R$ 11,38), pago uma vez por PIX |
 | **Baixar** | ⬇️ [**Zênite Light**](https://github.com/ferpgshy/terraria-zenite-menu/releases/latest/download/terraria-zenite-menu-light.zip) | ⬇️ [**Zênite Full**](https://github.com/ferpgshy/terraria-zenite-menu/releases/latest/download/terraria-zenite-menu-full.zip) |
 
 Na primeira vez, **todas as trapaças começam desligadas**: você liga só o que quiser. Dá para trocar de edição quando quiser, e cada uma guarda os seus próprios ajustes.
 
 > [!NOTE]
-> **O Full é protegido por senha.** Na primeira vez que você aperta **Insert**, o menu pede a senha, e depois ela fica guardada naquele computador. Enquanto o Full não é liberado, todas as funções dele ficam desligadas. Não tem a senha? A própria tela leva você ao download do **Light**, que é livre.
+> **Como comprar o Full:** instale o Full e aperte **Insert** num mundo. A tela de compra mostra o QR do PIX e o **código da sua máquina**. Pague, chame no [Discord](https://discord.com/users/539517063673282591) e mande o comprovante e o código. Você recebe uma **chave**: cole na tela e clique em **Ativar**. A chave vale para aquele computador para sempre, inclusive nas atualizações. Enquanto o Full não é ativado, as funções dele ficam desligadas. Não quer pagar? O **Light** é grátis.
 
 ---
 
@@ -102,7 +102,7 @@ Nenhuma janela preta fica aberta: se algo der errado, aparece uma caixa de aviso
 
 ## 🎮 Como usar
 
-Entre num mundo e aperte **Insert** para abrir ou fechar o menu, ou digite `/menu` no chat. No Full, a primeira vez pede a senha.
+Entre num mundo e aperte **Insert** para abrir ou fechar o menu, ou digite `/menu` no chat. No Full, a primeira vez abre a tela de compra.
 
 
 - Ligue as funções no switch. Cada uma tem uma explicação curta, e algumas têm opções embaixo.

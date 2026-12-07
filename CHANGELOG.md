@@ -1,5 +1,11 @@
 # O que mudou
 
+## 2.3.0: Full à venda
+
+- **O Full agora é vendido** por US$ 2,00 (R$ 11,38), pago uma vez pelo PIX. A tela de senha virou uma **tela de compra**, com o QR do PIX, o **código da máquina**, o botão para falar no Discord e o campo da **chave**.
+- A chave é feita para um computador só e vale para sempre nele, inclusive depois de atualizar o mod. Num outro computador ela não funciona.
+- Quem já tinha liberado o Full com a senha continua liberado.
+
 ## 2.2.8: proteção da base
 
 **Novo**
