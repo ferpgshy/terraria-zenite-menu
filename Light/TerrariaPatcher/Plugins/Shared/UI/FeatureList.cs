@@ -6,6 +6,8 @@ using Terraria;
 using Terraria.GameContent.Events;
 using Terraria.ID;
 
+using TranscendPlugins.Shared.Storage;
+
 namespace TranscendPlugins.Shared.UI
 {
     /// <summary>
@@ -931,12 +933,16 @@ namespace TranscendPlugins.Shared.UI
                     Whole("barralimpa", "PickupToInventory", "Barra de atalhos limpa",
                         "O que você pega do chão vai para o inventário, nunca para um espaço vazio da barra de atalhos."),
                     With(Keyed(Whole("autolixo", "AutoTrash", "Lixo automático",
-
-                                "Itens da lista vão para o lixo ao pegar do chão, menos os que estão na barra. A tecla põe na lista o item do mouse."
-),
-
+                                "Itens da lista vão para o lixo ao pegar do chão, menos o monte da barra. A tecla marca o item."),
                             "AutoTrash", "MarkKey"),
                         Choose("AutoTrash", "Items", "Escolher itens"),
+                        Plugin("AutoTrash") == null ? null : new ActionOption
+                        {
+                            Name = "Marcar no inventário",
+                            Tip = "Fecha o menu e abre o inventário: clique nos itens para pôr ou tirar do lixo. Ao confirmar, " +
+                                  "os marcados que estão no inventário vão para o lixo.",
+                            ClosesMenu = true, Run = TrashPicker.Start
+                        },
                         Confirmed(Do("Jogar fora os que já tenho",
                             "Manda para o lixo os itens da lista que estão no inventário. A barra de atalhos e os favoritos ficam.",
                             "AutoTrash", "autolixo", "agora")))),
@@ -1032,12 +1038,7 @@ namespace TranscendPlugins.Shared.UI
                         Switch("VeinMiner", "RangeLimit", "Só até o meu alcance"),
                         Switch("VeinMiner", "RequireMana", "Gastar mana"),
                         Choose("VeinMiner", "Tiles", "Escolher blocos"))),
-                new Section("Proteção da base",
-                    Plugin("BaseGuard") == null ? null : Keyed(Make("modoobra", Plugin("BaseGuard"), "Modo obra",
-                        "Ligado, os blocos protegidos podem quebrar. Desligado, nada neles quebra.",
-                        () => Shared.Storage.Guard.BuildMode, on => Shared.Storage.Guard.BuildMode = on), "BaseGuard", "BuildKey"),
-                    Buttons(Do("Proteger blocos", "Abre a janela para marcar, tirar e compartilhar os blocos protegidos.",
-                        "BaseGuard", "protecao"))),
+                Protection(),
                 new Section("Todos os itens",
 
                     Noted(With(Part("rapido", "UseTime", "FasterItems", BuildingParts, "Velocidade máxima",
@@ -1050,6 +1051,64 @@ namespace TranscendPlugins.Shared.UI
                             Main.SettingsEnabled_AutoReuseAllItems = on;
                             Main.SaveSettings();
                         })));
+        }
+
+        /// <summary>
+        /// The base's protection: building mode, marking blocks, and sharing them, all in the menu.
+        /// </summary>
+        private static Section Protection()
+        {
+            var guard = Plugin("BaseGuard");
+            if (guard == null) return new Section("Proteção da base");
+
+            Func<SetupShare.Offer> offer = () => SetupShare.PendingOf(SetupShare.Protection);
+            Func<bool> offered = () => offer() != null;
+
+            return new Section("Proteção da base",
+                Keyed(Make("modoobra", guard, "Modo obra",
+                    "Ligado, os blocos protegidos podem quebrar. Desligado, nada neles quebra.",
+                    () => Guard.BuildMode, on => Guard.BuildMode = on), "BaseGuard", "BuildKey"),
+                Buttons(
+                    new ActionOption
+                    {
+                        Name = "Marcar blocos",
+                        Label = () => Guard.Count == 0
+                            ? "Marcar blocos"
+                            : "Marcar blocos (" + SetupShare.Amount(SetupShare.Protection, Guard.Count) + ")",
+                        Tip = "Fecha o menu. Arraste com o botão esquerdo para proteger uma área, ou clique num bloco. " +
+                              "O botão direito tira. Esc termina.",
+                        ClosesMenu = true, Run = GuardPicker.Start
+                    },
+                    new ActionOption
+                    {
+                        Name = "Enviar para a partida",
+                        Tip = "Manda as suas áreas protegidas pelo chat. Quem tem o Zênite recebe e escolhe se usa.",
+                        Shown = () => Main.netMode == 1, Run = SetupShare.SendProtection,
+                        Blocker = () => SetupShare.CanSend ? null : "Ainda enviando o último. Espere um pouco."
+                    },
+                    new ActionOption
+                    {
+                        Name = "Tirar toda a proteção", Tip = "Tira a proteção de todos os blocos deste mundo.",
+                        Confirm = true, Shown = () => Guard.Count > 0, Run = Guard.Clear, Done = "Proteção tirada"
+                    }),
+                Buttons(
+                    new ActionOption
+                    {
+                        Name = "Usar", Shown = offered,
+                        Label = () => offered() ? "Usar a proteção de " + offer().From : "Usar",
+                        Tip = "Troca as suas áreas protegidas deste mundo pelas que foram enviadas.",
+                        Run = () => SetupShare.UseProtection(false)
+                    },
+                    new ActionOption
+                    {
+                        Name = "Juntar às minhas", Shown = offered, Tip = "Soma as áreas enviadas às suas.",
+                        Run = () => SetupShare.UseProtection(true)
+                    },
+                    new ActionOption
+                    {
+                        Name = "Ignorar", Shown = offered, Tip = "Deixa a proteção enviada de lado.",
+                        Run = () => SetupShare.Ignore(SetupShare.Protection)
+                    }));
         }
 
         private static Tab World()

@@ -899,16 +899,20 @@ namespace TranscendPlugins.Shared.UI
         {
             const int gap = 7;
 
+            // Only the ones that make sense right now.
+            var shown = group.Buttons.Where(button => button.IsShown).ToList();
+            if (shown.Count == 0) return 0;
+
             // A button on its own takes the whole row.
-            var columns = Math.Min(2, group.Buttons.Count);
+            var columns = Math.Min(2, shown.Count);
             var buttonWidth = (width - gap * (columns - 1)) / columns;
-            var rows = (group.Buttons.Count + columns - 1) / columns;
+            var rows = (shown.Count + columns - 1) / columns;
 
             if (draw)
             {
-                for (var i = 0; i < group.Buttons.Count; i++)
+                for (var i = 0; i < shown.Count; i++)
                 {
-                    DrawAction(group.Buttons[i], new Rectangle(x + i % columns * (buttonWidth + gap),
+                    DrawAction(shown[i], new Rectangle(x + i % columns * (buttonWidth + gap),
                         y + 4 + i / columns * (ButtonHeight + gap), buttonWidth, ButtonHeight));
 
                     if (!IsOpen || page != Page.None) break;
@@ -924,7 +928,8 @@ namespace TranscendPlugins.Shared.UI
 
             if (Gui.Hover(area)) Gui.Tooltip(blocked ?? option.Tip);
 
-            if (Gui.Button(area, armed == option ? "Certeza? Clique de novo" : option.Name, blocked == null)) Use(option);
+            var label = option.Label == null ? option.Name : option.Label();
+            if (Gui.Button(area, armed == option ? "Certeza? Clique de novo" : label, blocked == null)) Use(option);
         }
 
         private int PlaceOption(Option option, int x, int y, int width, bool draw)

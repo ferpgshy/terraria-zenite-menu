@@ -56,7 +56,7 @@ Na primeira vez, **todas as trapaças começam desligadas**: você liga só o qu
 
 **🧱 Construir fácil.** Segure um bloco ou uma parede e escolha a forma: livre, balde, retângulo, círculo, escada, andares, quartos e outras. Arraste para marcar, clique para construir, e desfaça se não gostar. Cada bloco gasta um item seu.
 
-**🛡️ Proteção da base.** Arraste uma área (ou clique num bloco) para protegê-la: nada ali quebra, nem com picareta, machado, martelo, Minerar o veio ou Quebrar fácil. Um contorno na cor do seu time mostra o que está protegido. Para mexer na base, ligue o **Modo obra**. Fica em Construir → Proteção da base.
+**🛡️ Proteção da base.** Arraste uma área (ou clique num bloco) para protegê-la: nada ali quebra nem é trocado, seja com picareta, machado, martelo, colocando outro bloco, plataforma ou parede por cima, Minerar o veio ou Quebrar fácil. Um contorno na cor do seu time mostra o que está protegido. Para mexer na base, ligue o **Modo obra**. Fica em Construir → Proteção da base.
 
 **🤝 Compartilhar com a partida.** No multiplayer, mande para os outros, pelo chat, o setup da Pilha Rápida, a proteção da base e a lista do Lixo automático. Quem tem o Zênite escolhe se usa ou junta ao seu.
 

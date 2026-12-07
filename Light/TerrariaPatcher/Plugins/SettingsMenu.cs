@@ -140,7 +140,7 @@ namespace TranscendPlugins
             // The base's protection, whose window is kept here.
             if (args.Length >= 1 && args[0] == "protecao")
             {
-                Try(GuardWindow.Open);
+                Panel.Request("construir");
                 return true;
             }
 
@@ -211,6 +211,7 @@ namespace TranscendPlugins
 
                 if (IsOn("ChestStacker")) StorageView.Draw(panel.IsOpen);
                 if (IsOn("BaseGuard")) GuardView.Draw(panel.IsOpen);
+                if (!panel.IsOpen) TrashPicker.Draw();
 
                 panel.Draw();
             });

@@ -10,8 +10,34 @@ namespace TranscendPlugins
     [PluginDescription("Sends the items on its list straight to the trash slot when you pick them up from the ground, " +
                        "so they never fill your inventory. A key puts the item under the mouse on the list or takes " +
                        "it off, and the menu can also throw away the ones already in your inventory.")]
-    public class AutoTrash : PluginBase, IPluginPlayerGetItem, IPluginChatCommand
+    public class AutoTrash : PluginBase, IPluginPlayerGetItem, IPluginChatCommand, IPluginPreUpdate
     {
+        /// <summary>
+        /// A layer just before the game's inventory, where marking items in it takes the clicks before the game does.
+        /// </summary>
+        private readonly Terraria.UI.GameInterfaceLayer layer = new Terraria.UI.LegacyGameInterfaceLayer("Zenite: Lixo",
+            () =>
+            {
+                try
+                {
+                    Shared.UI.TrashPicker.BeforeInventory();
+                }
+                catch (Exception)
+                {
+                    // A drawing layer that throws would close the game.
+                }
+
+                return true;
+            }, Terraria.UI.InterfaceScaleType.UI);
+
+        public void OnPreUpdate()
+        {
+            var layers = Main.instance._gameInterfaceLayers;
+            if (layers == null || layers.Contains(layer)) return;
+
+            var inventory = layers.FindIndex(found => found.Name == "Vanilla: Inventory");
+            if (inventory >= 0) layers.Insert(inventory, layer);
+        }
         [SettingIds(typeof(ItemID))]
         [SettingDescription("The items that go straight to the trash when you pick them up.")]
         private static readonly Setting<int[]> Items = new int[0];
@@ -47,14 +73,70 @@ namespace TranscendPlugins
             if (player.whoAmI != Main.myPlayer || newItem == null || newItem.IsAir || newItem.IsACoin) return false;
             if (!IsListed(newItem.type) || !IsOnTheGround(newItem)) return false;
 
-            // What the player keeps in the hotbar is in use, so more of it joins that stack instead.
-            if (InHotbar(player, newItem.type)) return false;
+            // What the player keeps in the hotbar is in use: more of it fills that stack, and only there. What does not
+            // fit, and the same item lying in the rest of the inventory, goes to the trash.
+            if (InHotbar(player, newItem.type))
+            {
+                ClearInventoryOf(player, newItem.type);
+
+                if (HotbarRoom(player, newItem.type) >= newItem.stack) return false;
+
+                var left = newItem.stack;
+                for (var slot = 0; slot < FirstSlot && left > 0; slot++)
+                {
+                    var held = player.inventory[slot];
+                    if (held == null || held.IsAir || held.type != newItem.type || held.stack >= held.maxStack) continue;
+
+                    var added = Math.Min(left, held.maxStack - held.stack);
+                    held.stack += added;
+                    left -= added;
+                }
+
+                if (left > 0)
+                {
+                    var rest = newItem.Clone();
+                    rest.stack = left;
+                    Throw(player, rest);
+                }
+
+                resultItem = new Item();
+                return true;
+            }
 
             Throw(player, newItem.Clone());
 
             // Nothing is left to put on the ground, so the game takes it out of the world, and tells the server so.
             resultItem = new Item();
             return true;
+        }
+
+        private static int HotbarRoom(Player player, int type)
+        {
+            var room = 0;
+            for (var slot = 0; slot < FirstSlot; slot++)
+            {
+                var held = player.inventory[slot];
+                if (held != null && !held.IsAir && held.type == type) room += Math.Max(0, held.maxStack - held.stack);
+            }
+
+            return room;
+        }
+
+        /// <summary>
+        /// Sends a listed item lying past the hotbar to the trash, apart from favourites.
+        /// </summary>
+        private static void ClearInventoryOf(Player player, int type)
+        {
+            if (player.HasLockedInventory()) return;
+
+            for (var slot = FirstSlot; slot <= LastSlot && slot < player.inventory.Length; slot++)
+            {
+                var item = player.inventory[slot];
+                if (item == null || item.IsAir || item.favorited || item.type != type) continue;
+
+                Throw(player, item.Clone());
+                player.inventory[slot] = new Item();
+            }
         }
 
         private static bool InHotbar(Player player, int type)

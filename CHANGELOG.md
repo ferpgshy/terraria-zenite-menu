@@ -1,5 +1,17 @@
 # O que mudou
 
+## 2.3.1: correções da proteção e do lixo
+
+**Novo**
+- **Lixo automático → Marcar no inventário:** abre o inventário e você clica nos itens para pôr ou tirar da lista. Ao confirmar, os marcados que estão no inventário já vão para o lixo. A lista de antes continua lá, e mudar ela também já limpa o inventário ao sair.
+
+**Corrigido**
+- **Proteção da base:** os controles agora ficam dentro do painel Zênite (Marcar blocos, Enviar para a partida, Tirar toda a proteção e Usar/Juntar/Ignorar), e não numa janela atrás dele.
+- **Proteção da base:** colocar um bloco, plataforma ou parede por cima de um protegido trocava ele (a troca de blocos do jogo). Agora também fica travado. Colocar em espaço vazio da área continua liberado.
+- **Proteção da base:** o contorno não passa mais por cima do minimapa, do inventário nem das janelas do jogo.
+- **Busca do menu:** acha também as opções dentro das funções (como "Gastar mana"), os botões e o nome das seções.
+- **Lixo automático:** se o item está na barra, o que você pega completa o monte da barra, e o resto e as cópias no inventário vão para o lixo.
+
 ## 2.3.0: Full à venda
 
 - **O Full agora é vendido** por US$ 2,00 (R$ 11,38), pago uma vez pelo PIX. A tela de senha virou uma **tela de compra**, com o QR do PIX, o **código da máquina**, o botão para falar no Discord e o campo da **chave**.

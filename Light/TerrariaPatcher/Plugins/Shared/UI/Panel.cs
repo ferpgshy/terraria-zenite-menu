@@ -361,12 +361,75 @@ namespace TranscendPlugins.Shared.UI
 
             foreach (var found in FeatureList.Tabs)
             {
-                var matches = found.Features
-                    .Where(feature => PtBr.Fold(feature.Name + " " + feature.About).IndexOf(text, StringComparison.Ordinal) >= 0)
-                    .ToArray<object>();
+                var matches = new List<object>();
 
-                if (matches.Length > 0) results.Add(new Section(found.Name, matches));
+                foreach (var section in found.Sections)
+                {
+                    // A section whose name is searched for comes whole, with everything in it.
+                    if (Has(section.Name, text))
+                    {
+                        matches.AddRange(section.Items);
+                        continue;
+                    }
+
+                    foreach (var item in section.Items)
+                    {
+                        var feature = item as Feature;
+                        if (feature != null)
+                        {
+                            if (Matches(feature, text)) matches.Add(feature);
+                            continue;
+                        }
+
+                        var card = item as Card;
+                        if (card != null)
+                        {
+                            if (Matches(card.Feature, text)) matches.Add(card);
+                            continue;
+                        }
+
+                        var tiles = item as TileGroup;
+                        if (tiles != null)
+                        {
+                            matches.AddRange(tiles.Features.Where(tile => Matches(tile, text)));
+                            continue;
+                        }
+
+                        var buttons = item as ButtonGroup;
+                        if (buttons != null)
+                        {
+                            var hits = new ButtonGroup();
+                            hits.Buttons.AddRange(buttons.Buttons.Where(button => Has(button.Name + " " + button.Tip, text)));
+                            if (hits.Buttons.Count > 0) matches.Add(hits);
+                            continue;
+                        }
+
+                        var option = item as Option;
+                        if (option != null && Has(option.Name, text)) matches.Add(option);
+                    }
+                }
+
+                if (matches.Count > 0) results.Add(new Section(found.Name, matches.ToArray()));
             }
+        }
+
+        private static bool Has(string words, string text)
+        {
+            return !string.IsNullOrEmpty(words) && PtBr.Fold(words).IndexOf(text, StringComparison.Ordinal) >= 0;
+        }
+
+        /// <summary>
+        /// A feature is found by its name, what it does, or the name of any of its options, such as "Gastar mana".
+        /// </summary>
+        private static bool Matches(Feature feature, string text)
+        {
+            if (feature == null) return false;
+            if (Has(feature.Name + " " + feature.About, text)) return true;
+
+            foreach (var option in feature.Options)
+                if (option != null && Has(option.Name, text)) return true;
+
+            return false;
         }
 
         #endregion

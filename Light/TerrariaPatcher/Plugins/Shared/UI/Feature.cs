@@ -274,6 +274,16 @@ namespace TranscendPlugins.Shared.UI
         public bool Solo;
 
         /// <summary>
+        /// Whether it is there right now, for something that only makes sense at times, or null for always.
+        /// </summary>
+        public Func<bool> Shown;
+
+        public bool IsShown
+        {
+            get { return Shown == null || Shown(); }
+        }
+
+        /// <summary>
         /// The reason it cannot be used right now, or null when it can.
         /// </summary>
         public Func<string> Blocker;
@@ -374,6 +384,11 @@ namespace TranscendPlugins.Shared.UI
     {
         public string Tip;
         public Action Run;
+
+        /// <summary>
+        /// The words on the button worked out when it is drawn, for one that says how things stand, or null for Name.
+        /// </summary>
+        public Func<string> Label;
 
         /// <summary>
         /// What to say at the bottom of the menu once it is done, for something that says nothing itself.

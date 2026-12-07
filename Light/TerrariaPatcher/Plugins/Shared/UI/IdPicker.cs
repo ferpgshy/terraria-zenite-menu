@@ -115,9 +115,15 @@ namespace TranscendPlugins.Shared.UI
             return element == typeof(string) || SettingConverter.IsNumeric(element) ? element : null;
         }
 
+        /// <summary>
+        /// What the setting held when the page opened, to tell whether it was changed.
+        /// </summary>
+        private string openedWith;
+
         public void Open(Setting setting)
         {
             Setting = setting;
+            openedWith = setting.Serialize();
             domain = IdDomain.For(setting.IdClass);
             owner = Loader.GetPlugin(setting.Section) as IPresetList;
 
@@ -170,8 +176,18 @@ namespace TranscendPlugins.Shared.UI
 
         public void Close()
         {
+            var setting = Setting;
             Setting = null;
             TextBox.Unfocus();
+
+            // The automatic trash's list, once changed, throws away what it now holds in the inventory, as its own
+            // button does.
+            var trash = Loader.GetPlugin("AutoTrash");
+            if (setting == null || trash == null || !ReferenceEquals(setting, trash.GetSetting("Items")) ||
+                setting.Serialize() == openedWith) return;
+
+            var command = trash as IPluginChatCommand;
+            if (trash.Enabled && command != null) Pending.Add(() => command.OnChatCommand("autolixo", new[] { "agora" }));
         }
 
         /// <summary>
