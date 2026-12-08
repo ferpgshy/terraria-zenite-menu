@@ -227,6 +227,9 @@ namespace TranscendPlugins.Shared.UI
             P("WorldCreator", "Criar mundo");
             P("TitleScreen", "Tela inicial");
             P("GameScreens", "Telas do jogo");
+            P("ZeniteCreatures", "Criaturas Zênite");
+            P("ZeniteRelics", "Relíquias Zênite");
+            S("ZeniteCreatures.SpawnRate", "Frequência", "Com que frequência as criaturas nascem e quantas de uma vez, em % do normal.");
             S("TeamMode.Active", "Modo Zênite", "Entra na sala deste mundo no servidor Zênite.");
             S("TeamMode.FollowProtection", "Seguir a proteção da base", "A proteção da base fica igual à da sala.");
             S("TeamMode.FollowChests", "Seguir os baús da Pilha Rápida", "Os baús de cada categoria ficam iguais aos da sala.");
@@ -235,6 +238,7 @@ namespace TranscendPlugins.Shared.UI
             S("BaseGuard.BuildKey", "Modo obra", "Liga e desliga o Modo obra, que deixa os blocos protegidos quebrarem.");
 
             P("ChestStacker", "Pilha Rápida");
+            P("BigChests", "Baús grandes");
             S("Allies.NextAllyKey", "Ir até um aliado", "Vai até alguém do seu time. Cada vez, para o próximo.");
             S("RecipeBook.LookUpKey", "Receita do item sob o mouse", "Abre o livro de receitas no item que está sob o mouse.");
 

@@ -78,7 +78,7 @@ namespace TranscendPlugins.Shared.UI
         /// </summary>
         public static bool GameFont
         {
-            get { return !Main.gameMenu && Game.GameHud.On; }
+            get { return Game.GameScreensSettings.Look; }
         }
 
         private bool lastGameFont;

@@ -38,16 +38,31 @@ namespace TranscendPlugins.Shared.UI
             CharacterView.Safe(() => Prepare(Main.AchievementsMenu));
         }
 
+        /// <summary>
+        /// The same look inside a world, where the game opens the achievements over the game. Done once for each
+        /// time the game builds the screen.
+        /// </summary>
+        public static void PrepareInGame(UIAchievementsMenu state)
+        {
+            Prepare(state, 220f);
+        }
+
         private static void Prepare(UIAchievementsMenu state)
+        {
+            Prepare(state, 250f);
+        }
+
+        private static void Prepare(UIAchievementsMenu state, float top)
         {
             var outer = CharacterView.Get<UIElement>(state, "_outerContainer");
             var list = CharacterView.Get<UIList>(state, "_achievementsList");
             var toggles = CharacterView.Get<List<UIToggleImage>>(state, "_categoryButtons");
             var items = CharacterView.Get<List<UIAchievementListItem>>(state, "_achievementElements");
             if (outer == null || list == null || toggles == null || toggles.Count < 4 || items == null) return;
+            if (list.Parent != null && list.Parent.Children.OfType<Header>().Any()) return;
 
-            outer.Top.Set(250f, 0f);
-            outer.Height.Set(-250f, 1f);
+            outer.Top.Set(top, 0f);
+            outer.Height.Set(-top, 1f);
             outer.MaxWidth.Set(1100f, 0f);
 
             foreach (var title in outer.Children.OfType<UITextPanel<LocalizedText>>())

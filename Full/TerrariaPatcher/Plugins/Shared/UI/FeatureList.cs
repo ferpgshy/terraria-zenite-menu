@@ -946,6 +946,8 @@ namespace TranscendPlugins.Shared.UI
                     Noted(Whole("missoes", "AnglerQuests", "Pescador sem limite",
                         "Faça várias missões por dia. No multiplayer, o peixe só muda ao amanhecer."), Note.Partial)),
                 new Section("Inventário",
+                    Noted(Whole("bausgrandes", "BigChests", "Baús grandes",
+                        "Baús achados guardam de 80 a 160 itens, conforme o tipo; os comuns, 40. Online, no servidor Zênite."), Note.Partial),
                     Whole("barralimpa", "PickupToInventory", "Barra de atalhos limpa",
                         "O que você pega do chão vai para o inventário, nunca para um espaço vazio da barra de atalhos."),
                     With(Keyed(Whole("autolixo", "AutoTrash", "Lixo automático",
@@ -1222,6 +1224,7 @@ namespace TranscendPlugins.Shared.UI
         private static Tab Enemies()
         {
             var limit = Setting("NPC", "SpawnLimit");
+            var summon = Plugin("NPC") == null ? null : new Catalog(Catalog.Kind.Npcs);
             var stop = limit == null ? null : Happening("parar", "NPC", "Toggle", "Sem inimigos",
                 "Para o surgimento e remove os que já apareceram, menos os moradores.", () => limit.Serialize() == "0");
 
@@ -1257,9 +1260,10 @@ namespace TranscendPlugins.Shared.UI
                     Noted(Keyed(stop, "NPC", "Toggle"), Note.Solo),
                     Solo(Range("NPC", "SpawnRate", "Taxa de surgimento", 0, 1000, 10, "%")),
                     Solo(Range("NPC", "SpawnLimit", "Limite de inimigos", 0, 150))) { Solo = true },
-                new Section("Invocar", Plugin("NPC") == null ? null : new Catalog(Catalog.Kind.Npcs))
+                new Section("Invocar", summon)
                 {
                     Solo = true,
+                    SoloNow = () => summon == null || summon.OnlyInSolo,
                     Wide = true
                 });
         }
@@ -1522,6 +1526,10 @@ namespace TranscendPlugins.Shared.UI
                         Labels = Theme.All.Select(theme => theme.Name).ToArray(),
                         Get = () => Array.IndexOf(Theme.All, Theme.Now), Set = index => Theme.Use(Theme.All[index])
                     }),
+                new Section("Criaturas e relíquias",
+                    With(Whole("criaturas", "ZeniteCreatures", "Criaturas Zênite",
+                            "30 criaturas novas nos biomas, cada uma com seu jeito de lutar e uma relíquia para deixar."),
+                        Range("ZeniteCreatures", "SpawnRate", "Frequência", 0, 300, 10, "%"))),
                 new Section("Menu e jogo",
                     With(Quiet(Make("lista", null, "Mostrar o que está ligado", "Mostra a lista no canto da tela.",
                             () => Hud.Visible, on => Hud.Visible = on)),
@@ -1545,6 +1553,7 @@ namespace TranscendPlugins.Shared.UI
                     Quiet(Screen("telainventario", "Inventario", "Inventário Zênite", "Equipamento, mochila, criação e baú lado a lado.")),
                     Quiet(Screen("telamapa", "Mapa", "Mapa Zênite", "Mapa em tela cheia com jogadores, moradores e marcadores.")),
                     Quiet(Screen("telaopcoes", "Opcoes", "Configurações Zênite", "As configurações do jogo em categorias, com busca.")),
+                    Quiet(Screen("telamenu", "Menu", "Menu principal Zênite", "Tela inicial, personagens, mundos e configurações no visual 2.0.")),
                     Quiet(Whole("criarmundo", "WorldCreator", "Tela de criar mundo",
                         "Mais tamanhos, dificuldades, infecções e seeds na tela de criar mundo do jogo.")),
                     Quiet(Whole("comandos", "SlashCommandPrivacy", "Comandos fora do chat",

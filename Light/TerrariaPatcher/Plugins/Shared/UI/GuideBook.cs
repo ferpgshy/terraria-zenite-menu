@@ -30,6 +30,11 @@ namespace TranscendPlugins.Shared.UI
         public bool Dim;
 
         public string Search;
+
+        /// <summary>
+        /// A picture of the Zênite's own, drawn instead of an item or a creature of the game.
+        /// </summary>
+        public string Sprite;
     }
 
     /// <summary>
@@ -612,6 +617,12 @@ namespace TranscendPlugins.Shared.UI
 
         private static void DrawPicture(GuideEntry entry, Rectangle area)
         {
+            if (entry.Sprite != null)
+            {
+                Content.Sprites.Icon(entry.Sprite, area.Center.ToVector2(), Math.Min(area.Width, area.Height), Color.White);
+                return;
+            }
+
             if (entry.Item > 0) DrawItem(entry.Item, area);
             else if (entry.Npc != 0) DrawNpc(entry.Npc, area);
         }

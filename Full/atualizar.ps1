@@ -586,6 +586,44 @@ if (-not $original)
     Dizer 'A Steam trouxe o original.' 'Green'
 }
 
+# O XNA 4.0, que o Terraria usa e o patch precisa ler. A Steam só o instala quando o jogo abre pela primeira vez, então
+# quem instala o mod antes de abrir o jogo fica sem ele. O instalador dele vem na pasta do jogo.
+function Tem-Xna
+{
+    $gac = Join-Path $env:windir 'Microsoft.NET\assembly\GAC_32\Microsoft.Xna.Framework.Graphics'
+    return @(Get-ChildItem -LiteralPath $gac -Recurse -Filter 'Microsoft.Xna.Framework.Graphics.dll' -ErrorAction SilentlyContinue).Count -gt 0
+}
+
+if (-not (Tem-Xna))
+{
+    $msi = Join-Path $Jogo 'xnafx40_redist.msi'
+    if (-not (Test-Path -LiteralPath $msi))
+    {
+        Parar ('Falta o XNA 4.0 no Windows, que o Terraria precisa. Abra o Terraria uma vez pela Steam (ela instala) ' +
+               'e rode o instalador do mod de novo. O jogo não foi mudado.')
+    }
+
+    Dizer ''
+    Dizer 'Falta o XNA 4.0 no Windows, que o Terraria precisa. Instalando o que vem na pasta do jogo...' 'Yellow'
+    Dizer 'Se o Windows pedir permissão, clique em Sim.' 'Yellow'
+
+    try
+    {
+        Start-Process -FilePath (Join-Path $env:windir 'System32\msiexec.exe') -ArgumentList @('/package', ('"' + $msi + '"'), '/passive') -Verb RunAs -Wait
+    }
+    catch
+    {
+    }
+
+    if (-not (Tem-Xna))
+    {
+        Parar ('O XNA 4.0 não foi instalado. Abra o Terraria uma vez pela Steam, ou rode o arquivo xnafx40_redist.msi ' +
+               'da pasta do jogo, e depois rode o instalador do mod de novo. O jogo não foi mudado.')
+    }
+
+    Dizer 'XNA 4.0 instalado.' 'Green'
+}
+
 $versaoJogo = (Ler-Exe $original).Versao
 
 # Numa versão do Terraria que este pacote não conhece, tudo é testado numa cópia antes de mexer no jogo.

@@ -12,7 +12,8 @@ namespace DoombubblesPlugins
 
         public void OnPlayerUpdate(Player player)
         {
-            if (player.trashItem != null && !player.trashItem.IsAir && player.trashItem.prefix > 0)
+            if (player.trashItem != null && !player.trashItem.IsAir && player.trashItem.prefix > 0 &&
+                !TranscendPlugins.Shared.Content.Relics.Is(player.trashItem))
             {
                 player.trashItem.ResetPrefix();
             }

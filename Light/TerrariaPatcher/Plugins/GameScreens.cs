@@ -23,7 +23,11 @@ namespace TranscendPlugins
 
         private readonly List<GameInterfaceLayer> ours = new List<GameInterfaceLayer>();
         private static bool reported;
-        private static bool GameTooltipBroken;
+        private static bool GameTooltipBroken
+        {
+            get { return GameTooltip.Broken; }
+            set { GameTooltip.Broken = value; }
+        }
 
         /// <summary>
         /// On from the start; switched off, every screen is the game's own again.
@@ -36,7 +40,10 @@ namespace TranscendPlugins
                 GameInventory.Update();
                 GameHud.Update();
                 GameOptions.Update();
+                GameOptions.UpdateAtTitle();
                 GameMap.Update();
+                GameFancy.Update();
+                GameLoading.Update();
             }, null)));
 
             // The game has a field and an event of this name; the event is the one to join.
@@ -71,9 +78,13 @@ namespace TranscendPlugins
             Replace(layers, "Vanilla: Inventory", () => GameScreensSettings.Inventory && GameInventory.Wanted(),
                 GameInventory.Draw, () => GameInventory.Broken = true, true);
 
+            // The game's minimap goes while the Zênite's inventory is open: its panels cover it but for a strip at the edge.
+            Replace(layers, "Vanilla: Map / Minimap", () => Main.playerInventory && GameInventory.Showing, () => { }, () => { }, true);
+
             // The game's building and information switches, moved to their places in the Zênite's inventory.
             Moved(layers, "Vanilla: Builder Accessories Bar", GameInventory.BuilderOffset);
             Moved(layers, "Vanilla: Info Accessories Bar", GameInventory.InfoOffset);
+            Moved(layers, "Vanilla: Player Chat", GameInventory.ChatOffset);
 
             // The item's card under the mouse, in the Zênite's look; anything else the game writes there is its own.
             var text = layers.FindIndex(layer => layer.Name == "Vanilla: Mouse Text");
@@ -101,6 +112,10 @@ namespace TranscendPlugins
 
             Replace(layers, "Vanilla: NPC / Sign Dialog", () => GameScreensSettings.Hud && !GameChat.Broken && GameChat.Wanted(),
                 GameChat.Draw, () => GameChat.Broken = true, true);
+
+            Replace(layers, "Vanilla: Death Text", () => GameScreensSettings.Hud && Main.LocalPlayer.dead && Main.LocalPlayer.spectating < 0,
+                GameHud.DeathCard, () => GameHud.Broken = true, true);
+            Replace(layers, "Vanilla: Settings Button", () => GameScreensSettings.Hud, GameHud.SettingsButton, () => GameHud.Broken = true, true);
 
             // The game's settings window stops every layer after it, and so does the Zênite's.
             Replace(layers, "Vanilla: Ingame Options", () => GameScreensSettings.Options && GameOptions.Wanted(),

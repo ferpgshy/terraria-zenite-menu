@@ -369,6 +369,38 @@ namespace TranscendPlugins.Shared.UI.Game
             Clip = null;
         }
 
+        private static bool menuWasDown = true;
+
+        /// <summary>
+        /// At the title, drawn after the game: the mouse in the menu's units and a press told from the mouse itself,
+        /// since the game's menu has used and cleared its click by then.
+        /// </summary>
+        public static void MenuMouse(Action draw)
+        {
+            var oldX = Main.mouseX;
+            var oldY = Main.mouseY;
+            var oldRelease = Main.mouseLeftRelease;
+            var oldLeft = Main.mouseLeft;
+            var down = Main.instance.IsActive && Microsoft.Xna.Framework.Input.Mouse.GetState().LeftButton ==
+                       Microsoft.Xna.Framework.Input.ButtonState.Pressed;
+            Main.mouseX = (int) (PlayerInput.MouseX / Main.UIScale);
+            Main.mouseY = (int) (PlayerInput.MouseY / Main.UIScale);
+            Main.mouseLeft = down;
+            Main.mouseLeftRelease = !menuWasDown;
+            try
+            {
+                draw();
+            }
+            finally
+            {
+                menuWasDown = down;
+                Main.mouseX = oldX;
+                Main.mouseY = oldY;
+                Main.mouseLeftRelease = oldRelease;
+                Main.mouseLeft = oldLeft;
+            }
+        }
+
         public static bool Over(Rectangle area)
         {
             if (Clip.HasValue && !Clip.Value.Contains(Main.mouseX, Main.mouseY)) return false;
@@ -449,8 +481,14 @@ namespace TranscendPlugins.Shared.UI.Game
             var cx = area.X + 20;
             var cy = area.Center.Y - 2;
             DrawLoupe(cx, cy, focused ? Gold : new Color(170, 160, 220));
-            var shown = string.IsNullOrEmpty(text) ? hint : text + (focused && Main.GlobalTimeWrappedHourly % 1f < 0.5f ? "|" : "");
-            Text(Fit(shown, area.Width - 50, 0.78f), area.X + 38, area.Center.Y, string.IsNullOrEmpty(text) ? new Color(130, 120, 175) : Ink, 0.78f);
+            // While typing, a blinking bar shows where the letters go, even before the first one.
+            var caret = focused && Main.GlobalTimeWrappedHourly % 1f < 0.5f ? "|" : "";
+            if (string.IsNullOrEmpty(text))
+            {
+                if (focused) Text(caret, area.X + 38, area.Center.Y, Gold, 0.78f);
+                else Text(Fit(hint, area.Width - 50, 0.78f), area.X + 38, area.Center.Y, new Color(130, 120, 175), 0.78f);
+            }
+            else Text(Fit(text, area.Width - 56, 0.78f) + caret, area.X + 38, area.Center.Y, Ink, 0.78f);
         }
 
         private static void DrawLoupe(int cx, int cy, Color color)
@@ -507,7 +545,7 @@ namespace TranscendPlugins.Shared.UI.Game
             {
                 if (item.favorited) Box(new Rectangle(area.X + 3, area.Y + 3, area.Width - 6, area.Height - 6), Color.Transparent, Gold * 0.6f, 6, 1);
                 var limit = area.Width - 18f;
-                ItemSlot.DrawItemIcon(item, 0, Batch, area.Center.ToVector2(), 1f, limit, Color.White, faded ? 0.5f : 1f);
+                TranscendPlugins.Shared.Content.Relics.DrawIcon(item, 0, Batch, area.Center.ToVector2(), 1f, limit, Color.White, faded ? 0.5f : 1f);
                 if (item.stack > 1)
                 {
                     var stack = item.stack.ToString();
@@ -522,6 +560,165 @@ namespace TranscendPlugins.Shared.UI.Game
         #endregion
 
         #region Pictures
+
+        private static readonly Dictionary<Asset<Texture2D>, Texture2D> swapped = new Dictionary<Asset<Texture2D>, Texture2D>();
+
+        /// <summary>
+        /// Puts a picture of the Zênite's in place of one of the game's while <paramref name="on"/>, the same size, and
+        /// gives the game's back after.
+        /// </summary>
+        public static void Swap(Asset<Texture2D> asset, bool on, Func<int, int, Texture2D> make)
+        {
+            if (asset == null || !asset.IsLoaded) return;
+
+            Texture2D original;
+            var done = swapped.TryGetValue(asset, out original);
+            if (on && !done)
+            {
+                original = asset.Value;
+                swapped[asset] = original;
+                AssetValue.Set(asset, make(original.Width, original.Height));
+            }
+            else if (!on && done)
+            {
+                AssetValue.Set(asset, original);
+                swapped.Remove(asset);
+            }
+        }
+
+        /// <summary>
+        /// One of the game's pictures with its blues turned into the Zênite's purples while <paramref name="on"/>; its
+        /// shape and every other colour stay as they are.
+        /// </summary>
+        public static void Tint(Asset<Texture2D> asset, bool on)
+        {
+            Swap(asset, on, (width, height) => Purpled(asset.Value));
+        }
+
+        private static Texture2D Purpled(Texture2D original)
+        {
+            var data = new Color[original.Width * original.Height];
+            original.GetData(data);
+            for (var i = 0; i < data.Length; i++)
+            {
+                var c = data[i];
+                if (c.A == 0) continue;
+
+                float r = c.R / 255f, g = c.G / 255f, b = c.B / 255f;
+                var max = Math.Max(r, Math.Max(g, b));
+                var min = Math.Min(r, Math.Min(g, b));
+                var delta = max - min;
+                if (max <= 0f || delta / max < 0.12f || max != b) continue;
+
+                var hue = 60f * ((r - g) / delta) + 240f;
+                if (hue < 185f || hue > 255f) continue;
+
+                // Blue to purple, a little apart where the game's blues were apart.
+                hue = 262f + (hue - 222f) * 0.3f;
+                var saturation = delta / max;
+                data[i] = FromHsv(hue, Math.Min(1f, saturation * 1.05f), max, c.A);
+            }
+
+            var texture = new Texture2D(Main.instance.GraphicsDevice, original.Width, original.Height);
+            texture.SetData(data);
+            return texture;
+        }
+
+        private static Color FromHsv(float hue, float saturation, float value, byte alpha)
+        {
+            var h = (hue % 360f) / 60f;
+            var i = (int) Math.Floor(h);
+            var f = h - i;
+            var p = value * (1f - saturation);
+            var q = value * (1f - saturation * f);
+            var t = value * (1f - saturation * (1f - f));
+            float r, g, b;
+            switch (i)
+            {
+                case 0: r = value; g = t; b = p; break;
+                case 1: r = q; g = value; b = p; break;
+                case 2: r = p; g = value; b = t; break;
+                case 3: r = p; g = q; b = value; break;
+                case 4: r = t; g = p; b = value; break;
+                default: r = value; g = p; b = q; break;
+            }
+
+            return new Color((int) (r * 255), (int) (g * 255), (int) (b * 255), alpha);
+        }
+
+        /// <summary>
+        /// A rounded shape the size of a picture, in white to be tinted, filled or as a ring <paramref name="ring"/>
+        /// pixels thick, with soft edges.
+        /// </summary>
+        public static Texture2D Rounded(int width, int height, int radius, int ring, Color inside, Color edge)
+        {
+            var texture = new Texture2D(Main.instance.GraphicsDevice, width, height);
+            var data = new Color[width * height];
+            for (var y = 0; y < height; y++)
+                for (var x = 0; x < width; x++)
+                {
+                    var px = x + 0.5f;
+                    var py = y + 0.5f;
+                    var cx = Math.Max(radius, Math.Min(width - radius, px));
+                    var cy = Math.Max(radius, Math.Min(height - radius, py));
+                    var d = (float) Math.Sqrt((px - cx) * (px - cx) + (py - cy) * (py - cy));
+                    var outer = MathHelper.Clamp(radius - d + 0.5f, 0f, 1f);
+                    if (outer <= 0f) continue;
+
+                    // How far in from the edge, the straight sides included.
+                    var depth = Math.Min(Math.Min(px, width - px), Math.Min(py, height - py));
+                    if (d > 0f) depth = Math.Min(depth, radius - d);
+                    var onEdge = ring > 0 ? MathHelper.Clamp(ring - depth + 0.5f, 0f, 1f) : 0f;
+                    var color = Color.Lerp(inside, edge, onEdge);
+                    data[y * width + x] = color * outer;
+                }
+
+            texture.SetData(data);
+            return texture;
+        }
+
+        public static Texture2D PanelFill(int width, int height)
+        {
+            return Rounded(28, 28, 10, 0, Color.White, Color.White);
+        }
+
+        public static Texture2D PanelRing(int width, int height)
+        {
+            return Rounded(28, 28, 10, 2, Color.Transparent, Color.White);
+        }
+
+        public static Texture2D Track(int width, int height)
+        {
+            return Rounded(width, height, Math.Min(width / 2, 6), 2, new Color(22, 16, 42), new Color(80, 62, 136));
+        }
+
+        public static Texture2D Handle(int width, int height)
+        {
+            return Rounded(width, height, Math.Min(width / 2, 6), 2, new Color(140, 100, 230), Gold);
+        }
+
+        /// <summary>
+        /// A rounded bar in the screens' colours, bright enough for the game's own dimming tint to leave it purple.
+        /// </summary>
+        public static Texture2D Bar(int width, int height)
+        {
+            var texture = new Texture2D(Main.instance.GraphicsDevice, width, height);
+            var data = new Color[width * height];
+            var radius = Math.Min(10, height / 2);
+            for (var y = 0; y < height; y++)
+                for (var x = 0; x < width; x++)
+                {
+                    var cx = x < radius ? radius - 0.5f : x >= width - radius ? width - radius - 0.5f : x;
+                    var cy = y < radius ? radius - 0.5f : y >= height - radius ? height - radius - 0.5f : y;
+                    var d = Math.Sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy));
+                    if (d > radius) continue;
+                    var edge = d > radius - 2 || x < 2 || y < 2 || x >= width - 2 || y >= height - 2;
+                    data[y * width + x] = edge ? new Color(255, 206, 72) : new Color(90, 62, 160);
+                }
+
+            texture.SetData(data);
+            return texture;
+        }
 
         private static readonly Dictionary<string, Asset<Texture2D>> pictures = new Dictionary<string, Asset<Texture2D>>();
 

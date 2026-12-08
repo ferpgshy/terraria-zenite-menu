@@ -139,5 +139,118 @@ namespace TranscendPlugins.Shared.UI
             var bodyTop = area.Y + 100;
             DrawBody(new Rectangle(left, bodyTop, right - left, area.Bottom - 20 - bodyTop));
         }
+
+#if !LIGHT
+        /// <summary>
+        /// The Full's shop window in the look of the Zênite's screens: the price, how to buy in three steps, the
+        /// machine's code and the key on the left, the PIX code on the right.
+        /// </summary>
+        private void DrawZeniteLock()
+        {
+            Paint.Title("Zênite Full", window.X + 28, window.Y + 42, 0.62f);
+            Paint.Text("todas as funções, para sempre neste PC", window.X + 46 + (int) Paint.MeasureTitle("Zênite Full", 0.62f).X, window.Y + 44,
+                Paint.Dim, 0.74f);
+            var label = CloseLabel();
+            var closeWidth = (int) Paint.Measure(label, 0.78f).X + 36;
+            if (Paint.Button(new Rectangle(window.Right - 22 - closeWidth, window.Y + 22, closeWidth, 40), label, false, 0.78f))
+            {
+                Close();
+                return;
+            }
+
+            Paint.Rect(new Rectangle(window.X + 16, window.Y + 80, window.Width - 32, 2), Paint.Line);
+
+            var codeWidth = Math.Min(480, window.Width / 2 - 60);
+            var x = window.X + 28;
+            var width = window.Width - 28 * 3 - codeWidth;
+            var y = window.Y + 100;
+
+            var price = new Rectangle(x, y, width, 200);
+            Paint.Box(price, new Color(40, 30, 70), Paint.Gold, 16);
+            Paint.Title(FullLock.PriceInReais, price.X + 26, price.Y + 50, 0.95f);
+            Paint.Text("ou " + FullLock.Price + "  ·  pagamento único", price.X + 28, price.Y + 96, Paint.Soft, 0.8f);
+            var bullets = new[] { "Todas as funções do Full, com as que vierem", "Atualizações sempre incluídas", "Vale neste computador para sempre" };
+            for (var i = 0; i < bullets.Length; i++)
+            {
+                Main.spriteBatch.Draw(Paint.Dot, new Rectangle(price.X + 28, price.Y + 128 + i * 24, 8, 8), Paint.Gold);
+                Paint.Text(bullets[i], price.X + 46, price.Y + 132 + i * 24, Color.White, 0.74f);
+            }
+
+            y = price.Bottom + 22;
+            Paint.Title("COMO COMPRAR", x, y + 10, 0.42f);
+            y += 30;
+            var steps = new[]
+            {
+                "Pague o PIX pelo QR ao lado (" + FullLock.PriceInReais + ").", "Chame no Discord e mande o comprovante e o código da máquina.",
+                "Cole a chave que você receber e clique em Ativar."
+            };
+            for (var i = 0; i < steps.Length; i++)
+            {
+                var dot = new Rectangle(x, y + i * 46, 36, 36);
+                Paint.Box(dot, new Color(70, 46, 120), Paint.Gold, 18);
+                Paint.TextCentered((i + 1).ToString(), dot.Center.X, dot.Center.Y, Color.White, 0.85f);
+                Paint.Text(Paint.Fit(steps[i], width - 50, 0.78f), dot.Right + 12, dot.Center.Y, Color.White, 0.78f);
+            }
+
+            y += 3 * 46 + 10;
+            Paint.Text("Código da máquina", x, y + 8, Paint.Dim, 0.72f);
+            y += 22;
+            var machine = new Rectangle(x, y, width - 140, 42);
+            Paint.Box(machine, Paint.Field, new Color(80, 62, 136), 12);
+            Paint.Text(FullLock.MachineCode, machine.X + 16, machine.Center.Y, Color.White, 0.85f);
+            if (Paint.Button(new Rectangle(machine.Right + 10, y, 130, 42), "Copiar", false, 0.8f))
+            {
+                lockNoteBad = !FullLock.Copy(FullLock.MachineCode);
+                lockNote = lockNoteBad ? "Não deu para copiar. Escreva o código à mão." : "Código da máquina copiado.";
+            }
+
+            y += 56;
+            if (keyBox.Committed == null)
+                keyBox.Committed = typed =>
+                {
+                    if (Main.inputTextEnter) TryKey();
+                };
+
+            if (!lockFocused)
+            {
+                lockFocused = true;
+                keyBox.Focus();
+            }
+
+            keyBox.Draw(new Rectangle(x, y, width - 140, 44));
+            if (Paint.Button(new Rectangle(x + width - 130, y, 130, 44), "Ativar", true, 0.9f)) TryKey();
+            y += 56;
+
+            if (lockNote != null) Paint.Text(Paint.Fit(lockNote, width, 0.78f), x, y + 8, lockNoteBad ? Gui.TextWarn : Paint.Good, 0.78f);
+
+            var bottom = window.Bottom - 22 - 44;
+            Paint.Text("Prefere não pagar? O Zênite Light é grátis.", x, bottom + 22, Paint.Good, 0.74f);
+            if (Paint.Button(new Rectangle(x + width - 200, bottom, 200, 44), "Baixar o Light", false, 0.8f))
+            {
+                lockNoteBad = !FullLock.Open(FullLock.LightDownload);
+                lockNote = lockNoteBad ? "Não deu para abrir o navegador." : "O download do Light abriu no navegador.";
+            }
+
+            var right = new Rectangle(x + width + 28, window.Y + 100, codeWidth, window.Bottom - 22 - (window.Y + 100));
+            Paint.Box(right, new Color(18, 12, 34), new Color(50, 38, 88), 16);
+            var size = Math.Min(right.Width - 80, right.Height - 170);
+            var qr = new Rectangle(right.Center.X - size / 2, right.Y + 30, size, size);
+            Paint.Box(new Rectangle(qr.X - 16, qr.Y - 16, qr.Width + 32, qr.Height + 32), Color.White, Paint.Gold, 14);
+            FullPix.Draw(qr);
+            Paint.TextCentered("PIX  ·  " + FullLock.PriceInReais, right.Center.X, qr.Bottom + 44, Paint.Gold, 0.9f);
+            var half = (right.Width - 60) / 2;
+            if (Paint.Button(new Rectangle(right.X + 24, right.Bottom - 64, half, 44), "Falar no Discord", false, 0.8f))
+            {
+                lockNoteBad = !FullLock.Open(FullLock.Discord);
+                lockNote = lockNoteBad ? "Não deu para abrir o navegador. Use Copiar link." : "O Discord abriu no navegador.";
+            }
+
+            if (Paint.Button(new Rectangle(right.X + 36 + half, right.Bottom - 64, half, 44), "Copiar link", false, 0.8f))
+            {
+                lockNoteBad = !FullLock.Copy(FullLock.Discord);
+                lockNote = lockNoteBad ? "Não deu para copiar." : "Link do Discord copiado.";
+            }
+        }
+#endif
     }
 }

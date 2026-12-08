@@ -859,8 +859,10 @@ namespace TranscendPlugins.Shared.UI
 
                 if (IsOpen)
                 {
-                    var width = Math.Min(1100, Main.screenWidth - 60);
-                    var height = Math.Min(720, Main.screenHeight - 150);
+                    // The Zênite's look has room for more, so nothing is cut.
+                    var zenite = Game.GameHud.On;
+                    var width = Math.Min(zenite ? 1280 : 1100, Main.screenWidth - 60);
+                    var height = Math.Min(zenite ? 900 : 720, Main.screenHeight - (zenite ? 60 : 150));
                     area = new Rectangle((Main.screenWidth - width) / 2, Math.Max(90, (Main.screenHeight - height) / 2),
                         width, height);
 

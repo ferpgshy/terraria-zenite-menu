@@ -37,6 +37,7 @@ namespace TranscendPlugins.Shared.UI
             var state = new UICharacterCreation(Main.PendingPlayer);
             Main.MenuUI.SetState(state);
             CharacterView.Safe(() => Prepare(state));
+            CharacterView.Safe(() => HeroForge.Take(state));
         }
 
         private static void Prepare(UICharacterCreation state)

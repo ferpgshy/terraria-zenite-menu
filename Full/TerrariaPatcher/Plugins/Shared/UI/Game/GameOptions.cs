@@ -70,6 +70,7 @@ namespace TranscendPlugins.Shared.UI.Game
             public bool Cursor;
             public Row[] Rows;
             public Action Open;
+            public bool TitleOnly;
         }
 
         private static Category[] categories;
@@ -294,8 +295,20 @@ namespace TranscendPlugins.Shared.UI.Game
                 },
                 new Category
                 {
+                    Name = "Idioma", Icon = 531, TitleOnly = true, Rows = Languages()
+                },
+                new Category
+                {
                     Name = "Controles", Icon = 3229, Rows = new Row[0], Open = () =>
                     {
+                        if (Main.gameMenu)
+                        {
+                            // The game's own controls screen at the title, which leads to its keys.
+                            TitleClassic = true;
+                            CloseAtTitle(1127);
+                            return;
+                        }
+
                         IngameOptions.Close(true);
                         IngameFancyUI.OpenKeybinds();
                         comeBack = true;
@@ -305,12 +318,49 @@ namespace TranscendPlugins.Shared.UI.Game
                 {
                     Name = "Conquistas", Icon = 149, Rows = new Row[0], Open = () =>
                     {
+                        if (Main.gameMenu)
+                        {
+                            CloseAtTitle(888);
+                            Main.MenuUI.SetState(Main.AchievementsMenu);
+                            return;
+                        }
+
                         IngameOptions.Close(true);
                         IngameFancyUI.OpenAchievements();
                         comeBack = true;
                     }
                 },
             };
+        }
+
+        /// <summary>
+        /// The game's languages, one switch each, the one in use on.
+        /// </summary>
+        private static Row[] Languages()
+        {
+            var rows = new List<Row>();
+            for (var id = 1; id <= 10; id++)
+            {
+                GameCulture culture;
+                try
+                {
+                    culture = GameCulture.FromLegacyId(id);
+                }
+                catch (Exception)
+                {
+                    continue;
+                }
+
+                if (culture == null) continue;
+                var each = culture;
+                // In Portuguese: the game's lettering has no Cyrillic or Chinese letters for the languages' own names.
+                var names = new[] { "", "Inglês", "Alemão", "Italiano", "Francês", "Espanhol", "Russo", "Chinês", "Português (Brasil)", "Polonês", "Japonês" };
+                var name = id < names.Length ? names[id] : each.CultureInfo.EnglishName;
+                rows.Add(Switch("Idioma do jogo", name, "Os textos do jogo. O mod fica em português.",
+                    () => Language.ActiveCulture == each, () => LanguageManager.Instance.SetLanguage(each)));
+            }
+
+            return rows.ToArray();
         }
 
         private static float? scaleWhileDragging;
@@ -416,11 +466,98 @@ namespace TranscendPlugins.Shared.UI.Game
             Paint.Begin();
 
             Main.LocalPlayer.mouseInterface = true;
-            Paint.Rect(new Rectangle(0, 0, Main.screenWidth, Main.screenHeight), new Color(10, 6, 22) * 0.55f);
+            Window(Main.screenWidth, Main.screenHeight, 0);
 
-            var width = Math.Min(1300, Main.screenWidth - 60);
-            var height = Math.Min(860, Main.screenHeight - 60);
-            var window = new Rectangle((Main.screenWidth - width) / 2, (Main.screenHeight - height) / 2, width, height);
+            // The game's settings window draws the mouse itself, since every layer after it is skipped.
+            Main.spriteBatch.End();
+            Main.spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, Main.SamplerStateForCursor, DepthStencilState.None,
+                RasterizerState.CullCounterClockwise, null, Main.UIScaleMatrix);
+            Main.DrawCursor(Main.DrawThickCursor(false), false);
+        }
+
+        #region At the title
+
+        /// <summary>
+        /// The same window at the title, in place of the game's lists of settings.
+        /// </summary>
+        public static bool TitleOpen;
+
+        /// <summary>
+        /// Set when the game's own settings were asked for from here; until the title is back, they stay the game's.
+        /// </summary>
+        public static bool TitleClassic;
+
+        private static readonly UIState blank = new UIState();
+        private static bool escapeWasDown = true;
+
+        public static bool TitleWanted
+        {
+            get { return !Broken && !TitleClassic && GameScreensSettings.Look && GameScreensSettings.Options; }
+        }
+
+        public static void OpenAtTitle()
+        {
+            if (categories == null) Build();
+            TitleOpen = true;
+            category = 0;
+            scroll = 0;
+            search.Text = "";
+            escapeWasDown = true;
+            Main.menuMode = 888;
+            Main.MenuUI.SetState(blank);
+        }
+
+        private static void CloseAtTitle(int menuMode)
+        {
+            TitleOpen = false;
+            if (search.Focused) TextBox.Unfocus();
+            Main.SaveSettings();
+            Main.MenuUI.SetState(null);
+            Main.menuMode = menuMode;
+            SoundEngine.PlaySound(11, -1, -1, 1, 1f, 0f);
+        }
+
+        /// <summary>
+        /// Called on every update at the title: the window goes when another screen took its place, and the game's own
+        /// settings are the Zênite's again once the title is back.
+        /// </summary>
+        public static void UpdateAtTitle()
+        {
+            if (!Main.gameMenu)
+            {
+                TitleOpen = false;
+                TitleClassic = false;
+                return;
+            }
+
+            if (Main.menuMode == 0) TitleClassic = false;
+            if (TitleOpen && (Main.menuMode != 888 || !ReferenceEquals(Main.MenuUI.CurrentState, blank))) TitleOpen = false;
+            if (TitleOpen && search.Focused) TextBox.UpdateFocused();
+        }
+
+        public static void DrawAtTitle(int screenWidth, int screenHeight)
+        {
+            var escape = Main.keyState.IsKeyDown(Microsoft.Xna.Framework.Input.Keys.Escape);
+            var pressed = escape && !escapeWasDown;
+            escapeWasDown = escape;
+            if (pressed && !search.Focused)
+            {
+                CloseAtTitle(0);
+                return;
+            }
+
+            Window(screenWidth, screenHeight, 180);
+        }
+
+        #endregion
+
+        private static void Window(int screenWidth, int screenHeight, int top)
+        {
+            Paint.Rect(new Rectangle(0, 0, screenWidth, screenHeight), new Color(10, 6, 22) * 0.55f);
+
+            var width = Math.Min(1300, screenWidth - 60);
+            var height = Math.Min(860, screenHeight - 60 - top);
+            var window = new Rectangle((screenWidth - width) / 2, top + (screenHeight - top - height) / 2, width, height);
             Paint.Shine(window, new Color(110, 70, 200) * 0.35f, 20);
             Paint.Box(window, Paint.Back * 0.97f, Paint.Edge, 18);
             Paint.Fade(new Rectangle(window.X + 20, window.Y + 1, window.Width - 40, 2), Paint.Gold, Paint.Purple, true);
@@ -434,12 +571,6 @@ namespace TranscendPlugins.Shared.UI.Game
             Content(content);
 
             if (dragging != null && !Main.mouseLeft) Release();
-
-            // The game's settings window draws the mouse itself, since every layer after it is skipped.
-            Main.spriteBatch.End();
-            Main.spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, Main.SamplerStateForCursor, DepthStencilState.None,
-                RasterizerState.CullCounterClockwise, null, Main.UIScaleMatrix);
-            Main.DrawCursor(Main.DrawThickCursor(false), false);
         }
 
         private static void Header(Rectangle window)
@@ -454,11 +585,15 @@ namespace TranscendPlugins.Shared.UI.Game
             else if (Main.mouseLeft && Main.mouseLeftRelease && search.Focused && !Paint.Over(box)) TextBox.Unfocus();
 
             var close = new Rectangle(window.Right - 70, window.Y + 22, 48, 40);
-            if (Paint.Button(close, "X", false, 0.9f)) IngameOptions.Close();
+            if (Paint.Button(close, "X", false, 0.9f))
+            {
+                if (Main.gameMenu) CloseAtTitle(0);
+                else IngameOptions.Close();
+            }
 
             var zenite = new Rectangle(close.X - 10 - 170, window.Y + 22, 170, 40);
 
-            if (Paint.Button(zenite, "Menu Zênite", false, 0.8f))
+            if (!Main.gameMenu && Paint.Button(zenite, "Menu Zênite", false, 0.8f))
             {
                 IngameOptions.Close(true);
                 Main.playerInventory = false;
@@ -477,9 +612,11 @@ namespace TranscendPlugins.Shared.UI.Game
         {
             Paint.Box(side, new Color(18, 12, 34), new Color(50, 38, 88), 14);
             var searching = search.Text.Length > 0;
+            var slot = 0;
             for (var i = 0; i < categories.Length; i++)
             {
-                var row = new Rectangle(side.X + 10, side.Y + 12 + i * 58, side.Width - 20, 50);
+                if (categories[i].TitleOnly && !Main.gameMenu) continue;
+                var row = new Rectangle(side.X + 10, side.Y + 12 + slot++ * 58, side.Width - 20, 50);
                 var on = i == category && !searching;
                 var hot = Paint.Over(row);
                 if (on)
@@ -507,7 +644,20 @@ namespace TranscendPlugins.Shared.UI.Game
             var save = new Rectangle(side.X + 12, bottom - 46, side.Width - 24, 46);
             var close = new Rectangle(side.X + 12, save.Y - 54, side.Width - 24, 46);
             var old = new Rectangle(side.X + 12, close.Y - 54, side.Width - 24, 46);
-            Paint.Rect(new Rectangle(side.X + 16, old.Y - 14, side.Width - 32, 2), Paint.Line);
+            Paint.Rect(new Rectangle(side.X + 16, (Main.gameMenu ? close.Y : old.Y) - 14, side.Width - 32, 2), Paint.Line);
+
+            if (Main.gameMenu)
+            {
+                // At the title: the game's own lists, and back to the title; there is nothing to save and leave.
+                if (Paint.Button(close, "Menu clássico", false, 0.82f))
+                {
+                    TitleClassic = true;
+                    CloseAtTitle(11);
+                }
+
+                if (Paint.Button(save, "Voltar", false, 0.9f)) CloseAtTitle(0);
+                return;
+            }
 
             if (Paint.Button(old, "Menu clássico", false, 0.82f)) classic = true;
             if (Paint.Button(close, "Fechar menu", false, 0.82f)) IngameOptions.Close();

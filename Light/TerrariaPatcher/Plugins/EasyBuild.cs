@@ -892,7 +892,13 @@ namespace TranscendPlugins
             var bottom = HasBoss() ? BarBottomWithBoss : BarBottom;
             var bar = new Rectangle((Main.screenWidth - width) / 2, Main.screenHeight - bottom - height, width, height);
 
-            Gui.Notched(bar, Theme.Now.Back);
+            if (Gui.Zenite)
+            {
+                // The look of the Zênite's game screens: a dark rounded panel with a gold line along the top.
+                Shared.UI.Game.Paint.Shine(bar, new Color(110, 70, 200) * 0.3f, 14);
+                Shared.UI.Game.Paint.Panel(bar, 0.95f);
+            }
+            else Gui.Notched(bar, Theme.Now.Back);
 
             if (Gui.Contains(bar))
             {
@@ -965,9 +971,18 @@ namespace TranscendPlugins
             var on = Shape == shape;
             var pointed = Gui.Hover(area);
 
-            Gui.Fill(area, on ? Theme.Now.Accent : (pointed ? Theme.Now.Raised : Theme.Now.Control));
-            Gui.Border(area, on || pointed ? Theme.Now.Accent : Theme.Now.Line);
-            PixelIcons.Draw(shape.ToString().ToLowerInvariant(), area, 2, on ? Theme.Now.OnAccent : Theme.Now.Text);
+            if (Gui.Zenite)
+            {
+                Shared.UI.Game.Paint.Box(area, on ? new Color(70, 46, 120) : pointed ? Shared.UI.Game.Paint.Raised : new Color(30, 22, 56),
+                    on ? Shared.UI.Game.Paint.Gold : pointed ? Shared.UI.Game.Paint.Edge : new Color(70, 54, 118), 10);
+                PixelIcons.Draw(shape.ToString().ToLowerInvariant(), area, 2, on ? Shared.UI.Game.Paint.Gold : Shared.UI.Game.Paint.Soft);
+            }
+            else
+            {
+                Gui.Fill(area, on ? Theme.Now.Accent : (pointed ? Theme.Now.Raised : Theme.Now.Control));
+                Gui.Border(area, on || pointed ? Theme.Now.Accent : Theme.Now.Line);
+                PixelIcons.Draw(shape.ToString().ToLowerInvariant(), area, 2, on ? Theme.Now.OnAccent : Theme.Now.Text);
+            }
 
             if (pointed) Gui.Tooltip(shapeNames[(int) shape] + "\n" + Hint(shape));
             if (Gui.Click(area)) clicked.Enqueue(() => Use(shape));
@@ -1183,7 +1198,13 @@ namespace TranscendPlugins
             var box = new Rectangle(Main.mouseX + 22, Main.mouseY + 18, (int) Lettering.Name.Measure(text) + 16,
                 Lettering.Name.Height + 6);
 
-            Gui.Fill(box, new Color(0, 0, 0, 190));
+            if (Gui.Zenite)
+            {
+                box.Inflate(6, 2);
+                Shared.UI.Game.Paint.Box(box, Shared.UI.Game.Paint.Back * 0.94f, Shared.UI.Game.Paint.Gold, box.Height / 2);
+            }
+            else Gui.Fill(box, new Color(0, 0, 0, 190));
+
             Gui.TextCentered(text, box, WorkColor, Lettering.Name);
         }
 

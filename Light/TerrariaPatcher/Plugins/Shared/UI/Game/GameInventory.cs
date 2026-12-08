@@ -35,6 +35,11 @@ namespace TranscendPlugins.Shared.UI.Game
         private static int craftCategory;
         private static float craftScroll;
         private static int chestRow;
+
+        /// <summary>
+        /// Whether the big chest's scroll bar is held with the mouse.
+        /// </summary>
+        private static bool draggingChest;
         private static Item detail;
         private static Player clone;
         private static int cloneTimer;
@@ -253,6 +258,7 @@ namespace TranscendPlugins.Shared.UI.Game
             if (Main.npcShop > 0) ShopPanel(layout, player);
             else if (player.chest != -1) ChestPanel(layout, player);
             Crafting(layout, player);
+            DetailArea = layout.Detail;
             Details(layout);
 
             Paint.Take(layout.Equip);
@@ -286,6 +292,67 @@ namespace TranscendPlugins.Shared.UI.Game
             }
 
             Paint.Slot(area, items[index], false, number, faded);
+
+            // An empty equipment slot shows what goes in it, with the game's own faded picture and its name.
+            if (items[index] == null || items[index].IsAir)
+            {
+                var ghost = Ghost(context, index);
+                if (ghost >= 0)
+                {
+                    var sheet = TextureAssets.Extra[54].Value;
+                    var frame = sheet.Frame(3, 7, ghost % 3, ghost / 3);
+                    frame.Width -= 2;
+                    frame.Height -= 2;
+                    Main.spriteBatch.Draw(sheet, area.Center.ToVector2(), frame, Color.White * 0.4f, 0f, frame.Size() / 2f, 1f,
+                        SpriteEffects.None, 0f);
+                }
+
+                var name = SlotName(context, index);
+                if (name != null && Paint.Over(area) && Main.mouseItem.IsAir) Main.instance.MouseText(name);
+            }
+        }
+
+        /// <summary>
+        /// Which of the game's faded pictures an empty slot shows, as the game's own slots do.
+        /// </summary>
+        private static int Ghost(int context, int index)
+        {
+            switch (context)
+            {
+                case 8: return index == 0 ? 0 : index == 1 ? 6 : 12;
+                case 9: return index == 10 ? 3 : index == 11 ? 9 : 15;
+                case 10: return 11;
+                case 11: return 2;
+                case 12:
+                case 33: return 1;
+                case 16: return 4;
+                case 17: return 13;
+                case 18: return 7;
+                case 19: return 10;
+                case 20: return 17;
+            }
+
+            return -1;
+        }
+
+        private static string SlotName(int context, int index)
+        {
+            switch (context)
+            {
+                case 8: return index == 0 ? "Capacete" : index == 1 ? "Peitoral" : "Calças";
+                case 9: return index == 10 ? "Capacete visual" : index == 11 ? "Peitoral visual" : "Calças visuais";
+                case 10: return "Acessório";
+                case 11: return "Acessório visual";
+                case 12: return "Tinta";
+                case 33: return "Tinta deste equipamento";
+                case 16: return "Gancho";
+                case 17: return "Montaria";
+                case 18: return "Carrinho";
+                case 19: return "Pet";
+                case 20: return "Luz";
+            }
+
+            return null;
         }
 
         #endregion
@@ -318,7 +385,7 @@ namespace TranscendPlugins.Shared.UI.Game
             }
 
             var size = Math.Min(layout.Slot, 46);
-            var top = panel.Y + 112;
+            var top = panel.Y + 132;
             var left = panel.X + 16;
             var right = panel.Right - 16 - size;
             var rows = 7;
@@ -326,6 +393,11 @@ namespace TranscendPlugins.Shared.UI.Game
             var stage = new Rectangle(left + size + 10, top, right - 10 - (left + size + 10), rows * (size + 6) - 6);
             Paint.FadeBox(stage, new Color(60, 40, 110), new Color(22, 16, 42), false, 14);
             Character(player, stage);
+
+            // What each column holds, over it.
+            var titles = new[] { new[] { "Armadura", "Acessórios" }, new[] { "Visual", "Visuais" }, new[] { "Tintas", "Tintas" }, new[] { "Equipar", "Tintas" } };
+            Paint.Text(titles[tab][0], left, top - 12, Paint.Gold, 0.62f);
+            Paint.TextRight(titles[tab][1], right + size, top - 12, Paint.Gold, 0.62f);
 
             switch (tab)
             {
@@ -347,14 +419,15 @@ namespace TranscendPlugins.Shared.UI.Game
                     {
                         var area = new Rectangle(left, top + i * (size + 6), size, size);
                         Slot(player.miscEquips, contexts[i], i, area);
-                        if (i < 2) HideToggle(area, () => player.hideMisc[i == 0 ? 0 : 1], () => player.hideMisc[i] = !player.hideMisc[i]);
+                        var each = i;
+                        if (i < 2) HideToggle(area, () => player.hideMisc[each], () => player.hideMisc[each] = !player.hideMisc[each]);
                     }
 
                     for (var i = 0; i < 5; i++) Slot(player.miscDyes, 33, i, new Rectangle(right, top + i * (size + 6), size, size));
                     break;
             }
 
-            var hint = tab == 3 ? "Pet · Luz · Carrinho · Montaria · Gancho" : tab == 2 ? "Tintas da armadura e dos acessórios" : null;
+            var hint = tab == 3 ? "Pet · Luz · Carrinho · Montaria · Gancho" : null;
             var below = stage.Bottom + 10;
             if (hint != null) Paint.TextCentered(hint, panel.Center.X, below + 8, Paint.Dim, 0.66f);
 
@@ -419,6 +492,10 @@ namespace TranscendPlugins.Shared.UI.Game
                 {
                     clone = player.SerializedClone();
                     cloneTimer = 20;
+
+                    // The copy's relics are plain items until given their numbers, so before the game sets what the copy
+                    // wears from them: otherwise every new copy shows a frame without the relic armour.
+                    TranscendPlugins.Shared.Content.Relics.ForPreview(clone);
                 }
 
                 // The game keeps the block reach in one place for everyone, and resetting the copy would put it back to
@@ -432,6 +509,7 @@ namespace TranscendPlugins.Shared.UI.Game
                     clone.UpdateMiscCounter();
                     clone.UpdateDyes();
                     clone.PlayerFrame();
+                    TranscendPlugins.Shared.Content.Relics.ForPreview(clone);
                 }
                 finally
                 {
@@ -440,23 +518,35 @@ namespace TranscendPlugins.Shared.UI.Game
                 }
                 var held = clone.inventory[clone.selectedItem];
                 clone.inventory[clone.selectedItem] = new Item();
-                var scale = stage.Width >= 200 && stage.Height >= 260 ? 4f : 3f;
+                var scale = stage.Width >= 280 && stage.Height >= 300 ? 4f : 3f;
                 // The game grows a character from its feet, so the feet are placed under the middle of the stage.
                 var feet = new Vector2(stage.Center.X, stage.Center.Y + clone.height * scale / 2f + 6);
                 var at = feet - new Vector2(clone.width / 2f, clone.height);
 
+                // The game lights the hair where the character itself stands, and the rest where it is drawn; the copy
+                // stands nowhere (the corner of the world, in the dark), so it is put where it is drawn.
+                clone.position = at + Main.screenPosition;
+
                 // The game draws characters straight to the screen, not through the queue the panels are in, so the
                 // panels are drawn first and the character over them, with the same interface scale.
+                // Drawn as the game draws characters on its own screens (the menu): in full light, not in the light of
+                // the world behind the panel, so the colours are the character's own, day or night.
                 Main.spriteBatch.End();
+                var menu = Main.gameMenu;
                 try
                 {
+                    Main.gameMenu = true;
                     Main.PlayerRenderer.DrawPlayer(Main.Camera, clone, at + Main.screenPosition, 0f, Vector2.Zero, 0f, scale);
                 }
                 finally
                 {
+                    Main.gameMenu = menu;
                     clone.inventory[clone.selectedItem] = held;
                     Paint.Begin();
                 }
+
+                // The relic armour, which the game does not draw, over the character.
+                TranscendPlugins.Shared.Content.Relics.DrawPreview(clone, feet, scale);
             }
             catch
             {
@@ -513,11 +603,18 @@ namespace TranscendPlugins.Shared.UI.Game
             {
                 var row = y - 46;
                 Paint.Text("Time", panel.X + 16, row + 16, Paint.Dim, 0.75f);
+
+                // The six colours fit between the two words, whatever the panel's width.
+                var pvp = new Rectangle(panel.Right - 16 - 52, row + 3, 52, 28);
+                var pvpLabel = pvp.X - 10 - (int) Paint.Measure("PvP", 0.75f).X;
+                var first = panel.X + 16 + (int) Paint.Measure("Time", 0.75f).X + 14;
+                var step = Math.Min(32, (pvpLabel - 12 - first) / 6);
+                var size = Math.Max(12, Math.Min(26, step - 6));
                 for (var team = 0; team < 6; team++)
                 {
-                    var dot = new Rectangle(panel.X + 70 + team * 32, row + 4, 26, 26);
+                    var dot = new Rectangle(first + team * step + (step - size) / 2, row + 4 + (26 - size) / 2, size, size);
                     var color = team == 0 ? new Color(200, 200, 200) : Main.teamColor[team];
-                    Main.spriteBatch.Draw(Paint.Dot, new Rectangle(dot.X - 2, dot.Y - 2, 30, 30), player.team == team ? Paint.Gold : new Color(20, 14, 36));
+                    Main.spriteBatch.Draw(Paint.Dot, new Rectangle(dot.X - 2, dot.Y - 2, size + 4, size + 4), player.team == team ? Paint.Gold : new Color(20, 14, 36));
                     Main.spriteBatch.Draw(Paint.Dot, dot, color);
                     if (!Paint.Over(dot)) continue;
                     player.mouseInterface = true;
@@ -535,8 +632,7 @@ namespace TranscendPlugins.Shared.UI.Game
                     NetMessage.SendData(157, -1, -1, null, Main.myPlayer);
                 }
 
-                var pvp = new Rectangle(panel.Right - 16 - 52, row + 3, 52, 28);
-                Paint.Text("PvP", pvp.X - 40, row + 16, Paint.Dim, 0.75f);
+                Paint.Text("PvP", pvpLabel, row + 16, Paint.Dim, 0.75f);
                 if (Main.ShouldPVPDraw && Main.teamCooldown == 0 && Paint.Toggle(pvp, player.hostile))
                 {
                     Main.teamCooldown = Main.teamCooldownLen;
@@ -778,13 +874,36 @@ namespace TranscendPlugins.Shared.UI.Game
             var rows = (int) Math.Ceiling(items.Length / 10f);
             var maxRow = Math.Max(0, rows - 4);
             var grid = new Rectangle(panel.X + 16, panel.Y + 66, 10 * (s + Gap), 4 * (s + Gap));
+            // The wheel moves a row for each notch it turns (the game counts 120 to a notch).
             if (Paint.Over(grid) && PlayerInput.ScrollWheelDeltaForUI != 0 && maxRow > 0)
             {
-                chestRow -= Math.Sign(PlayerInput.ScrollWheelDeltaForUI);
+                var notches = PlayerInput.ScrollWheelDeltaForUI / 120;
+                chestRow -= notches != 0 ? notches : Math.Sign(PlayerInput.ScrollWheelDeltaForUI);
                 PlayerInput.ScrollWheelDeltaForUI = 0;
             }
 
+            // A big chest (BigChests) has more rows than show: a bar beside the slots. Pressed on it, the bar's thumb
+            // follows the mouse for as long as the button is held, wherever the mouse goes.
+            var track = new Rectangle(grid.Right - Gap + 3, grid.Y, 6, grid.Height - Gap);
+            var thumb = maxRow > 0 ? Math.Max(24, track.Height * 4 / rows) : track.Height;
+            if (!Main.mouseLeft || maxRow == 0) draggingChest = false;
+            else if (Main.mouseLeftRelease && Paint.Over(new Rectangle(track.X - 6, track.Y, track.Width + 12, track.Height))) draggingChest = true;
+
+            if (draggingChest)
+            {
+                var along = (Main.mouseY - track.Y - thumb / 2f) / Math.Max(1f, track.Height - thumb);
+                chestRow = (int) Math.Round(along * maxRow);
+                Main.LocalPlayer.mouseInterface = true;
+            }
+
             chestRow = Math.Max(0, Math.Min(maxRow, chestRow));
+            if (maxRow > 0)
+            {
+                Paint.Box(track, Paint.Field, Color.Transparent, 3, 0);
+                var at = (track.Height - thumb) * chestRow / maxRow;
+                Paint.Box(new Rectangle(track.X, track.Y + at, track.Width, thumb), draggingChest ? Paint.Gold : Paint.Purple, Color.Transparent, 3, 0);
+            }
+
             ItemSlot.PrepareForChest(chest);
             var context = ChestContext(player);
             for (var row = 0; row < 4; row++)
@@ -803,18 +922,80 @@ namespace TranscendPlugins.Shared.UI.Game
                 if (i == 5 && player.chest < 0) continue;
                 var button = new Rectangle(panel.X + 16 + i % 3 * (width + 6), top + i / 3 * 46, width, 40);
                 if (!Paint.Button(button, labels[i], i == 1, 0.8f)) continue;
-                switch (i)
+
+                // A button that fails says so and is written to the log; it never takes the whole inventory down.
+                try
                 {
-                    case 0: ChestUI.LootAll(); break;
-                    case 1: ChestUI.DepositAll(); break;
-                    case 2: ChestUI.QuickStack(player.chest == -5); break;
-                    case 3: ChestUI.Restock(); break;
-                    case 4: ItemSorting.SortChest(); break;
-                    case 5: ChestUI.RenameChest(); break;
+                    switch (i)
+                    {
+                        case 0: ChestUI.LootAll(); break;
+                        case 1: ChestUI.DepositAll(); break;
+                        case 2: ChestUI.QuickStack(player.chest == -5); break;
+                        case 3: ChestUI.Restock(); break;
+                        case 4:
+                            // The game's sorting fails on a chest bigger than its own 40 (BigChests).
+                            if (chest.item.Length > Terraria.Chest.DefaultMaxItems) SortBig(chest, player.chest);
+                            else ItemSorting.SortChest();
+                            break;
+                        case 5: ChestUI.RenameChest(); break;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    TranscendPlugins.Shared.Content.Fx.Report("baú: " + labels[i], ex);
+                    Main.NewText("\"" + labels[i] + "\" não deu certo neste baú. Os itens ficaram onde estavam.", 255, 150, 120);
                 }
             }
 
-            if (maxRow > 0) Paint.TextRight("Role para ver mais", panel.Right - 20, panel.Bottom - 12, Paint.Dim, 0.62f);
+            if (maxRow > 0)
+                Paint.TextRight("Linhas " + (chestRow + 1) + "-" + (chestRow + 4) + " de " + rows + ": role para ver mais", panel.Right - 20,
+                    panel.Bottom - 12, Paint.Dim, 0.62f);
+        }
+
+        /// <summary>
+        /// Sorts a big chest the way the game sorts its own: equal items joined into full stacks, then in the game's
+        /// order of kinds (weapons, tools, armour and so on), then by item, then the bigger stacks first, all from the
+        /// first slot on. Online, every slot that changed is sent to the server, as the game does.
+        /// </summary>
+        private static void SortBig(Terraria.Chest chest, int index)
+        {
+            var items = chest.item;
+            var before = items.Select(item => item == null ? "" : item.type + ":" + item.prefix + ":" + item.stack).ToArray();
+
+            var kept = new List<Item>();
+            foreach (var item in items)
+            {
+                if (item == null || item.IsAir) continue;
+                foreach (var other in kept)
+                {
+                    if (item.stack <= 0) break;
+                    if (other.type != item.type || other.prefix != item.prefix || other.stack >= other.maxStack) continue;
+                    var moved = Math.Min(item.stack, other.maxStack - other.stack);
+                    other.stack += moved;
+                    item.stack -= moved;
+                }
+
+                if (item.stack > 0) kept.Add(item);
+            }
+
+            var order = kept.Select((item, at) => new { item, at })
+                .OrderBy(each =>
+                {
+                    var layer = ItemSorting.GetSortingLayerIndex(each.item.type);
+                    return layer < 0 ? int.MaxValue : layer;
+                })
+                .ThenBy(each => each.item.type).ThenBy(each => each.item.prefix).ThenByDescending(each => each.item.stack).ThenBy(each => each.at)
+                .Select(each => each.item).ToList();
+
+            for (var slot = 0; slot < items.Length; slot++) items[slot] = slot < order.Count ? order[slot] : new Item();
+
+            SoundEngine.PlaySound(7);
+            if (Main.netMode != 1 || index < 0) return;
+            for (var slot = 0; slot < items.Length; slot++)
+            {
+                var now = items[slot].type + ":" + items[slot].prefix + ":" + items[slot].stack;
+                if (now != before[slot]) NetMessage.SendData(32, -1, -1, null, index, slot);
+            }
         }
 
         #endregion
@@ -1123,7 +1304,7 @@ namespace TranscendPlugins.Shared.UI.Game
             var icon = new Rectangle(panel.X + 20, panel.Y + 74, 96, 96);
             Paint.Shine(icon, color * 0.4f, 10);
             Paint.Box(icon, new Color(40, 20, 40), color, 14);
-            ItemSlot.DrawItemIcon(item, 0, Main.spriteBatch, icon.Center.ToVector2(), 2f, 80f, Color.White);
+            TranscendPlugins.Shared.Content.Relics.DrawIcon(item, 0, Main.spriteBatch, icon.Center.ToVector2(), 2f, 80f, Color.White);
 
             var count = 0;
             var yoyo = -1;
@@ -1133,7 +1314,7 @@ namespace TranscendPlugins.Shared.UI.Game
                 lineColors[i] = Color.White;
             }
 
-            try { Main.MouseText_DrawItemTooltip_GetLinesInfo(item, ref yoyo, item.knockBack, ref count, lines, lineColors); }
+            try { Main.MouseText_DrawItemTooltip_GetLinesInfo(TranscendPlugins.Shared.Content.Relics.ForLines(item), ref yoyo, item.knockBack, ref count, lines, lineColors); }
             catch { count = 0; }
 
             var name = item.AffixName();
@@ -1142,7 +1323,7 @@ namespace TranscendPlugins.Shared.UI.Game
 
             var y = icon.Bottom + 16;
             var width = panel.Width - 40;
-            for (var i = 1; i < count && y < panel.Bottom - 24; i++)
+            for (var i = 0; i < count && y < panel.Bottom - 24; i++)
             {
                 if (string.IsNullOrEmpty(lines[i])) continue;
                 var lineColor = lineColors[i] == default(Color) ? Paint.Soft : lineColors[i];
@@ -1226,6 +1407,16 @@ namespace TranscendPlugins.Shared.UI.Game
         /// <summary>
         /// The building switches go between the equipment and the backpack.
         /// </summary>
+        /// <summary>
+        /// The chat goes to the bottom of the details panel while the inventory is open, off the equipment's buttons.
+        /// </summary>
+        public static Point ChatOffset()
+        {
+            return new Point(DetailArea.X + 12 - 78, DetailArea.Bottom - 24 - (Main.screenHeight - 36));
+        }
+
+        public static Rectangle DetailArea;
+
         public static Point BuilderOffset()
         {
             return new Point(BuilderSpot.X - 10, BuilderSpot.Y - 77);

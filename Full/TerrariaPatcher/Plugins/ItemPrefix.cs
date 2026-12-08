@@ -54,7 +54,7 @@ namespace TranscendPlugins
         public bool OnItemRollAPrefix(Item item, UnifiedRandom random, ref int rolledPrefix, out bool result)
         {
 			result = false;
-			if (!EnableFixedPrefixes)
+			if (!EnableFixedPrefixes || Shared.Content.Relics.Is(item))
 				return false;
 
 	        if (Terraria.GameContent.Prefixes.PrefixLegacy.ItemSets.SwordsHammersAxesPicks[item.type])
@@ -174,6 +174,13 @@ namespace TranscendPlugins
                     Main.NewText("Prefixo não encontrado.");
                     return true;
                 }
+            }
+
+            // A relic of the Zênite is its prefix: changing it would turn it back into the plain item.
+            if (Shared.Content.Relics.Is(item))
+            {
+                Main.NewText("Relíquias Zênite não mudam de prefixo.");
+                return true;
             }
 
             if (!keepStats)

@@ -1,5 +1,53 @@
 # O que mudou
 
+## 2.9.3: o resto no visual 2.0
+
+- **Tela de compra do Full** nova: o preço grande, os 3 passos numerados, o código da máquina com Copiar, a chave com Ativar e o QR do PIX ao lado.
+- **Construir fácil:** a barra, as formas e o tamanho da área no visual novo.
+- **Etiquetas dos baús** da Pilha Rápida em selos redondos com a cor da categoria, e o nome numa pílula com o mouse em cima.
+- **Controles, Conquistas, Bestiário e Emotes** com as cores das telas novas. As Conquistas no jogo ganham o progresso e os botões de categoria.
+- **Proteção da base:** o contorno ganha um brilho na cor do time e um selo "Base protegida", e o aviso do Modo obra vira uma pílula.
+- **Equipamento:** cada espaço vazio mostra a figura do que vai nele (capacete, acessório, tinta, pet, gancho…) e o nome com o mouse em cima, com títulos em cima das colunas.
+- **Missões:** a janela ficou maior, sem cortar a recompensa.
+- A **busca do menu Zênite** voltou a funcionar, com o cursor piscando enquanto você digita.
+- **Forja de Mundos:** a tela de criar mundo é nova, com uma prévia viva do mundo (céu na hora escolhida, biomas, infecção, camadas e o tamanho em escala), começos rápidos (Aventura, Primeira vez, Construtor, Desafio, Lendário e Surpresa) e escolhas que o jogo nunca deu: os **minérios** de cada par, a **lua**, a **hora** em que o mundo começa e um **baú inicial** ao lado do spawn (Explorador, Construtor ou Pescador).
+- **Ateliê de Heróis:** a tela de criar personagem é nova, com o personagem grande num pedestal (vira de lado e anda), um provador de armaduras, 8 estilos prontos com miniatura (Aventureiro, Maga, Guerreiro, Arqueira, Sombra, Construtora, Druida e Zênite), todas as roupas e cabelos mostrados no próprio personagem, cores com barras de tom, intensidade e brilho, paleta, tons de pele e código para copiar e colar, e uma ficha com dificuldade, voz e um **kit inicial** por classe (Guerreiro, Mago, Arqueiro, Ninja, Explorador ou Construtor).
+- **Lista de personagens e mundos:** ao rolar, os cartões não passam mais por cima do título.
+- **Menu principal todo no 2.0:** personagens, mundos, criação de personagem, Multijogador, Conquistas e Oficina em roxo, com cantos arredondados, e nenhuma tela por cima do logo.
+- **Configurações no menu principal** na mesma janela de dentro do jogo, com busca e uma categoria nova de **Idioma**.
+- **Gerando, carregando e salvando** mundo num cartão com barra de progresso, a etapa atual e dicas.
+- **Morte:** um cartão com a contagem para voltar, as moedas que ficaram no chão e a distância até o spawn.
+- **Configurações** no inventário vira um botão do 2.0, e o chat sai de cima dos botões do Equipamento.
+- **Barra de chefe, slots e painéis do jogo** nas cores do Zênite.
+- **Esc** fecha o menu Zênite mesmo com a busca ativa.
+- O minimapa do jogo não aparece mais pela beirada com o inventário Zênite aberto.
+- **Equipamento:** o personagem da prévia aparece com as cores dele, sem a luz do mundo atrás (o cabelo ficava preto), e a armadura de relíquia não pisca mais.
+
+### Criaturas e relíquias Zênite
+
+- **30 criaturas novas**, cada uma num bioma, com jeito próprio de lutar e desenho próprio: Brotolho e Lampejo (floresta), Corvo-Relógio (noite), Escaravelho Solar e Miragem (deserto), Geadeiro e Floco Errante (neve), Cipó-Laço, Sapo-Trovão e Orquídea Mordaz (selva), Caranguejo-Farol e Polvo Tinteiro (praia e mar), Toupeira-Broca, Geodo Vivo, Eco Sombrio e Tecelã de Vidro (subsolo e cavernas), Esporângio (cogumelos), Vazio Rastejante, Larva Eclipsada, Coração Errante e Sanguessuga Cantora (Corrupção e Carmim), Prisma Andante e Bolha Sonhadora (Sagrado), Grimório Voador e Castiçal Assombrado (Masmorra), Salamandra de Brasa e Golem de Escória (Submundo), Arraia Celeste (céu), Astrolarva (meteorito) e Lamentador (cemitério e Lua de Sangue). Ficam mais fortes conforme o mundo avança.
+- **30 relíquias**, uma para cada criatura: 15 armas, 4 ferramentas, 8 acessórios e o conjunto **Forjacinza** (elmo, couraça e grevas, com bônus das 3 peças), vestido e desenhado pelo próprio jogo como qualquer armadura: segue cada passo do corpo, aparece na prévia do equipamento e fica sob as roupas do Visual. Os ícones das 3 peças são recortados do próprio desenho vestido, como os do jogo (elmo com crista de brasas e viseira, couraça com ombreiras e veios de lava, grevas com as pontas em brasa), e a Capa da Arraia ganhou um ícone de capa.
+- Funcionam sozinho e no multijogador: cada jogador vê as criaturas que nascem em volta de si, e o que elas deixam cai para todos. Quem tem o mod vê nos outros jogadores a armadura, a arma na mão e os tiros e efeitos das relíquias.
+- **Saves seguros:** cada relíquia é guardada como um item do próprio jogo. Sem o mod, o personagem e o mundo abrem normalmente e ela vira um item comum. Num mundo hospedado com o **servidor Zênite**, as relíquias continuam relíquias em baús, molduras, suportes e manequins (o servidor agora prepara os números delas antes de carregar o mundo). Num servidor sem o mod, guarde-as no inventário ou nos cofres: num baú, viram item comum quando o servidor reinicia.
+- As dicas dos itens voltaram a mostrar a **linha de dano**.
+- Os avisos de item pego, à esquerda da tela, mostram o nome e o desenho da relíquia, e não o do item comum dela.
+- O **Lixo automático** nunca joga fora uma relíquia, mesmo com o item comum dela na lista, e só junta no lixo itens iguais de verdade (mesmo prefixo).
+- Liga, desliga e muda a frequência em **Ajustes → Criaturas e relíquias**. O **Guia** ganhou o livro **Zênite** com todas elas.
+
+### Baús grandes
+
+- **Baús maiores conforme o tipo:** os comuns e os feitos de madeira ficam com 40 espaços; os de ouro, da masmorra, do céu, da água, de granito, mármore, meteorito, teia, hera, gelo, aranha, lesão e outros achados guardam **80**; os de bioma (e os trancados), o Sombrio, o do Templo, o Marciano e o do Deserto da masmorra, **120**; o de Cristal e os 4 lunares, **160**. Os baús que você já tem ganham os espaços novos sozinhos.
+- Usa o tamanho de baú do próprio jogo: o mundo salva, carrega e sincroniza como sempre, e a **Pilha rápida**, o **Depositar**, o **Organizar** e a criação usam todos os espaços. Um baú com qualquer item, até nos espaços novos, não pode ser quebrado.
+- No inventário Zênite, o baú mostra todos os espaços com uma barra para rolar (arraste, clique ou use a roda do mouse) e as linhas que estão à vista. O **Organizar** dos baús grandes tem a mesma ordem do jogo, e um botão do baú que falhar avisa no chat em vez de desligar o inventário Zênite.
+- Online, funciona quando o anfitrião joga no **servidor Zênite** (Criar e Jogar com o mod). Liga e desliga em **Itens → Inventário → Baús grandes**.
+
+### Menu e instalador
+
+- **Pegar itens** e **Invocar** (Full) ganharam uma aba **Zênite**: as 30 relíquias vão direto para a bolsa e as criaturas nascem perto de você, sozinho ou online. A busca por nome também acha as relíquias.
+- A dica de um item no catálogo agora é um cartão só, o do Zênite, sem as linhas de prefixo que não existem.
+- O selo **"só solo"** virou **"só host"**: essas funções valem sozinho e para quem hospeda o mundo com o mod.
+- O instalador instala o **XNA 4.0** sozinho quando falta no Windows (acontecia com quem instalava o mod antes de abrir o Terraria pela primeira vez, e o patch falhava).
+
 ## 2.9.2: tudo no visual 2.0
 
 - **Menu Zênite** no visual novo, igual no Light e no Full: o ZÊNITE e as categorias na lateral, com a busca, Perfil e Desligar tudo, e as funções em cartões com chaves, teclas e controles deslizantes arredondados. As abas não cortam mais os nomes.

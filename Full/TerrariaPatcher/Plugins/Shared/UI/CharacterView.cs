@@ -227,8 +227,12 @@ namespace TranscendPlugins.Shared.UI
         /// </summary>
         public static void Sharp(SpriteBatch batch, Action draw)
         {
+            // Inside a list the game clips to the list's box with a scissor; the same clipping goes on after the restart,
+            // or what scrolled out of the list would be drawn over the rest of the screen.
+            var rasterizer = batch.GraphicsDevice.RasterizerState != null && batch.GraphicsDevice.RasterizerState.ScissorTestEnable
+                ? batch.GraphicsDevice.RasterizerState : Main.Rasterizer;
             batch.End();
-            batch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp, DepthStencilState.None, Main.Rasterizer,
+            batch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp, DepthStencilState.None, rasterizer,
                 null, Main.UIScaleMatrix);
             try
             {
@@ -237,7 +241,7 @@ namespace TranscendPlugins.Shared.UI
             finally
             {
                 batch.End();
-                batch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.LinearClamp, DepthStencilState.None, Main.Rasterizer,
+                batch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.LinearClamp, DepthStencilState.None, rasterizer,
                     null, Main.UIScaleMatrix);
             }
         }
@@ -397,7 +401,7 @@ namespace TranscendPlugins.Shared.UI
 
             public Preview()
             {
-                play = new Button("Jogar", null, new Color(60, 170, 90), new Color(170, 255, 180), true, () => Act(card => card.Play()));
+                play = new Button("Jogar", null, new Color(60, 170, 90), (Game.GameScreensSettings.Look ? new Color(255, 206, 72) : new Color(170, 255, 180)), true, () => Act(card => card.Play()));
                 favorite = new Button("Favorito", "Images/UI/ButtonFavoriteActive", new Color(63, 82, 151), Edge, false,
                     () => Act(card => card.Favorite()));
                 rename = new Button("Renomear", "Images/UI/ButtonRename", new Color(63, 82, 151), Edge, false, () => Act(card => card.Rename()));

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
+using TranscendPlugins.Shared.Content;
 
 namespace TranscendPlugins.Shared.UI
 {
@@ -20,6 +21,11 @@ namespace TranscendPlugins.Shared.UI
 
         private const string All = "Tudo";
 
+        /// <summary>
+        /// The mod's own relics and creatures. Only the full version hands them out, as /reliquia and /criatura do.
+        /// </summary>
+        private const string Zenite = "Zênite";
+
         private const int FullStack = 0;
 
         private const int Gap = 9;
@@ -31,6 +37,7 @@ namespace TranscendPlugins.Shared.UI
         private const int CardLines = 7;
         private const int BarRoom = 12;
 
+#if LIGHT
         private static readonly string[] ItemGroups =
         {
             All, "Armas", "Munição", "Ferramentas", "Armaduras", "Acessórios", "Consumíveis", "Blocos",
@@ -38,6 +45,15 @@ namespace TranscendPlugins.Shared.UI
         };
 
         private static readonly string[] NpcGroups = { All, "Chefes", "Inimigos", "Criaturas", "Moradores", "Outros" };
+#else
+        private static readonly string[] ItemGroups =
+        {
+            All, Zenite, "Armas", "Munição", "Ferramentas", "Armaduras", "Acessórios", "Consumíveis", "Blocos",
+            "Roupas Decorativas", "Diversos"
+        };
+
+        private static readonly string[] NpcGroups = { All, Zenite, "Chefes", "Inimigos", "Criaturas", "Moradores", "Outros" };
+#endif
         private static readonly string[] NoGroups = new string[0];
 
         private static readonly int[] ItemAmounts = { 1, 10, 100, FullStack };
@@ -48,6 +64,12 @@ namespace TranscendPlugins.Shared.UI
         {
             public IdDomain.Entry Content;
             public string Group;
+
+            /// <summary>
+            /// One of the mod's relics or creatures instead of the game's own item or NPC.
+            /// </summary>
+            public Relic Relic;
+            public TranscendPlugins.Shared.Content.Kind Creature;
         }
 
         private readonly Kind kind;
@@ -70,7 +92,7 @@ namespace TranscendPlugins.Shared.UI
         /// <summary>
         /// The entry under the mouse this frame, named with its id under the list.
         /// </summary>
-        private IdDomain.Entry pointed;
+        private Entry pointed;
 
         private readonly TextBox filter = new TextBox();
         private readonly Scroller scroller = new Scroller();
@@ -109,7 +131,11 @@ namespace TranscendPlugins.Shared.UI
         {
             get
             {
-                if (pointed != null) return pointed.Display + " (ID " + pointed.Id + ")";
+                if (pointed != null && pointed.Relic != null)
+                    return pointed.Content.Display + " (relíquia Zênite " + pointed.Relic.Id + "): vai para a sua bolsa.";
+                if (pointed != null && pointed.Creature != null)
+                    return pointed.Content.Display + " (criatura Zênite): " + pointed.Creature.Where;
+                if (pointed != null) return pointed.Content.Display + " (ID " + pointed.Content.Id + ")";
 
                 switch (kind)
                 {
@@ -125,7 +151,26 @@ namespace TranscendPlugins.Shared.UI
         /// </summary>
         private string Blocked
         {
-            get { return kind == Kind.Npcs && Main.netMode != 0 && !ServerLink.Active ? "Só dá para invocar no singleplayer." : null; }
+            get { return groups.Length > 1 && groups[group] == Zenite ? null : BlockedFor(null); }
+        }
+
+        /// <summary>
+        /// Whether what the picked tab lists can only be used alone: the game's NPCs, but not the mod's creatures,
+        /// which are born in each player's own game.
+        /// </summary>
+        public bool OnlyInSolo
+        {
+            get { return kind == Kind.Npcs && !(groups.Length > 1 && groups[group] == Zenite); }
+        }
+
+        /// <summary>
+        /// Why clicking this entry would do nothing right now, or null when it would work. The mod's creatures are
+        /// born in each player's own game, so they can be called up online too.
+        /// </summary>
+        private string BlockedFor(Entry entry)
+        {
+            if (entry != null && (entry.Relic != null || entry.Creature != null)) return null;
+            return kind == Kind.Npcs && Main.netMode != 0 && !ServerLink.Active ? "Só o host do mundo pode invocar estes." : null;
         }
 
         private void Load()
@@ -142,6 +187,10 @@ namespace TranscendPlugins.Shared.UI
                 var found = GroupOf(content.Id);
                 if (found != null) entries.Add(new Entry { Content = content, Group = found });
             }
+
+#if !LIGHT
+            LoadZenite();
+#endif
 
             // The game keeps colour and size variants of some creatures under negative ids, which have no constant:
             // the green, purple and red slimes, Pinky, the many zombies, skeletons and hornets.
@@ -162,6 +211,36 @@ namespace TranscendPlugins.Shared.UI
                 entries.Add(new Entry { Content = content, Group = found });
             }
         }
+
+#if !LIGHT
+        /// <summary>
+        /// The mod's relics among the items and its creatures among the NPCs, found by name like the game's own.
+        /// </summary>
+        private void LoadZenite()
+        {
+            try
+            {
+                if (kind == Kind.Items)
+                    foreach (var relic in Relics.All)
+                        entries.Add(new Entry { Content = Named(relic.Id, relic.Name), Group = Zenite, Relic = relic });
+                else if (kind == Kind.Npcs)
+                    for (var i = 0; i < Creatures.Kinds.Count; i++)
+                    {
+                        var creature = Creatures.Kinds[i];
+                        entries.Add(new Entry { Content = Named(i + 1, creature.Name), Group = Zenite, Creature = creature });
+                    }
+            }
+            catch (Exception ex)
+            {
+                Fx.Report("catálogo Zênite", ex);
+            }
+        }
+
+        private static IdDomain.Entry Named(int id, string name)
+        {
+            return new IdDomain.Entry { Id = id, Constant = name, Display = name, Search = PtBr.Fold(name + " " + Zenite) };
+        }
+#endif
 
         /// <summary>
         /// The group something belongs to, or null for something the game does not really have.
@@ -226,8 +305,10 @@ namespace TranscendPlugins.Shared.UI
                     ? !Categories.Holds(typeof(PrefixID), wanted, entry.Content.Id)
                     : entry.Group != wanted)) continue;
 
+                // The mod's own are found by name, not by number: theirs would match the game's ids.
+                var own = entry.Relic != null || entry.Creature != null;
                 if (search.Length > 0 && entry.Content.Search.IndexOf(search, StringComparison.Ordinal) < 0 &&
-                    entry.Content.Id.ToString() != typed) continue;
+                    (own || entry.Content.Id.ToString() != typed)) continue;
 
                 matches.Add(entry);
             }
@@ -347,15 +428,16 @@ namespace TranscendPlugins.Shared.UI
                 var cell = new Rectangle(list.X + i % columns * (cellWidth + CellGap),
                     list.Y + i / columns * (cellHeight + CellGap), cellWidth, cellHeight);
 
-                DrawCell(matches[index].Content, cell);
+                DrawCell(matches[index], cell);
             }
 
             scroller.DrawBar(new Rectangle(list.Right - 6, list.Y, 6, list.Height), lines, visible);
         }
 
-        private void DrawCell(IdDomain.Entry entry, Rectangle cell)
+        private void DrawCell(Entry entry, Rectangle cell)
         {
-            var enabled = Blocked == null;
+            var content = entry.Content;
+            var enabled = BlockedFor(entry) == null;
             var hovered = Gui.Hover(cell);
 
             Gui.Fill(cell, hovered && enabled ? Gui.RowHover : Gui.PanelInner);
@@ -367,24 +449,39 @@ namespace TranscendPlugins.Shared.UI
             {
                 var icon = new Rectangle(cell.X + 7, cell.Y + 7, cell.Width - 14, cell.Height - 14);
 
-                // Something whose artwork cannot be shown is still told apart by its number.
-                if (!Domain.DrawIcon(entry, icon))
-                    Gui.TextCentered(entry.Id.ToString(), cell, Gui.TextDim, Lettering.Small);
+                if (entry.Relic != null)
+                {
+                    var relic = Relics.Sample(entry.Relic);
+                    Relics.DrawIcon(relic, 0, Main.spriteBatch, icon.Center.ToVector2(), 1f, Math.Min(icon.Width, icon.Height), Color.White);
+                    if (hovered) ShowItem(relic);
+                }
+                else
+                {
+                    // Something whose artwork cannot be shown is still told apart by its number.
+                    if (!Domain.DrawIcon(content, icon))
+                        Gui.TextCentered(content.Id.ToString(), cell, Gui.TextDim, Lettering.Small);
 
-                if (hovered) ShowItem(entry.Id);
+                    if (hovered) ShowItem(content.Id);
+                }
             }
             else
             {
                 var x = cell.X + 10;
 
-                if (Domain.HasIcons)
+                if (entry.Creature != null)
                 {
-                    Domain.DrawIcon(entry, new Rectangle(cell.X + 6, cell.Y + 4, 40, cell.Height - 8));
+                    var icon = new Rectangle(cell.X + 6, cell.Y + 4, 40, cell.Height - 8);
+                    Sprites.Icon(entry.Creature.Icon, icon.Center.ToVector2(), Math.Min(icon.Width, icon.Height), Color.White);
+                    x = cell.X + 54;
+                }
+                else if (Domain.HasIcons)
+                {
+                    Domain.DrawIcon(content, new Rectangle(cell.X + 6, cell.Y + 4, 40, cell.Height - 8));
                     x = cell.X + 54;
                 }
 
                 var name = new Rectangle(x, cell.Y, cell.Right - x - 8, cell.Height);
-                Gui.TextLeftCentered(Gui.Fit(entry.Display, name.Width), name,
+                Gui.TextLeftCentered(Gui.Fit(content.Display, name.Width), name,
                     enabled ? Gui.TextNormal : Gui.Faded(Gui.TextDim));
             }
 
@@ -397,10 +494,26 @@ namespace TranscendPlugins.Shared.UI
         private static void ShowItem(int id)
         {
             Item item;
-            if (!ContentSamples.ItemsByType.TryGetValue(id, out item)) return;
+            if (ContentSamples.ItemsByType.TryGetValue(id, out item)) ShowItem(item);
+        }
 
-            Main.HoverItem = item.Clone();
+        private static void ShowItem(Item item)
+        {
+            // The game draws the card at the end of the frame, from the hovered item. A relic is hovered as a copy
+            // without its prefix number, as the inventory lists it, or the game compares it with its plain carrier and
+            // adds prefix lines that are not there. The copy keeps the relic's name and numbers.
             Main.hoverItemName = item.Name;
+
+            // With the Zênite's screens on, the Zênite's card under the mouse draws it, from the relic itself (it
+            // takes the lines from the copy on its own). Drawing the game's too would show two cards.
+            if (Game.GameTooltip.Wanted(item))
+            {
+                Main.HoverItem = item.Clone();
+                return;
+            }
+
+            var hovered = Relics.ForLines(item);
+            Main.HoverItem = ReferenceEquals(hovered, item) ? item.Clone() : hovered;
             Main.instance.MouseText(item.Name, item.rare, 0);
         }
 
@@ -409,9 +522,39 @@ namespace TranscendPlugins.Shared.UI
         /// <summary>
         /// Uses what was clicked, through the plugin's own chat command.
         /// </summary>
-        private void Use(IdDomain.Entry entry)
+        private void Use(Entry chosen)
         {
+            var entry = chosen.Content;
             var id = entry.Id.ToString();
+
+#if !LIGHT
+            if (chosen.Relic != null)
+            {
+                var relic = chosen.Relic;
+                Pending.Add(() =>
+                {
+                    if (Main.gameMenu) return;
+                    var bag = Relics.Give(Main.LocalPlayer, relic);
+                    Panel.Say(relic.Name + (bag ? " está na sua bolsa." : ": bolsa cheia, caiu aos seus pés."));
+                });
+                return;
+            }
+
+            if (chosen.Creature != null)
+            {
+                var creature = chosen.Creature;
+                var times = NpcAmounts[amount];
+                Pending.Add(() =>
+                {
+                    if (Main.gameMenu) return;
+                    var made = 0;
+                    for (var i = 0; i < times; i++)
+                        if (Creatures.Summon(creature, Main.LocalPlayer) != null) made++;
+                    Panel.Say(made > 0 ? "Invocou " + made + "x " + creature.Name : "Sem lugar para " + creature.Name + " aqui.");
+                });
+                return;
+            }
+#endif
 
             switch (kind)
             {

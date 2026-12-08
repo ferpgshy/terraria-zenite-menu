@@ -49,7 +49,7 @@ namespace TranscendPlugins.Shared.UI
         /// </summary>
         private static bool Zenite
         {
-            get { return !Main.gameMenu && Game.GameHud.On; }
+            get { return Game.GameScreensSettings.Look; }
         }
 
         private static Color ZeniteBack(Color back)
@@ -287,6 +287,8 @@ namespace TranscendPlugins.Shared.UI
                 {
                     Main.inventoryScale = before;
                 }
+
+                TranscendPlugins.Shared.Content.Relics.Icon(item, area.Center.ToVector2(), area.Width * 0.7f, Color.White);
             }
 
             if (!Gui.Hover(area)) return false;
@@ -334,7 +336,7 @@ namespace TranscendPlugins.Shared.UI
             Main.instance.LoadItem(type);
             if (!TextureAssets.Item[type].IsLoaded) return;
 
-            ItemSlot.DrawItemIcon(item, ItemSlot.Context.InventoryItem, Main.spriteBatch,
+            TranscendPlugins.Shared.Content.Relics.DrawIcon(item, ItemSlot.Context.InventoryItem, Main.spriteBatch,
                 new Vector2(area.X + area.Width * 0.5f, area.Y + area.Height * 0.5f), 1f, Math.Min(area.Width, area.Height),
                 color);
         }

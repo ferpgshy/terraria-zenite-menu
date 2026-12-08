@@ -566,6 +566,13 @@ namespace TranscendPlugins.Shared.UI
 
             if (capturing != null || editor.Capturing != null) Capture(held);
             else if (TogglePressed(held)) Close();
+            else if (TextBox.AnyFocused && JustPressed(held, Keys.Escape))
+            {
+                // Esc in a box leaves the box; in an empty search, it closes the menu too, as anywhere else.
+                var empty = search.Text.Length == 0 && page == Page.None;
+                TextBox.Unfocus();
+                if (empty) Back();
+            }
             else if (!TextBox.AnyFocused)
             {
                 if (JustPressed(held, Keys.Escape)) Back();

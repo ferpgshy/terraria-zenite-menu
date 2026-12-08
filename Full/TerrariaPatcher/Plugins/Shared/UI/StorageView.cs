@@ -721,6 +721,28 @@ namespace TranscendPlugins.Shared.UI
             var size = Math.Max(16, Math.Min(26, box.Width - 6));
             var badge = new Rectangle(box.X + (box.Width - size) / 2, box.Y - size - 3, size, size);
 
+            if (Gui.Zenite)
+            {
+                // The look of the Zênite's game screens: a round badge in the kind's colour with a point to its chest,
+                // and the name in a pill over it while the mouse is there.
+                badge.Inflate(2, 2);
+                badge.Y -= 4;
+                Game.Paint.Box(badge, Game.Paint.Back * 0.92f, category.Color, badge.Width / 2);
+                for (var row = 0; row < 4; row++)
+                    Game.Paint.Rect(new Rectangle(badge.Center.X - 3 + row, badge.Bottom + row, 7 - row * 2, 1), category.Color);
+                GameLook.Icon(category.Icon, new Rectangle(badge.X + 4, badge.Y + 4, badge.Width - 8, badge.Height - 8));
+
+                if (!box.Contains(Main.mouseX, Main.mouseY) && !badge.Contains(Main.mouseX, Main.mouseY)) return;
+
+                Game.Paint.Box(box, Color.Transparent, category.Color * 0.8f, 4, 1);
+                var label = category.Name;
+                var width = (int) Game.Paint.Measure(label, 0.72f).X + 24;
+                var pill = new Rectangle(box.Center.X - width / 2, badge.Y - 32, width, 28);
+                Game.Paint.Box(pill, Game.Paint.Back * 0.95f, category.Color, 14);
+                Game.Paint.TextCentered(label, pill.Center.X, pill.Center.Y, Color.White, 0.72f);
+                return;
+            }
+
             Gui.Fill(badge, new Color(10, 14, 30) * 0.75f);
             Gui.Border(badge, category.Color, 1);
             GameLook.Icon(category.Icon, new Rectangle(badge.X + 2, badge.Y + 2, size - 4, size - 4));

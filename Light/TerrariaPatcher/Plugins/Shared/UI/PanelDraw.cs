@@ -629,13 +629,13 @@ namespace TranscendPlugins.Shared.UI
                 Gui.Notched(area, Colors.Card);
                 Lettering.Name.DrawOutlined(section.Name, x, y, Colors.Soft);
 
-                if (section.Solo)
-                    DrawTag("só solo", x + (int) Lettering.Name.Measure(section.Name) + 8, y, Lettering.Name.Height,
+                if (section.ShowsSolo)
+                    DrawTag("só host", x + (int) Lettering.Name.Measure(section.Name) + 8, y, Lettering.Name.Height,
                         Gui.TextWarn);
             }
 
             y += Lettering.Name.Height + 6;
-            soloSection = section.Solo;
+            soloSection = section.ShowsSolo;
 
             foreach (var item in section.Items)
             {
@@ -1095,7 +1095,7 @@ namespace TranscendPlugins.Shared.UI
         {
             switch (note)
             {
-                case Note.Solo: return "só solo";
+                case Note.Solo: return "só host";
                 case Note.Partial: return "parcial";
                 case Note.Careful: return "cuidado";
                 default: return null;

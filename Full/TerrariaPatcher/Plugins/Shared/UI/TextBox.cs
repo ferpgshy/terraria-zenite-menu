@@ -126,8 +126,8 @@ namespace TranscendPlugins.Shared.UI
             if (Gui.Zenite)
             {
                 var shown = Hidden ? new string('•', Text.Length) : Text;
-                Game.Paint.SearchBox(area, shown, Placeholder, Focused && blinker < 20);
-                if (Focused && blinker >= 20) Game.Paint.Box(area, Color.Transparent, Game.Paint.Gold, area.Height / 2);
+                Game.Paint.SearchBox(area, shown, Placeholder, Focused);
+                if (Gui.Click(area)) Focus();
                 return;
             }
 

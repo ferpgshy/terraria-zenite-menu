@@ -73,6 +73,9 @@ namespace TranscendPlugins
             if (player.whoAmI != Main.myPlayer || newItem == null || newItem.IsAir || newItem.IsACoin) return false;
             if (!IsListed(newItem.type) || !IsOnTheGround(newItem)) return false;
 
+            // A relic of the Zênite only borrows the type of a game's item listed here; it is never trash.
+            if (Shared.Content.Relics.Is(newItem)) return false;
+
             // What the player keeps in the hotbar is in use: more of it fills that stack, and only there. What does not
             // fit, and the same item lying in the rest of the inventory, goes to the trash.
             if (InHotbar(player, newItem.type))
@@ -85,7 +88,7 @@ namespace TranscendPlugins
                 for (var slot = 0; slot < FirstSlot && left > 0; slot++)
                 {
                     var held = player.inventory[slot];
-                    if (held == null || held.IsAir || held.type != newItem.type || held.stack >= held.maxStack) continue;
+                    if (held == null || held.IsAir || !Item.CanStack(held, newItem) || held.stack >= held.maxStack) continue;
 
                     var added = Math.Min(left, held.maxStack - held.stack);
                     held.stack += added;
@@ -116,7 +119,7 @@ namespace TranscendPlugins
             for (var slot = 0; slot < FirstSlot; slot++)
             {
                 var held = player.inventory[slot];
-                if (held != null && !held.IsAir && held.type == type) room += Math.Max(0, held.maxStack - held.stack);
+                if (held != null && !held.IsAir && held.type == type && !Shared.Content.Relics.Is(held)) room += Math.Max(0, held.maxStack - held.stack);
             }
 
             return room;
@@ -132,7 +135,7 @@ namespace TranscendPlugins
             for (var slot = FirstSlot; slot <= LastSlot && slot < player.inventory.Length; slot++)
             {
                 var item = player.inventory[slot];
-                if (item == null || item.IsAir || item.favorited || item.type != type) continue;
+                if (item == null || item.IsAir || item.favorited || item.type != type || Shared.Content.Relics.Is(item)) continue;
 
                 Throw(player, item.Clone());
                 player.inventory[slot] = new Item();
@@ -142,7 +145,8 @@ namespace TranscendPlugins
         private static bool InHotbar(Player player, int type)
         {
             for (var slot = 0; slot < FirstSlot; slot++)
-                if (player.inventory[slot] != null && !player.inventory[slot].IsAir && player.inventory[slot].type == type)
+                if (player.inventory[slot] != null && !player.inventory[slot].IsAir && player.inventory[slot].type == type &&
+                    !Shared.Content.Relics.Is(player.inventory[slot]))
                     return true;
 
             return false;
@@ -172,7 +176,7 @@ namespace TranscendPlugins
         {
             var trash = player.trashItem;
 
-            if (trash != null && !trash.IsAir && trash.type == item.type)
+            if (trash != null && !trash.IsAir && Item.CanStack(trash, item))
             {
                 trash.stack = Math.Min(trash.maxStack, trash.stack + item.stack);
                 return;

@@ -60,6 +60,13 @@ namespace TranscendPlugins.Shared.UI.Game
         public static bool Inventory { get { return Read("Inventario") && !GameInventory.Broken; } }
         public static bool Map { get { return Read("Mapa") && !GameMap.Broken; } }
         public static bool Options { get { return Read("Opcoes") && !GameOptions.Broken; } }
+        public static bool Menu { get { return Read("Menu"); } }
+
+        /// <summary>
+        /// Whether what is on screen now takes the Zênite's look: at the title, the main menu's switch; in a world,
+        /// the HUD's.
+        /// </summary>
+        public static bool Look { get { return Main.gameMenu ? Menu : Hud; } }
     }
 
     /// <summary>
@@ -71,6 +78,116 @@ namespace TranscendPlugins.Shared.UI.Game
         public static bool Broken;
 
         public static bool On { get { return GameScreensSettings.Hud; } }
+
+        private static int respawnStart;
+        private static bool jumpWasDown = true;
+
+        /// <summary>
+        /// Death, as a card: how long until coming back, with a bar; the coins left behind; how far from the spawn it
+        /// was; and, when the game allows it, the jump key to come back now.
+        /// </summary>
+        public static void DeathCard()
+        {
+            var player = Main.LocalPlayer;
+            if (!player.dead) return;
+
+            if (player.respawnTimer > respawnStart) respawnStart = player.respawnTimer;
+
+            Main.spriteBatch.End();
+            Paint.Begin();
+
+            var fade = MathHelper.Clamp(1f - player.respawnTimer / (float) Math.Max(1, respawnStart) * 0f, 0f, 1f);
+            var width = Math.Min(560, Main.screenWidth - 60);
+            var height = player.lostCoins > 0 ? 210 : 180;
+            var card = new Rectangle((Main.screenWidth - width) / 2, Main.screenHeight / 2 - height / 2 - 40, width, height);
+            Paint.Shine(card, new Color(200, 40, 70) * 0.35f * fade, 18);
+            Paint.Box(card, Paint.Back * 0.95f, new Color(200, 70, 90), 16);
+            Paint.Fade(new Rectangle(card.X + 20, card.Y + 1, card.Width - 40, 2), new Color(255, 90, 110), Paint.Purple, true);
+
+            var y = card.Y + 40;
+            var title = Lang.inter[38].Value;
+            var size = Paint.MeasureTitle(title, 0.8f);
+            Paint.Title(title, card.Center.X - size.X / 2f, y, 0.8f, new Color(255, 110, 120));
+            y += 46;
+
+            var seconds = (int) Math.Ceiling(player.respawnTimer / 60f);
+            var bar = new Rectangle(card.X + 40, y, card.Width - 80, 16);
+            var share = respawnStart <= 0 ? 1f : 1f - player.respawnTimer / (float) respawnStart;
+            Paint.Bar(bar, MathHelper.Clamp(share, 0f, 1f), Paint.Purple, Paint.Gold);
+            y += 30;
+            Paint.TextCentered(seconds > 0 ? "Voltando em " + seconds + " s" : "Voltando...", card.Center.X, y, Paint.Ink, 0.9f);
+            y += 28;
+
+            if (player.lostCoins > 0)
+            {
+                Paint.TextCentered("Ficaram no chão: " + player.lostCoinString, card.Center.X, y, Paint.Gold, 0.8f);
+                y += 26;
+            }
+
+            var spawn = new Vector2(Main.spawnTileX * 16f, Main.spawnTileY * 16f);
+            var where = player.lastDeathPostion;
+            if (where != Vector2.Zero)
+            {
+                var feet = (int) (Math.Abs(where.X - spawn.X) / 16f * 0.5f);
+                var side = where.X < spawn.X ? "a oeste" : "a leste";
+                Paint.TextCentered(feet < 10 ? "Caiu perto do spawn." : "Caiu " + feet + " m " + side + " do spawn. A lápide fica no mapa.",
+                    card.Center.X, y, Paint.Dim, 0.75f);
+            }
+
+            if (player.AllowsRespawnTimerSkip())
+            {
+                Paint.TextCentered("Pule para voltar agora", card.Center.X, card.Bottom + 18, Paint.Gold, 0.85f);
+                var jump = PlayerInput.Triggers.Current.Jump;
+                if (jump && !jumpWasDown)
+                {
+                    player.releaseJump = false;
+                    player.SkipRespawnTime();
+                }
+
+                jumpWasDown = jump;
+            }
+            else
+            {
+                jumpWasDown = true;
+            }
+        }
+
+        private static readonly System.Reflection.MethodInfo settingsPlace = typeof(Main).GetMethod("RefreshSettingsButtonStatus",
+            System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic);
+
+        /// <summary>
+        /// The game's Configurações button, where it puts it, as one of the Zênite's buttons.
+        /// </summary>
+        public static void SettingsButton()
+        {
+            if (!Main.playerInventory && !Main.ingameOptionsWindow && !Main.LocalPlayer.dead) return;
+
+            int x = Main.screenWidth - 90, y = Main.screenHeight - 30;
+            if (settingsPlace != null && settingsPlace.GetParameters().Length == 2)
+            {
+                var place = new object[2];
+                settingsPlace.Invoke(null, place);
+                x = (int) place[0];
+                y = (int) place[1];
+            }
+
+            Main.spriteBatch.End();
+            Paint.Begin();
+
+            var area = new Rectangle(x - 100, y - 20, 200, 40);
+            area.X = Math.Min(area.X, Main.screenWidth - area.Width - 10);
+            area.Y = Math.Min(area.Y, Main.screenHeight - area.Height - 8);
+            var hot = Paint.Over(area);
+            Paint.Box(area, hot ? Paint.Raised : Paint.Back2 * 0.95f, hot ? Paint.Gold : Paint.Edge, 20);
+            Paint.Draw(Paint.Picture("Images/UI/Camera_1"), new Vector2(area.X + 26, area.Center.Y), null, 0.75f);
+            Paint.TextCentered("Configurações", area.Center.X + 12, area.Center.Y, hot ? Paint.Gold : Paint.Ink, 0.85f);
+            if (hot) Main.LocalPlayer.mouseInterface = true;
+            if (Paint.Clicked(area))
+            {
+                if (Main.ingameOptionsWindow) IngameOptions.Close();
+                else IngameOptions.Open();
+            }
+        }
 
         private const int Slot = 54;
         private const int Gap = 7;
@@ -292,7 +409,7 @@ namespace TranscendPlugins.Shared.UI.Game
             for (var i = 0; i < rows.Count; i++)
             {
                 var middle = box.Y + 15 + i * 26;
-                ItemSlot.DrawItemIcon(rows[i], 0, Main.spriteBatch, new Vector2(box.X + 20, middle), 1f, 22f, Color.White);
+                TranscendPlugins.Shared.Content.Relics.DrawIcon(rows[i], 0, Main.spriteBatch, new Vector2(box.X + 20, middle), 1f, 22f, Color.White);
                 Paint.Text(rows[i].stack.ToString(), box.X + 38, middle, Color.White, 0.75f);
             }
 
@@ -620,7 +737,9 @@ namespace TranscendPlugins.Shared.UI.Game
         public static void Update()
         {
             var on = On && !Main.gameMenu;
+            if (!Main.gameMenu && !Main.LocalPlayer.dead) respawnStart = 0;
             KeepMinimapFrame(on);
+            Paint.Swap(TextureAssets.TextBack, on, Paint.Bar);
             if (on) Pickups.Update();
             else Pickups.Clear();
         }
@@ -633,6 +752,9 @@ namespace TranscendPlugins.Shared.UI.Game
     {
         private sealed class Note
         {
+            /// <summary>
+            /// The item's type, and for a relic its prefix above it (Key).
+            /// </summary>
             public int Type;
             public long Amount;
             public bool Coins;
@@ -669,8 +791,8 @@ namespace TranscendPlugins.Shared.UI.Game
                 }
 
                 int had;
-                now.TryGetValue(item.type, out had);
-                now[item.type] = had + item.stack;
+                now.TryGetValue(Key(item), out had);
+                now[Key(item)] = had + item.stack;
             }
 
             var watching = last != null && lastPlayer == Main.myPlayer && !Main.playerInventory && Main.mouseItem.IsAir &&
@@ -693,6 +815,14 @@ namespace TranscendPlugins.Shared.UI.Game
 
             foreach (var note in notes) note.Age++;
             notes.RemoveAll(note => note.Age > Life);
+        }
+
+        /// <summary>
+        /// A relic is its carrier's type with its own prefix, so it is told apart from the plain item.
+        /// </summary>
+        private static int Key(Item item)
+        {
+            return TranscendPlugins.Shared.Content.Relics.Is(item) ? item.type | item.prefix << 16 : item.type;
         }
 
         private static void Add(int type, long amount, bool coins)
@@ -726,8 +856,14 @@ namespace TranscendPlugins.Shared.UI.Game
                 if (i == 0) Paint.Rect(new Rectangle(box.X + 2, box.Y + 6, 3, box.Height - 12), Paint.Gold * fade);
 
                 var item = new Item();
-                item.SetDefaults(note.Type);
-                ItemSlot.DrawItemIcon(item, 0, Main.spriteBatch, new Vector2(box.X + 26, box.Center.Y), 1f, 26f, Color.White * fade);
+                item.SetDefaults(note.Type & 0xFFFF);
+                if (note.Type >> 16 != 0)
+                {
+                    item.Prefix(note.Type >> 16);
+                    TranscendPlugins.Shared.Content.Relics.Apply(item);
+                }
+
+                TranscendPlugins.Shared.Content.Relics.DrawIcon(item, 0, Main.spriteBatch, new Vector2(box.X + 26, box.Center.Y), 1f, 26f, Color.White * fade);
 
                 var amount = note.Coins ? CoinText(note.Amount) : "+" + note.Amount;
                 Paint.Text(amount, box.X + 48, box.Center.Y, Paint.Gold * fade, 0.8f);

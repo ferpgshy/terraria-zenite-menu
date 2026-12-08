@@ -445,7 +445,7 @@ namespace TranscendPlugins.Shared.UI
 
             public Preview()
             {
-                play = new Button("Jogar", null, new Color(60, 170, 90), new Color(170, 255, 180), true, () => Act("Play"));
+                play = new Button("Jogar", null, new Color(60, 170, 90), (Game.GameScreensSettings.Look ? new Color(255, 206, 72) : new Color(170, 255, 180)), true, () => Act("Play"));
                 favorite = new Button("Favorito", "Images/UI/ButtonFavoriteActive", new Color(63, 82, 151), Edge, false, () => Act("Favorite"));
                 rename = new Button("Renomear", "Images/UI/ButtonRename", new Color(63, 82, 151), Edge, false, () => Act("Rename"));
                 seed = new Button("Seed", "Images/UI/ButtonSeed", new Color(63, 82, 151), Edge, false, () => Act("Seed"));

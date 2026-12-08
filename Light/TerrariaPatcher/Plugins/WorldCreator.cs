@@ -41,6 +41,7 @@ namespace TranscendPlugins
             if (Main.dedServ) return;
             Guarded(Tell);
             Guarded(BigWorlds.KeepMap);
+            Guarded(WorldForge.OnWorldOpen);
         }
 
         /// <summary>

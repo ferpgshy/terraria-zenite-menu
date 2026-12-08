@@ -15,10 +15,24 @@ namespace TranscendPlugins.Shared.UI.Game
         private static readonly string[] lines = new string[30];
         private static readonly Color[] colors = new Color[30];
 
+        /// <summary>
+        /// On after the card failed once: the game's own is drawn from then on.
+        /// </summary>
+        public static bool Broken;
+
         public static bool Wanted()
         {
             return (GameScreensSettings.Hud || GameScreensSettings.Inventory) && !string.IsNullOrEmpty(Main.hoverItemName) &&
                    Main.MouseDisplayItem.IsAir && Main.HoverItem != null && Main.HoverItem.type > 0;
+        }
+
+        /// <summary>
+        /// Whether the card would draw an item that a list of the Zênite's is about to hover.
+        /// </summary>
+        public static bool Wanted(Item item)
+        {
+            return !Main.gameMenu && !Broken && (GameScreensSettings.Hud || GameScreensSettings.Inventory) &&
+                   Main.MouseDisplayItem.IsAir && item != null && item.type > 0;
         }
 
         public static void Draw()
@@ -47,11 +61,12 @@ namespace TranscendPlugins.Shared.UI.Game
                 colors[i] = default(Color);
             }
 
-            Main.MouseText_DrawItemTooltip_GetLinesInfo(item, ref yoyo, item.knockBack, ref count, lines, colors);
+            Main.MouseText_DrawItemTooltip_GetLinesInfo(TranscendPlugins.Shared.Content.Relics.ForLines(item), ref yoyo, item.knockBack, ref count, lines, colors);
 
             var name = item.stack > 1 ? item.AffixName() + " (" + item.stack + ")" : item.AffixName();
             var rows = new List<KeyValuePair<string, Color>>();
-            for (var i = 1; i < count; i++)
+            // The game's list starts with the damage; the name is not in it.
+            for (var i = 0; i < count; i++)
                 if (!string.IsNullOrEmpty(lines[i]))
                     rows.Add(new KeyValuePair<string, Color>(lines[i], colors[i] == default(Color) ? Paint.Soft : colors[i]));
 
@@ -70,7 +85,7 @@ namespace TranscendPlugins.Shared.UI.Game
 
             var icon = new Rectangle(box.X + 12, box.Y + 10, 36, 36);
             Paint.Box(icon, new Color(30, 22, 56), edge * 0.7f, 8);
-            ItemSlot.DrawItemIcon(item, 0, Main.spriteBatch, icon.Center.ToVector2(), 1f, 30f, Color.White);
+            TranscendPlugins.Shared.Content.Relics.DrawIcon(item, 0, Main.spriteBatch, icon.Center.ToVector2(), 1f, 30f, Color.White);
             Paint.Text(name, icon.Right + 10, icon.Center.Y, item.rare > 0 || item.expert ? rarity : Color.White, 0.95f);
 
             Paint.Rect(new Rectangle(box.X + 12, box.Y + 54, box.Width - 24, 1), Paint.Line);

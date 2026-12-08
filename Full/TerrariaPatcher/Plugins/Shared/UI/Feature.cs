@@ -474,6 +474,17 @@ namespace TranscendPlugins.Shared.UI
         public bool Solo;
 
         /// <summary>
+        /// For a section that is only solo some of the time, such as a catalogue with a tab that works online: whether
+        /// it is right now. Null means always, when <see cref="Solo"/>.
+        /// </summary>
+        public Func<bool> SoloNow;
+
+        public bool ShowsSolo
+        {
+            get { return Solo && (SoloNow == null || SoloNow()); }
+        }
+
+        /// <summary>
         /// Takes up both columns.
         /// </summary>
         public bool Wide;

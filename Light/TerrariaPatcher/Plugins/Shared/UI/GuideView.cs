@@ -12,13 +12,13 @@ namespace TranscendPlugins.Shared.UI
 
         private static readonly string[] Names =
         {
-            "Receitas", "Bestiário", "Progressão", "Poções", "Pesca", "Moradores", "Equipamentos"
+            "Receitas", "Bestiário", "Progressão", "Poções", "Pesca", "Moradores", "Equipamentos", "Zênite"
         };
 
         private readonly ITabBody[] books =
         {
             RecipeView.Instance, new BestiaryBook(), new ProgressBook(), new PotionBook(), new FishingBook(),
-            new ResidentBook(), new EquipmentBook()
+            new ResidentBook(), new EquipmentBook(), new ZeniteBook()
         };
 
         private int book;

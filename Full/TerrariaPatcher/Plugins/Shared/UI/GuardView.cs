@@ -57,6 +57,15 @@ namespace TranscendPlugins.Shared.UI
         private static void DrawBuildingNotice()
         {
             const string text = "Modo obra ligado: os blocos protegidos podem quebrar.";
+            if (Gui.Zenite)
+            {
+                var pillWidth = (int) Game.Paint.Measure(text, 0.8f).X + 36;
+                var pill = new Rectangle(Main.screenWidth / 2 - pillWidth / 2, 70, pillWidth, 34);
+                Game.Paint.Box(pill, Game.Paint.Back * 0.94f, GameLook.Warn, 17);
+                Game.Paint.TextCentered(text, pill.Center.X, pill.Center.Y, GameLook.Warn, 0.8f);
+                return;
+            }
+
             var width = GameLook.Measure(text, 0.8f).X;
             GameLook.Say(text, Main.screenWidth / 2f - width / 2f, 82, GameLook.Warn, 0.8f);
         }
@@ -106,12 +115,41 @@ namespace TranscendPlugins.Shared.UI
 
                         var box = new Rectangle(x * 16 - originX, y * 16 - originY, 16, 16);
 
+                        if (Gui.Zenite)
+                        {
+                            // The look of the Zênite's game screens: a soft glow outside the line, as the gold edges have.
+                            var glow = color * 0.22f;
+                            if (!Kept(areas, x, y - 1)) Gui.Fill(new Rectangle(box.X, box.Y - 4, 16, 4), glow);
+                            if (!Kept(areas, x, y + 1)) Gui.Fill(new Rectangle(box.X, box.Bottom, 16, 4), glow);
+                            if (!Kept(areas, x - 1, y)) Gui.Fill(new Rectangle(box.X - 4, box.Y, 4, 16), glow);
+                            if (!Kept(areas, x + 1, y)) Gui.Fill(new Rectangle(box.Right, box.Y, 4, 16), glow);
+                        }
+
                         if (!Kept(areas, x, y - 1)) Gui.Fill(new Rectangle(box.X, box.Y, 16, 2), color);
                         if (!Kept(areas, x, y + 1)) Gui.Fill(new Rectangle(box.X, box.Bottom - 2, 16, 2), color);
                         if (!Kept(areas, x - 1, y)) Gui.Fill(new Rectangle(box.X, box.Y, 2, 16), color);
                         if (!Kept(areas, x + 1, y)) Gui.Fill(new Rectangle(box.Right - 2, box.Y, 2, 16), color);
                     }
+
+                if (Gui.Zenite) Badge(area, originX, originY, color);
             }
+        }
+
+        /// <summary>
+        /// A pill over the protected area's corner, saying what the line is, in the team's colour.
+        /// </summary>
+        private static void Badge(Rectangle area, int originX, int originY, Color color)
+        {
+            const string text = "Base protegida";
+            var width = (int) Game.Paint.Measure(text, 0.66f).X + 40;
+            var pill = new Rectangle(area.X * 16 - originX + 4, area.Y * 16 - originY - 30, width, 24);
+            if (pill.Right < 0 || pill.Bottom < 0 || pill.X > Main.screenWidth || pill.Y > Main.screenHeight) return;
+
+            Game.Paint.Box(pill, Game.Paint.Back * 0.9f, color, 12);
+            var shield = Game.Paint.Picture("Images/UI/Bestiary/Stat_Defense");
+            Main.spriteBatch.Draw(shield, new Vector2(pill.X + 15, pill.Center.Y), new Rectangle(4, 4, 24, 24), Color.White, 0f,
+                new Vector2(12f, 12f), 0.6f, Microsoft.Xna.Framework.Graphics.SpriteEffects.None, 0f);
+            Game.Paint.Text(text, pill.X + 28, pill.Center.Y, Color.White, 0.66f);
         }
 
         /// <summary>

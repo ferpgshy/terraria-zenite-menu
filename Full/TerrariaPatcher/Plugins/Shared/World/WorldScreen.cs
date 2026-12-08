@@ -110,14 +110,119 @@ namespace TranscendPlugins.Shared.World
             if (!ReferenceEquals(creation, prepared))
             {
                 prepared = creation;
-                Prepare(creation);
+                ForgeShown = WorldForge.Wanted;
+                if (ForgeShown) PrepareForge(creation);
+                else Prepare(creation);
             }
+
+            // The Forja draws the whole screen itself.
+            if (ForgeShown) return;
 
             Light(creation);
             Center();
         }
 
         #region Preparing the screen
+
+        /// <summary>
+        /// Whether the screen open now is the Forja de Mundos, decided as it opened.
+        /// </summary>
+        public static bool ForgeShown;
+
+        private static void PrepareForge(UIWorldCreation state)
+        {
+            ourSeeds.Clear();
+            mode = ModeOfGame(Main.GameMode);
+            evil = WorldGen.WorldGenParam_Evil == 0 ? EvilCorruption : WorldGen.WorldGenParam_Evil == 1 ? EvilCrimson : EvilRandom;
+            if (BigWorlds.IndexOf(Main.maxTilesX, Main.maxTilesY) < 0) ClickSize(state, 2);
+
+            SetName(state, WorldNames.Next());
+            UnlockAllSecretSeeds();
+
+            // The game's own pieces stay, as its drawing and controller support read them, but far off the screen
+            // and deaf to the mouse; its state stays too, for the keyboard, the seeds menu and going back.
+            foreach (var child in state.Children)
+            {
+                child.Left.Set(-40000f, 0f);
+                child.IgnoresMouseInteraction = true;
+            }
+
+            state.Recalculate();
+        }
+
+        #region For the Forja
+
+        public static int Mode { get { return mode; } }
+        public static int Evil { get { return evil; } }
+        public static int EvilCount { get { return EvilNames.Length; } }
+        public static string EvilName { get { return EvilNames[evil]; } }
+        public static Color EvilColor { get { return EvilColorOf(evil); } }
+        public static string EvilNameOf(int i) { return EvilNames[i]; }
+        public static string EvilAboutOf(int i) { return EvilAbout[i]; }
+        public static string EvilIconOf(int i) { return EvilIcons[i]; }
+
+        public static Color EvilColorOf(int i)
+        {
+            return i == EvilRandom ? new Color(230, 230, 255) : EvilColors[i];
+        }
+
+        public static bool IsOurs(WorldGen.SecretSeed seed)
+        {
+            return ourSeeds.Any(name => ReferenceEquals(SecretSeedNamed(name), seed));
+        }
+
+        public static string NameOf(UIWorldCreation state)
+        {
+            return Get<string>(state, "_optionwWorldName") ?? "";
+        }
+
+        public static string SeedOf(UIWorldCreation state)
+        {
+            return Get<bool>(state, "_isSpecialSeedText") ? "" : Get<string>(state, "_optionSeed") ?? "";
+        }
+
+        public static string SeedText
+        {
+            get { return prepared == null ? "" : Get<string>(prepared, "_optionSeed") ?? ""; }
+        }
+
+        public static void SetName(UIWorldCreation state, string name)
+        {
+            Set(state, "_optionwWorldName", name);
+            Call(state, "UpdateInputFields");
+        }
+
+        /// <summary>
+        /// One of the game's own buttons of this screen, as if clicked.
+        /// </summary>
+        public static void Run(UIWorldCreation state, string method)
+        {
+            SoundEngine.PlaySound(10, -1, -1, 1, 1f, 0f);
+            Call(state, method, new UIMouseEvent(null, Vector2.Zero), null);
+        }
+
+        public static void Back(UIWorldCreation state)
+        {
+            SoundEngine.PlaySound(11, -1, -1, 1, 1f, 0f);
+            var back = typeof(UIWorldCreation).GetMethod("GoBack", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public);
+            if (back != null) back.Invoke(null, null);
+        }
+
+        /// <summary>
+        /// What the chosen options need, said plainly, or nothing.
+        /// </summary>
+        public static string Warning()
+        {
+            var needs = new List<string>();
+            var size = BigWorlds.IndexOf(Main.maxTilesX, Main.maxTilesY);
+            if (size >= 0 && BigWorlds.IsBeyondGame(Main.maxTilesX, Main.maxTilesY))
+                needs.Add(BigWorlds.All[size].Name + ": só no solo, " + (size == 5 ? "16 GB de RAM recomendados" : "8 GB de RAM") +
+                          ", e só abre com o Zênite");
+            if (WorldModes.All[mode].Strength.HasValue) needs.Add(WorldModes.All[mode].Name + ": a força vale no solo");
+            return needs.Count == 0 ? null : "Atenção: " + string.Join("; ", needs.ToArray()) + ".";
+        }
+
+        #endregion
 
         private static void Prepare(UIWorldCreation state)
         {
@@ -393,7 +498,7 @@ namespace TranscendPlugins.Shared.World
 
         #region Choosing
 
-        private static void ClickSeed(UIWorldCreation state, int option)
+        public static void ClickSeed(UIWorldCreation state, int option)
         {
             var none = new UIMouseEvent(null, Vector2.Zero);
             if (option == 0)
@@ -412,21 +517,21 @@ namespace TranscendPlugins.Shared.World
             }
         }
 
-        private static void ClickSize(UIWorldCreation state, int option)
+        public static void ClickSize(UIWorldCreation state, int option)
         {
             Main.maxTilesX = BigWorlds.All[option].Width;
             Main.maxTilesY = BigWorlds.All[option].Height;
             Call(state, "UpdatePreviewPlate");
         }
 
-        private static void ClickMode(UIWorldCreation state, int option)
+        public static void ClickMode(UIWorldCreation state, int option)
         {
             mode = option;
             SetProperty(state, "_optionDifficulty", WorldModes.All[option].Base);
             Call(state, "UpdatePreviewPlate");
         }
 
-        private static void ClickEvil(UIWorldCreation state, int option)
+        public static void ClickEvil(UIWorldCreation state, int option)
         {
             evil = option;
             WorldGen.WorldGenParam_Evil = option == EvilCorruption || option == EvilMixed ? 0 : option == EvilCrimson ? 1 : -1;
@@ -519,7 +624,7 @@ namespace TranscendPlugins.Shared.World
 
         #region Creating
 
-        private static void Create(UIWorldCreation state)
+        public static void Create(UIWorldCreation state)
         {
             SoundEngine.PlaySound(10, -1, -1, 1, 1f, 0f);
 
@@ -564,6 +669,7 @@ namespace TranscendPlugins.Shared.World
 
             var controller = new WorldGenerator.Controller(null);
             if (evil == EvilMixed) controller.OnPassesLoaded = MixEvils;
+            WorldForge.Extend(controller);
 
             WorldGen.CreateNewWorld(null, controller, null);
         }

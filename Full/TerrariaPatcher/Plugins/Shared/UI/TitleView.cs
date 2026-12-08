@@ -270,7 +270,53 @@ namespace TranscendPlugins.Shared.UI
             try
             {
                 DrawLogo(batch, fade);
-                Settings.Draw(batch);
+                if (Game.GameLoading.Showing)
+                {
+                    var screen = Layout.Small();
+                    try
+                    {
+                        Game.GameLoading.Draw((int) screen.Width, (int) screen.Height);
+                    }
+                    catch (Exception)
+                    {
+                        Game.GameLoading.Broken = true;
+                    }
+                }
+
+                if (HeroForge.Active)
+                {
+                    try
+                    {
+                        HeroForge.Draw();
+                    }
+                    catch (Exception ex)
+                    {
+                        HeroForge.Restore();
+                        try { System.IO.File.AppendAllText("ZeniteMenu.log", DateTime.Now.ToString("s") + " Ateliê: " + ex + Environment.NewLine); }
+                        catch { }
+                    }
+                }
+
+                if (World.WorldForge.Active)
+                {
+                    try
+                    {
+                        World.WorldForge.Draw();
+                    }
+                    catch (Exception)
+                    {
+                        // The game's own screen comes back the next time it opens.
+                        World.WorldForge.Broken = true;
+                        throw;
+                    }
+                }
+
+                if (Game.GameOptions.TitleOpen)
+                {
+                    var screen = Layout.Small();
+                    Paint_TitleOptions((int) screen.Width, (int) screen.Height);
+                }
+                else Settings.Draw(batch);
                 if (Main.menuMode == 3000) DrawCredits(batch);
                 if (title)
                 {
@@ -300,6 +346,11 @@ namespace TranscendPlugins.Shared.UI
             {
                 batch.End();
             }
+        }
+
+        private static void Paint_TitleOptions(int width, int height)
+        {
+            Game.Paint.MenuMouse(() => Game.GameOptions.DrawAtTitle(width, height));
         }
 
         private static void DrawLogo(SpriteBatch batch, float fade)
@@ -447,7 +498,7 @@ namespace TranscendPlugins.Shared.UI
             Utils.DrawBorderString(batch, Continue.Details, new Vector2(x, area.Y + 112), new Color(255, 190, 120) * fade, 0.82f);
 
             var hot = hovered == 100;
-            GameLook.Panel(layout.Play, (hot ? new Color(80, 200, 110) : new Color(60, 170, 90)) * fade, (hot ? Gold : new Color(170, 255, 180)) * fade);
+            GameLook.Panel(layout.Play, (hot ? new Color(80, 200, 110) : new Color(60, 170, 90)) * fade, (hot ? Gold : (Game.GameScreensSettings.Look ? new Color(255, 206, 72) : new Color(170, 255, 180))) * fade);
             Utils.DrawBorderStringBig(batch, "Jogar", new Vector2(layout.Play.Center.X, layout.Play.Center.Y + 4), Color.White * fade, 0.6f, 0.5f,
                 0.5f);
         }
@@ -556,6 +607,14 @@ namespace TranscendPlugins.Shared.UI
             {
                 TitleSky.Backdrop = Rectangle.Empty;
                 buttons = new Rectangle[0];
+
+                // The Zênite's own settings window, when its look is on.
+                if (menu && Main.menuMode == 11 && Game.GameOptions.TitleWanted)
+                {
+                    Game.GameOptions.OpenAtTitle();
+                    lastMode = 0;
+                    return;
+                }
 
                 // The game's settings start on a list of the same kinds the side shows: it opens on the first kind
                 // instead, and Back from a kind goes back to the title.
@@ -808,6 +867,7 @@ namespace TranscendPlugins.Shared.UI
 
                 try
                 {
+                    Content.Relics.Prepare(Content.Relics.On);
                     if (Main.PlayerList == null || Main.PlayerList.Count == 0) Main.LoadPlayers();
                     if (Main.WorldList == null || Main.WorldList.Count == 0) Main.LoadWorlds();
                 }
