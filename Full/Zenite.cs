@@ -1,9 +1,9 @@
-﻿// O launcher do Zênite. O instalador compila este arquivo no próprio PC (como o Jogar.exe), em "Mod menu", dentro da
-// pasta do jogo, e o atalho "Zênite" da Área de Trabalho abre ele. Mostra a edição e a versão instalada, a mais nova
-// do GitHub e as novidades dela, atualiza antes de jogar quando precisa, troca entre Light e Full, e abre o jogo pelo
-// Jogar.exe, que também põe o mod de volta depois de uma atualização da Steam.
+﻿// O launcher do Zênite, a porta de entrada do mod. Vai pronto no release (Zenite-Launcher.exe), e o instalador também o
+// compila no próprio PC, em "Mod menu", dentro da pasta do jogo, para o atalho "Zênite". Ele acha o Terraria, mostra o Light e o Full, o que está instalado,
+// se o Full está liberado neste PC, a versão mais nova e as novidades, e instala, atualiza, troca de edição ou abre o
+// jogo. A compra do Full continua dentro do jogo: aqui só se diz se ele está liberado.
 //   --jogo <pasta>   usa esta pasta do Terraria (para testes)
-//   --foto <png>     desenha a janela numa imagem e fecha (para testes)
+//   --foto <png>     desenha a janela numa imagem e fecha (para testes); --full escolhe o Full nela
 
 using System;
 using System.Collections.Generic;
@@ -16,10 +16,12 @@ using System.IO;
 using System.IO.Compression;
 using System.Net;
 using System.Runtime.InteropServices;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows.Forms;
+using Microsoft.Win32;
 
 static class Programa
 {
@@ -30,17 +32,19 @@ static class Programa
         Application.SetCompatibleTextRenderingDefault(false);
 
         string jogo = null, foto = null;
-        for (var i = 0; i + 1 < args.Length; i++)
+        var full = false;
+        for (var i = 0; i < args.Length; i++)
         {
-            if (args[i] == "--jogo") jogo = args[i + 1];
-            if (args[i] == "--foto") foto = args[i + 1];
+            if (args[i] == "--jogo" && i + 1 < args.Length) jogo = args[i + 1];
+            if (args[i] == "--foto" && i + 1 < args.Length) foto = args[i + 1];
+            if (args[i] == "--full") full = true;
         }
 
         var janela = new Launcher(jogo);
 
         if (foto != null)
         {
-            janela.Foto(foto);
+            janela.Foto(foto, full);
             return;
         }
 
@@ -52,50 +56,51 @@ sealed class Launcher : Form
 {
     const string Repositorio = "ferpgshy/terraria-zenite-menu";
     const string Discord = "https://discord.com/users/539517063673282591";
-    const int Largura = 980, Altura = 640, Raio = 18;
+    const int Largura = 1000, Altura = 680, Raio = 18;
 
-    enum Estado { Conferindo, Pronto, Desatualizado, SemInternet, Trabalhando }
+    enum Estado { Conferindo, Pronto, SemInternet, Trabalhando }
 
-    readonly string jogo, pastaMod;
-    readonly bool full;
-    readonly Cores cor;
+    readonly string pastaMod;
     readonly List<PointF> estrelas = new List<PointF>();
     readonly List<float> brilhos = new List<float>();
     readonly Dictionary<string, Rectangle> botoes = new Dictionary<string, Rectangle>();
     readonly System.Windows.Forms.Timer relogio = new System.Windows.Forms.Timer();
 
+    string jogo;
+    string instaladaEdicao, instaladaVersao, versaoTerraria;
+    bool fullLiberado;
+    bool escolhidoFull;
+
     volatile Estado estado = Estado.Conferindo;
-    volatile string instalada, maisNova, aviso;
+    volatile string maisNova, aviso;
     volatile int porcento = -1;
     volatile bool jogoAberto;
     List<string> novidades = new List<string>();
-    string versaoTerraria, sobre;
+    string sobre;
     string emCima;
+
+    Cores cor
+    {
+        get { return escolhidoFull ? Cores.Divino : Cores.Floresta; }
+    }
 
     public Launcher(string pastaDoJogo)
     {
         pastaMod = AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\');
-        jogo = pastaDoJogo ?? Path.GetDirectoryName(pastaMod);
-        full = LerEdicao() == "Full";
-        cor = full ? Cores.Divino : Cores.Floresta;
-        instalada = LerVersao();
+        jogo = pastaDoJogo ?? AcharJogo();
+        LerInstalacao();
+        escolhidoFull = instaladaEdicao == "Full" || instaladaEdicao == null && fullLiberado;
 
+        Text = "Zênite";
         try
         {
-            var exe = Path.Combine(jogo, "Terraria.exe");
-            if (File.Exists(exe))
-            {
-                Icon = Icon.ExtractAssociatedIcon(exe);
-                var info = FileVersionInfo.GetVersionInfo(exe);
-                versaoTerraria = info.FileMajorPart + "." + info.FileMinorPart + "." + info.FileBuildPart + "." + info.FilePrivatePart;
-            }
+            Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         }
         catch (Exception)
         {
-            // Sem ícone nem versão do jogo.
+            // O ícone padrão.
         }
 
-        Text = "Zênite";
         FormBorderStyle = FormBorderStyle.None;
         StartPosition = FormStartPosition.CenterScreen;
         ClientSize = new Size(Largura, Altura);
@@ -147,41 +152,159 @@ sealed class Launcher : Form
         }
     }
 
-    #region O que está instalado e o que há de novo
+    #region Onde está o jogo e o que tem nele
 
-    string LerEdicao()
+    static string Lembrado
     {
-        try
-        {
-            var marca = Path.Combine(jogo, "ZeniteEdicao.txt");
-            if (File.Exists(marca)) return File.ReadAllText(marca).Trim() == "Full" ? "Full" : "Light";
-        }
-        catch (Exception)
-        {
-            // Olha os plugins.
-        }
-
-        return File.Exists(Path.Combine(jogo, @"Plugins\GodMode.cs")) ? "Full" : "Light";
+        get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Zenite\pasta.txt"); }
     }
 
     /// <summary>
-    /// A versão do mod instalado, que fica escrita no próprio código dos plugins.
+    /// A pasta do Terraria: a de cima, se este é o launcher de "Mod menu"; a escolhida antes; ou a da Steam, em qualquer
+    /// biblioteca dela.
     /// </summary>
-    string LerVersao()
+    string AcharJogo()
     {
+        if (File.Exists(Path.Combine(Path.GetDirectoryName(pastaMod) ?? "", "Terraria.exe"))) return Path.GetDirectoryName(pastaMod);
+
         try
         {
-            var arquivo = Path.Combine(jogo, @"Plugins\Shared\UI\ModUpdate.cs");
-            if (!File.Exists(arquivo)) return null;
-
-            var achou = Regex.Match(File.ReadAllText(arquivo), "const string Version = \"([0-9.]+)\"");
-            return achou.Success ? achou.Groups[1].Value : null;
+            if (File.Exists(Lembrado))
+            {
+                var lembrada = File.ReadAllText(Lembrado).Trim();
+                if (File.Exists(Path.Combine(lembrada, "Terraria.exe"))) return lembrada;
+            }
         }
         catch (Exception)
         {
-            return null;
+            // Procura de novo.
+        }
+
+        var steams = new List<string>();
+        foreach (var chave in new[] { @"HKEY_CURRENT_USER\Software\Valve\Steam", @"HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Valve\Steam", @"HKEY_LOCAL_MACHINE\SOFTWARE\Valve\Steam" })
+        {
+            foreach (var nome in new[] { "SteamPath", "InstallPath" })
+            {
+                try
+                {
+                    var valor = Registry.GetValue(chave, nome, null) as string;
+                    if (!string.IsNullOrEmpty(valor)) steams.Add(valor.Replace('/', '\\'));
+                }
+                catch (Exception)
+                {
+                    // Outra chave.
+                }
+            }
+        }
+
+        steams.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Steam"));
+
+        var bibliotecas = new List<string>(steams);
+        foreach (var steam in steams)
+        {
+            try
+            {
+                var lista = Path.Combine(steam, @"steamapps\libraryfolders.vdf");
+                if (!File.Exists(lista)) continue;
+                foreach (Match achou in Regex.Matches(File.ReadAllText(lista), "\"path\"\\s*\"([^\"]+)\""))
+                    bibliotecas.Add(achou.Groups[1].Value.Replace(@"\\", @"\"));
+            }
+            catch (Exception)
+            {
+                // Outra Steam.
+            }
+        }
+
+        foreach (var disco in DriveInfo.GetDrives())
+        {
+            if (disco.DriveType != DriveType.Fixed) continue;
+            bibliotecas.Add(Path.Combine(disco.Name, "SteamLibrary"));
+            bibliotecas.Add(Path.Combine(disco.Name, @"Program Files (x86)\Steam"));
+        }
+
+        foreach (var biblioteca in bibliotecas)
+        {
+            var pasta = Path.Combine(biblioteca, @"steamapps\common\Terraria");
+            if (File.Exists(Path.Combine(pasta, "Terraria.exe"))) return pasta;
+        }
+
+        return null;
+    }
+
+    void LerInstalacao()
+    {
+        instaladaEdicao = null;
+        instaladaVersao = null;
+        versaoTerraria = null;
+        fullLiberado = false;
+        if (jogo == null) return;
+
+        try
+        {
+            var marca = Path.Combine(jogo, "ZeniteEdicao.txt");
+            var plugins = Path.Combine(jogo, "Plugins");
+            if (File.Exists(marca)) instaladaEdicao = File.ReadAllText(marca).Trim() == "Full" ? "Full" : "Light";
+            else if (File.Exists(Path.Combine(plugins, "SettingsMenu.cs")))
+                instaladaEdicao = File.Exists(Path.Combine(plugins, "GodMode.cs")) ? "Full" : "Light";
+
+            var versao = Path.Combine(plugins, @"Shared\UI\ModUpdate.cs");
+            if (instaladaEdicao != null && File.Exists(versao))
+            {
+                var achou = Regex.Match(File.ReadAllText(versao), "const string Version = \"([0-9.]+)\"");
+                if (achou.Success) instaladaVersao = achou.Groups[1].Value;
+            }
+
+            var exe = Path.Combine(jogo, "Terraria.exe");
+            if (File.Exists(exe))
+            {
+                var info = FileVersionInfo.GetVersionInfo(exe);
+                versaoTerraria = info.FileMajorPart + "." + info.FileMinorPart + "." + info.FileBuildPart + "." + info.FilePrivatePart;
+            }
+        }
+        catch (Exception)
+        {
+            // O que deu para ler.
+        }
+
+        // O Full guarda a liberação nos ajustes dele: na pasta do jogo, ou guardados lá dentro enquanto o Light está.
+        foreach (var arquivo in new[] { Path.Combine(jogo, "ZeniteMenu.ini"), Path.Combine(jogo, @"Ajustes do mod\Full\ZeniteMenu.ini") })
+            if (Liberacao.Liberado(arquivo)) fullLiberado = true;
+    }
+
+    void EscolherPasta()
+    {
+        using (var dialogo = new FolderBrowserDialog { Description = "Escolha a pasta do Terraria (a que tem o Terraria.exe).", ShowNewFolderButton = false })
+        {
+            if (jogo != null) dialogo.SelectedPath = jogo;
+            if (dialogo.ShowDialog(this) != DialogResult.OK) return;
+
+            if (!File.Exists(Path.Combine(dialogo.SelectedPath, "Terraria.exe")))
+            {
+                aviso = "Essa pasta não tem o Terraria.exe.";
+                Invalidate();
+                return;
+            }
+
+            jogo = dialogo.SelectedPath;
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(Lembrado));
+                File.WriteAllText(Lembrado, jogo);
+            }
+            catch (Exception)
+            {
+                // Só não fica lembrada.
+            }
+
+            LerInstalacao();
+            aviso = null;
+            Invalidate();
         }
     }
+
+    #endregion
+
+    #region O que há de novo
 
     void Conferir()
     {
@@ -205,7 +328,7 @@ sealed class Launcher : Form
                 sobre = titulo.Success ? Desescapar(titulo.Groups[1].Value) : null;
             }
 
-            estado = instalada == null || Comparar(maisNova, instalada) > 0 ? Estado.Desatualizado : Estado.Pronto;
+            estado = Estado.Pronto;
         }
         catch (Exception)
         {
@@ -230,7 +353,8 @@ sealed class Launcher : Form
         foreach (var crua in markdown.Replace("\r", "").Split('\n'))
         {
             var linha = SemEmoji(crua).Trim();
-            if (linha.Length == 0 || linha.StartsWith("|") || linha.StartsWith(">") || linha.StartsWith("Feche o Terraria")) continue;
+            if (linha.Length == 0 || linha.StartsWith("|") || linha.StartsWith(">") || linha.StartsWith("Feche o Terraria") ||
+                linha.StartsWith("Já tem")) continue;
             if (linha.StartsWith("#") && linha.Contains("Baixar")) break;
 
             linha = Regex.Replace(linha, @"\[([^\]]+)\]\([^)]+\)", "$1");
@@ -238,6 +362,7 @@ sealed class Launcher : Form
 
             if (linha.StartsWith("#")) linha = "#" + linha.TrimStart('#').Trim();
             else if (linha.StartsWith("- ")) linha = "•  " + linha.Substring(2);
+            else if (linha.StartsWith("  - ")) linha = "      ◦  " + linha.Substring(4);
 
             linhas.Add(linha);
         }
@@ -253,7 +378,7 @@ sealed class Launcher : Form
         var limpo = new StringBuilder();
         foreach (var letra in texto)
         {
-            if (char.IsSurrogate(letra) || letra == '️' || letra == '‍' || (letra >= '☀' && letra <= '➿')) continue;
+            if (char.IsSurrogate(letra) || letra == '\uFE0F' || letra == '\u200D' || (letra >= '\u2600' && letra <= '\u27BF')) continue;
             limpo.Append(letra);
         }
 
@@ -278,7 +403,43 @@ sealed class Launcher : Form
 
     #endregion
 
-    #region Jogar e atualizar
+    #region O que o botão faz
+
+    enum Acao { EscolherPasta, Instalar, Trocar, Atualizar, Jogar, Esperar }
+
+    string Escolhida
+    {
+        get { return escolhidoFull ? "Full" : "Light"; }
+    }
+
+    Acao Proxima
+    {
+        get
+        {
+            if (estado == Estado.Trabalhando || jogoAberto) return Acao.Esperar;
+            if (jogo == null) return Acao.EscolherPasta;
+            if (instaladaEdicao == null) return maisNova == null ? Acao.Esperar : Acao.Instalar;
+            if (instaladaEdicao != Escolhida) return maisNova == null ? Acao.Esperar : Acao.Trocar;
+            if (maisNova != null && (instaladaVersao == null || Comparar(maisNova, instaladaVersao) > 0)) return Acao.Atualizar;
+            return Acao.Jogar;
+        }
+    }
+
+    string TextoDoBotao()
+    {
+        if (jogoAberto) return "JOGO ABERTO";
+        if (estado == Estado.Trabalhando) return porcento >= 0 ? "BAIXANDO…" : "INSTALANDO…";
+
+        switch (Proxima)
+        {
+            case Acao.EscolherPasta: return "ACHAR O TERRARIA";
+            case Acao.Instalar: return "INSTALAR O " + Escolhida.ToUpperInvariant();
+            case Acao.Trocar: return "TROCAR PARA O " + Escolhida.ToUpperInvariant();
+            case Acao.Atualizar: return "ATUALIZAR E JOGAR";
+            case Acao.Jogar: return "JOGAR";
+            default: return estado == Estado.SemInternet ? "SEM INTERNET" : "CONFERINDO…";
+        }
+    }
 
     void Clicou(string botao)
     {
@@ -290,14 +451,22 @@ sealed class Launcher : Form
             case "minimizar":
                 WindowState = FormWindowState.Minimized;
                 return;
-            case "jogar":
-                Jogar();
+            case "light":
+            case "full":
+                if (estado == Estado.Trabalhando) return;
+                escolhidoFull = botao == "full";
+                aviso = null;
+                Invalidate();
                 return;
-            case "trocar":
-                Trocar();
+            case "jogar":
+                Principal();
                 return;
             case "pasta":
-                Abrir(jogo);
+                if (jogo == null) EscolherPasta();
+                else Abrir(jogo);
+                return;
+            case "outra":
+                EscolherPasta();
                 return;
             case "discord":
                 Abrir(Discord);
@@ -308,31 +477,30 @@ sealed class Launcher : Form
         }
     }
 
-    void Jogar()
+    void Principal()
     {
-        if (estado == Estado.Trabalhando || estado == Estado.Conferindo || jogoAberto) return;
-
-        if (estado == Estado.Desatualizado)
+        switch (Proxima)
         {
-            Trabalhar(full ? "Full" : "Light", true);
-            return;
+            case Acao.EscolherPasta:
+                EscolherPasta();
+                return;
+            case Acao.Instalar:
+            case Acao.Atualizar:
+                Trabalhar(Escolhida, Proxima == Acao.Atualizar);
+                return;
+            case Acao.Trocar:
+                var texto = escolhidoFull
+                    ? (fullLiberado
+                        ? "Trocar para o Zênite Full? Ele já está liberado neste PC.\n\nOs ajustes do Light ficam guardados e voltam se você trocar de novo."
+                        : "Trocar para o Zênite Full?\n\nO Full custa US$ 2,00 (R$ 11,38). Depois de instalar, a tela de compra abre no jogo, ao apertar Insert. Os ajustes do Light ficam guardados.")
+                    : "Trocar para o Zênite Light, que é grátis?\n\nOs ajustes, as missões e os baús do Full ficam guardados e voltam se você trocar de novo.";
+                if (MessageBox.Show(this, texto, "Zênite", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+                    Trabalhar(Escolhida, false);
+                return;
+            case Acao.Jogar:
+                AbrirJogo();
+                return;
         }
-
-        AbrirJogo();
-    }
-
-    void Trocar()
-    {
-        if (estado == Estado.Trabalhando || maisNova == null || jogoAberto) return;
-
-        var outra = full ? "Light" : "Full";
-        var texto = full
-            ? "Trocar para o Zênite Light, que é grátis?\n\nOs ajustes, as missões e os baús do Full ficam guardados e voltam se você trocar de novo."
-            : "Trocar para o Zênite Full?\n\nO Full é pago (US$ 2,00 · R$ 11,38): depois de instalar, a tela de compra aparece no jogo. Os ajustes do Light ficam guardados.";
-
-        if (MessageBox.Show(this, texto, "Zênite", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
-
-        Trabalhar(outra, false);
     }
 
     /// <summary>
@@ -346,6 +514,7 @@ sealed class Launcher : Form
         Invalidate();
 
         var versao = maisNova;
+        var pastaDoJogo = jogo;
         new Thread(() =>
         {
             try
@@ -392,7 +561,7 @@ sealed class Launcher : Form
                 var processo = Process.Start(new ProcessStartInfo
                 {
                     FileName = PowerShell32(),
-                    Arguments = "-NoProfile -ExecutionPolicy Bypass -File \"" + instalador[0] + "\" -Jogo \"" + jogo +
+                    Arguments = "-NoProfile -ExecutionPolicy Bypass -File \"" + instalador[0] + "\" -Jogo \"" + pastaDoJogo +
                                 "\" -Salvos \"" + documentos + "\" -AreaDeTrabalho \"" + area + "\" -SemAbrir",
                     UseShellExecute = true,
                     Verb = "runas",
@@ -406,23 +575,14 @@ sealed class Launcher : Form
                     return;
                 }
 
-                instalada = LerVersao();
-                if (LerEdicao() != (full ? "Full" : "Light"))
+                Invoke((Action) (() =>
                 {
-                    // Outra edição: o launcher novo, com a cara dela, já foi instalado.
-                    Invoke((Action) (() =>
-                    {
-                        Process.Start(Path.Combine(pastaMod, "Zenite.exe"));
-                        Close();
-                    }));
-                    return;
-                }
-
-                estado = Estado.Pronto;
-                aviso = "Zênite " + instalada + " instalado.";
-                Redesenhar();
-
-                if (jogarDepois) Invoke((Action) AbrirJogo);
+                    LerInstalacao();
+                    estado = Estado.Pronto;
+                    aviso = "Zênite " + instaladaEdicao + " " + instaladaVersao + " instalado. O atalho Zênite está na Área de Trabalho.";
+                    Invalidate();
+                    if (jogarDepois) AbrirJogo();
+                }));
             }
             catch (Win32Exception ex)
             {
@@ -430,7 +590,7 @@ sealed class Launcher : Form
             }
             catch (Exception ex)
             {
-                Falhou("Não deu para atualizar: " + ex.Message);
+                Falhou("Não deu: " + ex.Message);
             }
         }) { IsBackground = true }.Start();
     }
@@ -438,26 +598,27 @@ sealed class Launcher : Form
     void Falhou(string texto)
     {
         aviso = texto;
-        estado = instalada == null || Comparar(maisNova, instalada) > 0 ? Estado.Desatualizado : Estado.Pronto;
+        estado = Estado.Pronto;
         porcento = -1;
         Redesenhar();
     }
 
     /// <summary>
-    /// Abre o jogo pelo Jogar.exe, que põe o mod de volta se a Steam tirou, e fecha o launcher.
+    /// Abre o jogo pelo Jogar.exe da pasta do jogo, que põe o mod de volta se a Steam tirou, e fecha o launcher.
     /// </summary>
     void AbrirJogo()
     {
         try
         {
-            var jogar = Path.Combine(pastaMod, "Jogar.exe");
+            var mod = Path.Combine(jogo, "Mod menu");
+            var jogar = Path.Combine(mod, "Jogar.exe");
             if (File.Exists(jogar))
-                Process.Start(new ProcessStartInfo(jogar) { WorkingDirectory = pastaMod, UseShellExecute = false });
+                Process.Start(new ProcessStartInfo(jogar) { WorkingDirectory = mod, UseShellExecute = false });
             else
                 Process.Start(new ProcessStartInfo(PowerShell32(), "-NoProfile -ExecutionPolicy Bypass -File \"" +
-                                                                   Path.Combine(pastaMod, "atualizar.ps1") + "\" -Jogar")
+                                                                   Path.Combine(mod, "atualizar.ps1") + "\" -Jogar")
                 {
-                    UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = pastaMod
+                    UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = mod
                 });
 
             aviso = "Abrindo o Terraria…";
@@ -562,8 +723,8 @@ sealed class Launcher : Form
 
     bool Ativo(string botao)
     {
-        if (botao == "jogar") return estado != Estado.Trabalhando && estado != Estado.Conferindo && !jogoAberto;
-        if (botao == "trocar") return estado != Estado.Trabalhando && maisNova != null && !jogoAberto;
+        if (botao == "jogar") return Proxima != Acao.Esperar;
+        if (botao == "light" || botao == "full" || botao == "outra") return estado != Estado.Trabalhando;
         return true;
     }
 
@@ -571,9 +732,10 @@ sealed class Launcher : Form
 
     #region Desenho
 
-    public void Foto(string arquivo)
+    public void Foto(string arquivo, bool full)
     {
         for (var i = 0; i < 100 && estado == Estado.Conferindo; i++) Thread.Sleep(100);
+        escolhidoFull = full;
 
         using (var imagem = new Bitmap(Largura, Altura))
         {
@@ -594,42 +756,34 @@ sealed class Launcher : Form
         g.InterpolationMode = InterpolationMode.HighQualityBicubic;
         botoes.Clear();
 
-        var tudo = new Rectangle(0, 0, Largura, Altura);
-        Fundo(g, tudo);
+        Fundo(g, new Rectangle(0, 0, Largura, Altura));
 
-        // O topo: a marca pequena e os botões da janela.
         using (var fonte = new Font("Segoe UI Semibold", 10f))
         using (var pincel = new SolidBrush(cor.Fraco))
-            g.DrawString("ZÊNITE  ·  " + (full ? "FULL" : "LIGHT"), fonte, pincel, 26, 20);
+            g.DrawString("ZÊNITE  ·  LAUNCHER", fonte, pincel, 26, 20);
 
         BotaoJanela(g, "minimizar", new Rectangle(Largura - 96, 14, 36, 30), "—");
         BotaoJanela(g, "fechar", new Rectangle(Largura - 54, 14, 36, 30), "✕");
 
-        // O título.
         var meio = Largura / 2f;
-        Titulo(g, "ZÊNITE", meio, 72);
+        Titulo(g, "ZÊNITE", meio, 46, 74f);
 
-        using (var fonte = new Font("Segoe UI", 13f))
-        using (var pincel = new SolidBrush(cor.Fraco))
-        {
-            var lema = full ? "Full  ·  Poder absoluto" : "Light  ·  Tire a chatice, não o desafio";
-            Centralizado(g, lema, fonte, pincel, meio, 172);
-        }
+        Cartao(g, "light", new Rectangle((int) meio - 330, 150, 318, 138));
+        Cartao(g, "full", new Rectangle((int) meio + 12, 150, 318, 138));
 
-        Versoes(g, meio, 214);
+        Versoes(g, meio, 306);
 
-        // O botão de jogar.
-        var jogar = new Rectangle((int) meio - 170, 270, 340, 70);
+        var jogar = new Rectangle((int) meio - 190, 352, 380, 68);
         BotaoGrande(g, jogar);
 
-        var embaixo = jogar.Bottom + 14;
+        var embaixo = jogar.Bottom + 12;
         if (estado == Estado.Trabalhando && porcento >= 0)
         {
             var barra = new Rectangle((int) meio - 220, embaixo, 440, 8);
             using (var fundo = new SolidBrush(Color.FromArgb(90, 0, 0, 0))) g.FillPath(fundo, Arredondado(barra, 4));
             var cheio = new Rectangle(barra.X, barra.Y, Math.Max(8, barra.Width * porcento / 100), barra.Height);
             using (var pincel = new LinearGradientBrush(barra, cor.Destaque, cor.DestaqueClaro, 0f)) g.FillPath(pincel, Arredondado(cheio, 4));
-            embaixo += 16;
+            embaixo += 14;
         }
 
         var mensagem = aviso ?? Situacao();
@@ -638,25 +792,30 @@ sealed class Launcher : Form
             using (var pincel = new SolidBrush(cor.Fraco))
                 Centralizado(g, mensagem, fonte, pincel, meio, embaixo);
 
-        Novidades(g, new Rectangle((int) meio - 330, 392, 660, 170));
+        NovidadesQuadro(g, new Rectangle((int) meio - 330, 466, 660, 132));
         Rodape(g);
 
-        // A moldura.
-        using (var borda = new Pen(cor.Moldura, full ? 2f : 8f))
-            g.DrawPath(borda, Arredondado(new Rectangle(full ? 1 : 4, full ? 1 : 4, Largura - (full ? 3 : 9), Altura - (full ? 3 : 9)), Raio));
+        using (var borda = new Pen(cor.Moldura, escolhidoFull ? 2f : 8f))
+            g.DrawPath(borda, Arredondado(new Rectangle(escolhidoFull ? 1 : 4, escolhidoFull ? 1 : 4, Largura - (escolhidoFull ? 3 : 9),
+                Altura - (escolhidoFull ? 3 : 9)), Raio));
 
-        if (!full) Pregos(g);
+        if (!escolhidoFull) Pregos(g);
     }
 
     string Situacao()
     {
-        if (jogoAberto) return "O Terraria já está aberto.";
+        if (jogoAberto) return "O Terraria está aberto. Feche para instalar ou trocar.";
 
-        switch (estado)
+        switch (Proxima)
         {
-            case Estado.Conferindo: return "Conferindo a versão mais nova…";
-            case Estado.Desatualizado: return "Saiu uma versão nova: ela é instalada antes de jogar.";
-            case Estado.SemInternet: return "Sem conexão com o GitHub agora. Dá para jogar assim mesmo.";
+            case Acao.EscolherPasta: return "Não achei o Terraria da Steam. Mostre a pasta dele.";
+            case Acao.Instalar:
+                return escolhidoFull && !fullLiberado
+                    ? "O Full é pago: depois de instalar, aperte Insert no jogo para ver a tela de compra."
+                    : "O Zênite ainda não está neste Terraria.";
+            case Acao.Trocar: return "Você está com o " + instaladaEdicao + ". Os ajustes de cada edição ficam guardados.";
+            case Acao.Atualizar: return "Saiu a " + maisNova + ": ela é instalada antes de jogar.";
+            case Acao.Esperar: return estado == Estado.SemInternet ? "Sem conexão com o GitHub agora." : "Conferindo a versão mais nova…";
             default: return null;
         }
     }
@@ -665,7 +824,7 @@ sealed class Launcher : Form
     {
         using (var degrade = new LinearGradientBrush(tudo, cor.FundoTopo, cor.FundoBase, 90f)) g.FillRectangle(degrade, tudo);
 
-        if (full)
+        if (escolhidoFull)
         {
             for (var i = 0; i < estrelas.Count; i++)
             {
@@ -689,25 +848,24 @@ sealed class Launcher : Form
             using (var terra = new SolidBrush(Color.FromArgb(120, 61, 39, 16))) g.FillRectangle(terra, 0, Altura - 8, Largura, 8);
         }
 
-        // Um brilho atrás do título.
         using (var caminho = new GraphicsPath())
         {
-            caminho.AddEllipse(Largura / 2f - 360, -40, 720, 380);
+            caminho.AddEllipse(Largura / 2f - 380, -60, 760, 360);
             using (var brilho = new PathGradientBrush(caminho))
             {
-                brilho.CenterColor = Color.FromArgb(full ? 70 : 50, cor.Destaque);
+                brilho.CenterColor = Color.FromArgb(escolhidoFull ? 70 : 50, cor.Destaque);
                 brilho.SurroundColors = new[] { Color.FromArgb(0, cor.Destaque) };
                 g.FillPath(brilho, caminho);
             }
         }
     }
 
-    void Titulo(Graphics g, string texto, float meio, float topo)
+    void Titulo(Graphics g, string texto, float meio, float topo, float tamanho)
     {
         using (var familia = new FontFamily("Segoe UI Black"))
         using (var caminho = new GraphicsPath())
         {
-            caminho.AddString(texto, familia, (int) FontStyle.Regular, 92f, new PointF(0, 0), StringFormat.GenericTypographic);
+            caminho.AddString(texto, familia, (int) FontStyle.Regular, tamanho, new PointF(0, 0), StringFormat.GenericTypographic);
             var caixa = caminho.GetBounds();
             using (var mover = new Matrix())
             {
@@ -730,38 +888,102 @@ sealed class Launcher : Form
         }
     }
 
+    /// <summary>
+    /// Um cartão de edição: o nome, a ideia, o preço e como ela está neste PC.
+    /// </summary>
+    void Cartao(Graphics g, string nome, Rectangle area)
+    {
+        botoes[nome] = area;
+
+        var full = nome == "full";
+        var dele = full ? Cores.Divino : Cores.Floresta;
+        var escolhido = full == escolhidoFull;
+        var luz = emCima == nome && !escolhido;
+        var forma = Arredondado(area, 14);
+
+        if (escolhido)
+            using (var brilho = new Pen(Color.FromArgb(90, dele.DestaqueClaro), 8f)) g.DrawPath(brilho, forma);
+
+        using (var fundo = new LinearGradientBrush(area, Color.FromArgb(escolhido ? 235 : 170, dele.FundoTopo), Color.FromArgb(escolhido ? 235 : 170, dele.FundoBase), 90f))
+            g.FillPath(fundo, forma);
+        using (var borda = new Pen(escolhido ? dele.DestaqueClaro : Color.FromArgb(luz ? 200 : 110, dele.Moldura), escolhido ? 2.5f : 1.5f))
+            g.DrawPath(borda, forma);
+
+        var x = area.X + 20;
+        using (var titulo = new Font("Segoe UI Black", 20f))
+        using (var pincel = new SolidBrush(dele.DestaqueClaro))
+            g.DrawString(full ? "FULL" : "LIGHT", titulo, pincel, x - 2, area.Y + 10);
+
+        using (var preco = new Font("Segoe UI Semibold", 10.5f))
+        using (var pincel = new SolidBrush(dele.Texto))
+        {
+            var texto = full ? "US$ 2,00 · R$ 11,38" : "Grátis";
+            var tamanho = g.MeasureString(texto, preco);
+            g.DrawString(texto, preco, pincel, area.Right - 20 - tamanho.Width, area.Y + 20);
+        }
+
+        using (var fonte = new Font("Segoe UI", 9.5f))
+        using (var pincel = new SolidBrush(dele.Fraco))
+            g.DrawString(full ? "Poder absoluto: tudo do Light, sem limites, e muito mais." : "Tire a chatice, não o desafio: nada além do que o jogo daria.",
+                fonte, pincel, new RectangleF(x, area.Y + 50, area.Width - 40, 40));
+
+        // Como ela está neste PC.
+        var linhas = new List<KeyValuePair<string, Color>>();
+        if (instaladaEdicao == (full ? "Full" : "Light"))
+            linhas.Add(new KeyValuePair<string, Color>("●  Instalado" + (instaladaVersao != null ? " · " + instaladaVersao : ""), Color.FromArgb(120, 225, 130)));
+        else
+            linhas.Add(new KeyValuePair<string, Color>("○  Não instalado", dele.Fraco));
+
+        if (full)
+            linhas.Add(fullLiberado
+                ? new KeyValuePair<string, Color>("✓  Liberado neste PC", Color.FromArgb(255, 231, 106))
+                : new KeyValuePair<string, Color>("Não liberado: a compra é no jogo", Color.FromArgb(240, 170, 120)));
+
+        using (var fonte = new Font("Segoe UI Semibold", 9.5f))
+        {
+            var y = area.Bottom - 22 * linhas.Count - 8;
+            foreach (var linha in linhas)
+            {
+                using (var pincel = new SolidBrush(linha.Value)) g.DrawString(linha.Key, fonte, pincel, x, y);
+                y += 22;
+            }
+        }
+    }
+
     void Versoes(Graphics g, float meio, int topo)
     {
         var pedacos = new List<KeyValuePair<string, Color>>
         {
-            new KeyValuePair<string, Color>("Instalado  " + (instalada ?? "?"), cor.Texto),
+            new KeyValuePair<string, Color>("Instalado  " + (instaladaEdicao == null ? "nenhum" : instaladaEdicao + " " + (instaladaVersao ?? "antigo")), cor.Texto),
             new KeyValuePair<string, Color>("Mais nova  " + (maisNova ?? "…"), cor.Texto)
         };
 
         string etiqueta;
         Color tom;
-        switch (estado)
+        if (estado == Estado.SemInternet)
         {
-            case Estado.Pronto:
-                etiqueta = "✓  Atualizado";
-                tom = Color.FromArgb(110, 220, 120);
-                break;
-            case Estado.Desatualizado:
-                etiqueta = "★  Atualização disponível";
-                tom = cor.DestaqueClaro;
-                break;
-            case Estado.SemInternet:
-                etiqueta = "Sem internet";
-                tom = cor.Fraco;
-                break;
-            case Estado.Trabalhando:
-                etiqueta = "Atualizando…";
-                tom = cor.DestaqueClaro;
-                break;
-            default:
-                etiqueta = "Conferindo…";
-                tom = cor.Fraco;
-                break;
+            etiqueta = "Sem internet";
+            tom = cor.Fraco;
+        }
+        else if (maisNova == null)
+        {
+            etiqueta = "Conferindo…";
+            tom = cor.Fraco;
+        }
+        else if (instaladaEdicao == null)
+        {
+            etiqueta = "★  Pronto para instalar";
+            tom = cor.DestaqueClaro;
+        }
+        else if (instaladaVersao == null || Comparar(maisNova, instaladaVersao) > 0)
+        {
+            etiqueta = "★  Atualização disponível";
+            tom = cor.DestaqueClaro;
+        }
+        else
+        {
+            etiqueta = "✓  Atualizado";
+            tom = Color.FromArgb(110, 220, 120);
         }
 
         pedacos.Add(new KeyValuePair<string, Color>(etiqueta, tom));
@@ -799,11 +1021,7 @@ sealed class Launcher : Form
 
         var ativo = Ativo("jogar");
         var luz = ativo && emCima == "jogar";
-        var texto = jogoAberto ? "JOGO ABERTO" :
-            estado == Estado.Trabalhando ? "ATUALIZANDO…" :
-            estado == Estado.Conferindo ? "CONFERINDO…" :
-            estado == Estado.Desatualizado ? "ATUALIZAR E JOGAR" : "JOGAR";
-
+        var texto = TextoDoBotao();
         var forma = Arredondado(area, 14);
 
         using (var sombra = new SolidBrush(Color.FromArgb(ativo ? 110 : 50, 0, 0, 0)))
@@ -818,12 +1036,11 @@ sealed class Launcher : Form
         using (var degrade = new LinearGradientBrush(area, claro, escuro, 90f)) g.FillPath(degrade, forma);
         using (var borda = new Pen(Color.FromArgb(200, cor.Borda), 2f)) g.DrawPath(borda, forma);
 
-        // O brilho de cima do botão.
         var reflexo = new Rectangle(area.X + 6, area.Y + 4, area.Width - 12, area.Height / 2 - 4);
         using (var pincel = new LinearGradientBrush(reflexo, Color.FromArgb(ativo ? 70 : 20, 255, 255, 255), Color.FromArgb(0, 255, 255, 255), 90f))
             g.FillPath(pincel, Arredondado(reflexo, 10));
 
-        using (var fonte = new Font("Segoe UI Black", texto.Length > 10 ? 17f : 22f))
+        using (var fonte = new Font("Segoe UI Black", texto.Length > 12 ? 17f : 22f))
         using (var pincel = new SolidBrush(ativo ? cor.SobreDestaque : Color.FromArgb(170, 170, 180)))
         {
             var tamanho = g.MeasureString(texto, fonte);
@@ -831,9 +1048,9 @@ sealed class Launcher : Form
         }
     }
 
-    void Novidades(Graphics g, Rectangle area)
+    void NovidadesQuadro(Graphics g, Rectangle area)
     {
-        using (var fundo = new SolidBrush(Color.FromArgb(full ? 150 : 170, cor.Cartao))) g.FillPath(fundo, Arredondado(area, 12));
+        using (var fundo = new SolidBrush(Color.FromArgb(escolhidoFull ? 150 : 170, cor.Cartao))) g.FillPath(fundo, Arredondado(area, 12));
         using (var borda = new Pen(Color.FromArgb(80, cor.Moldura))) g.DrawPath(borda, Arredondado(area, 12));
 
         var assunto = sobre != null && sobre.Contains(":") ? sobre.Substring(sobre.IndexOf(':') + 1).Trim() : null;
@@ -841,13 +1058,13 @@ sealed class Launcher : Form
 
         using (var fonteTitulo = new Font("Segoe UI Semibold", 11.5f))
         using (var pincelTitulo = new SolidBrush(cor.DestaqueClaro))
-            g.DrawString(titulo, fonteTitulo, pincelTitulo, area.X + 18, area.Y + 12);
+            g.DrawString(titulo, fonteTitulo, pincelTitulo, area.X + 18, area.Y + 10);
 
-        var y = area.Y + 40f;
-        var limite = area.Bottom - 12;
+        var y = area.Y + 36f;
+        var limite = area.Bottom - 10;
 
-        using (var fonte = new Font("Segoe UI", 10f))
-        using (var forte = new Font("Segoe UI Semibold", 10f))
+        using (var fonte = new Font("Segoe UI", 9.5f))
+        using (var forte = new Font("Segoe UI Semibold", 9.5f))
         using (var pincel = new SolidBrush(cor.Texto))
         using (var fraco = new SolidBrush(cor.Fraco))
         {
@@ -861,8 +1078,6 @@ sealed class Launcher : Form
             {
                 var ehTitulo = linha.StartsWith("#");
                 var texto = ehTitulo ? linha.Substring(1) : linha;
-
-                // O primeiro título costuma repetir o nome da versão, que já está em cima.
                 if (ehTitulo && assunto != null && string.Equals(texto, assunto, StringComparison.OrdinalIgnoreCase)) continue;
 
                 var caixa = new RectangleF(area.X + 18, y, area.Width - 36, limite - y);
@@ -882,28 +1097,28 @@ sealed class Launcher : Form
 
     void Rodape(Graphics g)
     {
-        var nomes = new[]
+        var nomes = new List<KeyValuePair<string, string>>
         {
-            new KeyValuePair<string, string>("pasta", "Pasta do jogo"),
-            new KeyValuePair<string, string>("trocar", full ? "Trocar para o Light" : "Trocar para o Full"),
+            new KeyValuePair<string, string>("pasta", jogo == null ? "Achar o Terraria" : "Pasta do jogo"),
             new KeyValuePair<string, string>("discord", "Discord"),
             new KeyValuePair<string, string>("github", "GitHub")
         };
+        if (jogo != null) nomes.Insert(1, new KeyValuePair<string, string>("outra", "Outra pasta"));
 
         using (var fonte = new Font("Segoe UI Semibold", 10f))
         {
-            var larguras = new float[nomes.Length];
+            var larguras = new float[nomes.Count];
             var total = 0f;
-            for (var i = 0; i < nomes.Length; i++)
+            for (var i = 0; i < nomes.Count; i++)
             {
                 larguras[i] = g.MeasureString(nomes[i].Value, fonte).Width + 30;
                 total += larguras[i] + 10;
             }
 
             var x = Largura / 2f - (total - 10) / 2f;
-            for (var i = 0; i < nomes.Length; i++)
+            for (var i = 0; i < nomes.Count; i++)
             {
-                var area = new Rectangle((int) x, Altura - 66, (int) larguras[i], 32);
+                var area = new Rectangle((int) x, Altura - 70, (int) larguras[i], 32);
                 botoes[nomes[i].Key] = area;
                 var ativo = Ativo(nomes[i].Key);
                 var luz = ativo && emCima == nomes[i].Key;
@@ -918,12 +1133,17 @@ sealed class Launcher : Form
         }
 
         using (var fonte = new Font("Segoe UI", 8.5f))
-        using (var pincel = new SolidBrush(full ? Color.FromArgb(150, cor.Fraco) : Color.FromArgb(220, 255, 255, 255)))
+        using (var pincel = new SolidBrush(escolhidoFull ? Color.FromArgb(150, cor.Fraco) : Color.FromArgb(220, 255, 255, 255)))
         {
-            var texto = (versaoTerraria == null ? "" : "Terraria " + versaoTerraria + "   ·   ") + "Zênite " + (full ? "Full" : "Light");
+            var texto = jogo == null ? "Terraria não encontrado" : (versaoTerraria == null ? "" : "Terraria " + versaoTerraria + "   ·   ") + Encurtar(jogo, 60);
             var tamanho = g.MeasureString(texto, fonte);
-            g.DrawString(texto, fonte, pincel, Largura - tamanho.Width - 26, Altura - (full ? 24 : 34));
+            g.DrawString(texto, fonte, pincel, Largura - tamanho.Width - 26, Altura - (escolhidoFull ? 24 : 34));
         }
+    }
+
+    static string Encurtar(string texto, int maximo)
+    {
+        return texto.Length <= maximo ? texto : "…" + texto.Substring(texto.Length - maximo + 1);
     }
 
     void BotaoJanela(Graphics g, string nome, Rectangle area, string simbolo)
@@ -977,6 +1197,149 @@ sealed class Launcher : Form
     }
 
     #endregion
+}
+
+/// <summary>
+/// Se o Full está liberado neste PC, conferido como o próprio Full confere: a chave é a assinatura do código desta
+/// máquina, ou a senha antiga. Aqui só se lê; a compra é no jogo.
+/// </summary>
+static class Liberacao
+{
+    const string ChavePublica = "RUNTMSAAAABvEpa7nuexqIia7sO5m0KyRKbAhq1wSy8p1/x3/BI8hBsYIkVLVDYsLJcoK5SSn77b0P3oocYbMU1233m41KAy";
+    const string SenhaAntiga = "a05b2bd8b56aa482e078335d4194590216c3a5245e67a388ec78c9f22b3f48f4";
+    const string Letras = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+
+    public static bool Liberado(string ini)
+    {
+        try
+        {
+            if (!File.Exists(ini)) return false;
+
+            string chave = null, liberado = null, secao = null;
+            foreach (var crua in File.ReadAllLines(ini))
+            {
+                var linha = crua.Trim();
+                if (linha.StartsWith("[")) secao = linha.Trim('[', ']');
+                else if (secao == "Menu" && linha.StartsWith("Chave=")) chave = linha.Substring(6);
+                else if (secao == "Menu" && linha.StartsWith("Liberado=")) liberado = linha.Substring(9);
+            }
+
+            return liberado != null && Resumo(liberado) == SenhaAntiga || chave != null && Boa(chave);
+        }
+        catch (Exception)
+        {
+            return false;
+        }
+    }
+
+    static bool Boa(string digitada)
+    {
+        var chave = Limpar(digitada);
+        if (chave.StartsWith("ZF1")) chave = chave.Substring(3);
+        if (chave.Length == 0) return false;
+
+        var assinatura = DeBase32(chave);
+        if (assinatura == null || assinatura.Length < 64) return false;
+        Array.Resize(ref assinatura, 64);
+
+        var codigo = Limpar(CodigoDaMaquina());
+        if (codigo.StartsWith("ZM")) codigo = codigo.Substring(2);
+
+        using (var publica = CngKey.Import(Convert.FromBase64String(ChavePublica), CngKeyBlobFormat.EccPublicBlob))
+        using (var ecdsa = new ECDsaCng(publica))
+        {
+            ecdsa.HashAlgorithm = CngAlgorithm.Sha256;
+            return ecdsa.VerifyData(Encoding.ASCII.GetBytes("ZF1:" + codigo), assinatura);
+        }
+    }
+
+    static string CodigoDaMaquina()
+    {
+        string id = null;
+        try
+        {
+            using (var raiz = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64))
+            using (var chave = raiz.OpenSubKey(@"SOFTWARE\Microsoft\Cryptography"))
+                id = chave == null ? null : chave.GetValue("MachineGuid") as string;
+        }
+        catch (Exception)
+        {
+            // Os nomes abaixo.
+        }
+
+        if (string.IsNullOrEmpty(id)) id = Environment.MachineName + "|" + Environment.UserName;
+
+        byte[] resumo;
+        using (var sha = SHA256.Create()) resumo = sha.ComputeHash(Encoding.UTF8.GetBytes("zenite-maquina:" + id.ToLowerInvariant()));
+
+        var corpo = ParaBase32(resumo).Substring(0, 16);
+        return "ZM-" + corpo.Substring(0, 4) + "-" + corpo.Substring(4, 4) + "-" + corpo.Substring(8, 4) + "-" + corpo.Substring(12, 4);
+    }
+
+    static string Limpar(string texto)
+    {
+        var limpo = new StringBuilder();
+        foreach (var letra in (texto ?? "").ToUpperInvariant())
+        {
+            if (letra == '-' || char.IsWhiteSpace(letra)) continue;
+            limpo.Append(letra == 'O' ? '0' : letra == 'I' || letra == 'L' ? '1' : letra == 'U' ? 'V' : letra);
+        }
+
+        return limpo.ToString();
+    }
+
+    static string ParaBase32(byte[] bytes)
+    {
+        var texto = new StringBuilder();
+        int guardado = 0, bits = 0;
+        foreach (var b in bytes)
+        {
+            guardado = (guardado << 8) | b;
+            bits += 8;
+            while (bits >= 5)
+            {
+                bits -= 5;
+                texto.Append(Letras[(guardado >> bits) & 31]);
+            }
+
+            guardado &= (1 << bits) - 1;
+        }
+
+        if (bits > 0) texto.Append(Letras[(guardado << (5 - bits)) & 31]);
+        return texto.ToString();
+    }
+
+    static byte[] DeBase32(string texto)
+    {
+        var saida = new List<byte>();
+        int guardado = 0, bits = 0;
+        foreach (var letra in texto)
+        {
+            var valor = Letras.IndexOf(letra);
+            if (valor < 0) return null;
+
+            guardado = (guardado << 5) | valor;
+            bits += 5;
+            if (bits < 8) continue;
+
+            bits -= 8;
+            saida.Add((byte) ((guardado >> bits) & 255));
+            guardado &= (1 << bits) - 1;
+        }
+
+        return saida.ToArray();
+    }
+
+    static string Resumo(string texto)
+    {
+        using (var sha = SHA256.Create())
+        {
+            var bytes = sha.ComputeHash(Encoding.UTF8.GetBytes(texto ?? ""));
+            var hex = new StringBuilder();
+            foreach (var b in bytes) hex.Append(b.ToString("x2"));
+            return hex.ToString();
+        }
+    }
 }
 
 /// <summary>

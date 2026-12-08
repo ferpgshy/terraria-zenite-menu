@@ -1,5 +1,11 @@
 # O que mudou
 
+## 2.8.0: o launcher é a porta de entrada
+
+- **Zênite Launcher para baixar sozinho:** o `Zenite-Launcher.exe`, com ícone próprio. Na primeira vez, o Windows pode pedir **Mais informações → Executar assim mesmo**, porque ele não tem assinatura digital paga.
+- O launcher **acha o Terraria** em qualquer biblioteca da Steam, ou pede a pasta, e mostra o **Light** e o **Full** lado a lado: se cada um está instalado, a versão, e se o **Full está liberado neste PC** (a compra continua dentro do jogo). O visual muda com a edição escolhida.
+- Um botão faz o que precisa: **Instalar**, **Atualizar e jogar**, **Trocar para o Light/Full** ou **Jogar**.
+
 ## 2.7.0: Construir fácil invertido
 
 - **Invertido** (Light e Full): no Construir fácil, marca o contrário da forma. No retângulo, círculo, oval, arco, triângulo e losango, é o miolo dentro da borda, na grossura escolhida. Nos quartos, o dentro de cada quarto; nos andares, o vão entre eles; no xadrez, as outras casas; na escada, o espaço acima dela. Vale para construir e para quebrar: dá para cavar o miolo de uma área e deixar as paredes, ou encher só por dentro.

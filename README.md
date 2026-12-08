@@ -11,6 +11,10 @@ Duas edições, um clique para instalar, e o seu Terraria da Steam continua send
 [![Terraria](https://img.shields.io/badge/Terraria-1.4.6.2-3f5297)](https://store.steampowered.com/app/105600/Terraria/)
 [![Licença](https://img.shields.io/badge/licen%C3%A7a-GPL--3.0-7a4f24)](LICENSE)
 
+### ⬇️ [**Baixar o Zênite Launcher**](https://github.com/ferpgshy/terraria-zenite-menu/releases/latest/download/Zenite-Launcher.exe)
+
+Abra o **`Zenite-Launcher.exe`**. Ele acha o seu Terraria, mostra o Light e o Full, e instala, atualiza ou troca de edição com um clique.
+
 </div>
 
 ---
@@ -58,7 +62,7 @@ Na primeira vez, **todas as trapaças começam desligadas**: você liga só o qu
 
 **🛡️ Proteção da base.** Arraste uma área (ou clique num bloco) para protegê-la: nada ali quebra nem é trocado, seja com picareta, machado, martelo, colocando outro bloco, plataforma, móvel ou parede, mesmo num espaço vazio, Minerar o veio ou Quebrar fácil. Um contorno na cor do seu time mostra o que está protegido. Para mexer na base, ligue o **Modo obra**. Fica em Construir → Proteção da base.
 
-**🚀 Launcher Zênite.** O atalho **Zênite** abre uma janela com a cara da sua edição: a versão instalada e a mais nova, as novidades, o botão **Jogar** (que atualiza antes, se precisar) e a troca entre Light e Full. Ele é montado no seu PC na instalação, então o Windows não reclama dele.
+**🚀 Launcher Zênite.** O atalho **Zênite** abre uma janela com a cara da sua edição: a versão instalada e a mais nova, as novidades, o botão **Jogar** (que atualiza antes, se precisar) e a troca entre Light e Full. Ele também vem pronto para baixar sozinho, e acha o seu Terraria, mostra o Light e o Full e instala tudo.
 
 **🌐 Modo Zênite.** Ligue na aba **Time** e você entra na sala do mundo em que está, no servidor do Zênite. Todo mundo ali com o Zênite vê quem está na sala e escolhe o que **seguir**: a proteção da base, os baús da Pilha Rápida e a lista do Lixo automático. Daí em diante é tudo automático: qualquer um mexe e muda para todos na hora, inclusive para quem entra depois. Quem está na sala também vê o que você ligou e que antes só aparecia na sua tela: a lanterna, a arma maior, os golpes mais rápidos e o movimento livre. Funciona no solo também: a sala é do mundo, então quando você hospedar, os amigos já recebem a sua base e os seus baús. Não precisa de conta nem de configurar nada.
 
@@ -76,6 +80,16 @@ Na primeira vez, **todas as trapaças começam desligadas**: você liga só o qu
 ## 🚀 Como instalar
 
 **Você precisa de:** Windows 10 ou 11 e o Terraria **1.4.6.2** da Steam. A versão aparece na tela inicial do jogo.
+
+### Pelo launcher (o jeito mais fácil)
+
+1. Baixe o [**`Zenite-Launcher.exe`**](https://github.com/ferpgshy/terraria-zenite-menu/releases/latest/download/Zenite-Launcher.exe) e abra.
+2. Escolha o **Light** ou o **Full**. O launcher mostra se cada um está instalado, a versão, e se o Full já está liberado neste PC. A compra do Full continua dentro do jogo.
+3. Clique em **Instalar** e em **Sim** no Windows. Depois, é só usar o atalho **Zênite** da Área de Trabalho: ele atualiza antes de jogar quando sai versão nova.
+
+> O Windows pode mostrar **"O Windows protegeu o computador"** na primeira vez, porque o launcher é um programa novo e sem assinatura digital paga. Clique em **Mais informações → Executar assim mesmo**. O código dele está em [`Launcher`](Launcher), e a SHA-256 está na parte de Segurança.
+
+### Pelo pacote da edição
 
 1. **Feche o Terraria.**
 2. **Baixe a edição** que você escolheu e extraia o `.zip` numa pasta comum, como a Área de Trabalho. Não extraia dentro da pasta do Terraria.
@@ -225,6 +239,7 @@ Get-FileHash *.exe, *.dll | Format-Table Hash, @{ n = 'Arquivo'; e = { Split-Pat
 
 | Arquivo | SHA-256 |
 |---|---|
+| `Zenite-Launcher.exe` (2.8.0) | `0942D9C04CD066A214FC9FA4F228530EEE329533BDF4EC3F38538F78BEC2A1DC` |
 | `TerrariaPatcher.exe` | `D687E6FE94384BE45F27662E6B154BA91A7044D60C8EDD5E6A88F9A8B8045ED4` |
 | `PluginLoader.XNA.dll` | `D4F549AB167CBB55ECABD379FD460C17884E1F822BA2E767E8CD739B98C6DD94` |
 | `Mono.Cecil.dll` | `C41BDB9FFD3C5F6E17D2382C1012D73703E035E3F1100245FDD4E08C8DC6EB5B` |
@@ -242,6 +257,7 @@ Light/                      a edição Light, igual ao que vai no zip
   atualizar.ps1
   TerrariaPatcher/          o instalador oficial e os plugins (Plugins/)
 Full/                       a edição Full, com a mesma organização
+Launcher/                   o código e o ícone do Zenite-Launcher.exe
 servidor/                   o servidor do Modo Zênite (Cloudflare Worker), com um teste local
 CHANGELOG.md                o que mudou em cada versão
 THIRD-PARTY-NOTICES.md      créditos e licenças de terceiros

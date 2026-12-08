@@ -749,7 +749,7 @@ if (-not $daCopia)
 
     Copy-Item -LiteralPath $patcher -Destination $copiaDoAtalho -Recurse -Force
     Copy-Item -LiteralPath $PSCommandPath -Destination $copiaDoAtalho -Force
-    foreach ($nome in 'Instalar ou atualizar.bat', 'Zenite.cs')
+    foreach ($nome in 'Instalar ou atualizar.bat', 'Zenite.cs', 'Zenite.ico')
     {
         $arquivo = Join-Path $aqui $nome
         if (Test-Path -LiteralPath $arquivo) { Copy-Item -LiteralPath $arquivo -Destination $copiaDoAtalho -Force }
@@ -830,16 +830,16 @@ function Criar-Zenite
         catch { Rename-Item -LiteralPath $zenite -NewName ('Zenite.old-' + [guid]::NewGuid().ToString('N') + '.exe') }
     }
 
-    # O ícone do próprio Terraria.
+    # O ícone do Zênite, que vem no pacote, ou o do próprio Terraria.
     $icone = Join-Path $copiaDoAtalho 'Zenite.ico'
-    try
+    if (-not (Test-Path -LiteralPath $icone)) { try
     {
         Add-Type -AssemblyName System.Drawing
         $imagem = [System.Drawing.Icon]::ExtractAssociatedIcon($exe)
         $saida = [IO.File]::Create($icone)
         try { $imagem.Save($saida) } finally { $saida.Close() }
     }
-    catch { $icone = $null }
+    catch { $icone = $null } }
 
     $compilador = New-Object Microsoft.CSharp.CSharpCodeProvider
     $parametros = New-Object System.CodeDom.Compiler.CompilerParameters
@@ -848,7 +848,7 @@ function Criar-Zenite
     $parametros.OutputAssembly = $zenite
     $parametros.CompilerOptions = '/target:winexe /optimize'
     if ($icone) { $parametros.CompilerOptions += ' /win32icon:"' + $icone + '"' }
-    foreach ($referencia in 'System.dll', 'System.Drawing.dll', 'System.Windows.Forms.dll', 'System.IO.Compression.dll',
+    foreach ($referencia in 'System.dll', 'System.Core.dll', 'System.Drawing.dll', 'System.Windows.Forms.dll', 'System.IO.Compression.dll',
         'System.IO.Compression.FileSystem.dll') { [void]$parametros.ReferencedAssemblies.Add($referencia) }
 
     $resultado = $compilador.CompileAssemblyFromFile($parametros, $fonte)
