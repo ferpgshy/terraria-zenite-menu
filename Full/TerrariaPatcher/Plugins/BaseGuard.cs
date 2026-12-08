@@ -90,20 +90,18 @@ namespace TranscendPlugins
             var y = Player.tileTargetY;
             if (!Guard.Stops(x, y) || !WorldGen.InWorld(x, y)) return;
 
-            // A tool breaks. A block, platform or wall aimed at one already there swaps it, the game's own block
-            // swapping, which takes the old one away just the same. Placing into an empty spot is building, and is left.
-            var tile = Main.tile[x, y];
+            // A protected part of the base stays as it is: a tool breaks, and a block, platform, piece of furniture or
+            // wall would swap what is there or fill a spot left empty on purpose. All of that waits for building mode.
             var breaks = item.pick > 0 || item.axe > 0 || item.hammer > 0;
-            var swapsBlock = item.createTile >= 0 && tile != null && tile.active();
-            var swapsWall = item.createWall > 0 && tile != null && tile.wall > 0;
-            if (!breaks && !swapsBlock && !swapsWall) return;
+            var places = item.createTile >= 0 || item.createWall > 0;
+            if (!breaks && !places) return;
 
             player.controlUseItem = false;
 
             if (Main.GameUpdateCount - lastTold < 240) return;
 
             lastTold = Main.GameUpdateCount;
-            Main.NewText("Bloco protegido. Ligue o Modo obra para mexer na base.", 230, 190, 110);
+            Main.NewText("Área protegida. Ligue o Modo obra para mexer na base.", 230, 190, 110);
         }
 
         public bool OnChatCommand(string command, string[] args)

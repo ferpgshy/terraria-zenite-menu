@@ -1,5 +1,9 @@
 # O que mudou
 
+## 2.5.1: base protegida por inteiro
+
+- **Proteção da base:** colocar um bloco, plataforma, móvel ou parede num espaço vazio da área protegida também fica travado, e o Construir fácil pula esses espaços. Agora a base protegida fica exatamente como está até você ligar o **Modo obra**.
+
 ## 2.5.0: launcher Zênite
 
 **Novo**

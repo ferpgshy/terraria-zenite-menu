@@ -267,6 +267,9 @@ namespace TranscendPlugins.Shared.Building
             if (!WorldGen.InWorld(x, y, AreaBlocks.Edge)) return Outcome.Skipped;
             if (!AreaBlocks.IsKnown(x, y)) return Outcome.Later;
 
+            // A protected part of the base stays as it is, empty spots too, until building mode is on.
+            if (Storage.Guard.Stops(x, y)) return Outcome.Skipped;
+
             var tile = Main.tile[x, y];
             if (piece.Matches(tile) || !CanPlace(player, piece, x, y)) return Outcome.Skipped;
 

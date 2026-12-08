@@ -56,7 +56,7 @@ Na primeira vez, **todas as trapaças começam desligadas**: você liga só o qu
 
 **🧱 Construir fácil.** Segure um bloco ou uma parede e escolha a forma: livre, balde, retângulo, círculo, escada, andares, quartos e outras. Arraste para marcar, clique para construir, e desfaça se não gostar. Cada bloco gasta um item seu.
 
-**🛡️ Proteção da base.** Arraste uma área (ou clique num bloco) para protegê-la: nada ali quebra nem é trocado, seja com picareta, machado, martelo, colocando outro bloco, plataforma ou parede por cima, Minerar o veio ou Quebrar fácil. Um contorno na cor do seu time mostra o que está protegido. Para mexer na base, ligue o **Modo obra**. Fica em Construir → Proteção da base.
+**🛡️ Proteção da base.** Arraste uma área (ou clique num bloco) para protegê-la: nada ali quebra nem é trocado, seja com picareta, machado, martelo, colocando outro bloco, plataforma, móvel ou parede, mesmo num espaço vazio, Minerar o veio ou Quebrar fácil. Um contorno na cor do seu time mostra o que está protegido. Para mexer na base, ligue o **Modo obra**. Fica em Construir → Proteção da base.
 
 **🚀 Launcher Zênite.** O atalho **Zênite** abre uma janela com a cara da sua edição: a versão instalada e a mais nova, as novidades, o botão **Jogar** (que atualiza antes, se precisar) e a troca entre Light e Full. Ele é montado no seu PC na instalação, então o Windows não reclama dele.
 
