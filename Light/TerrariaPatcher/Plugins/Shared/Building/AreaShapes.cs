@@ -91,7 +91,7 @@ namespace TranscendPlugins.Shared.Building
         /// <summary>
         /// Whether a shape can be turned inside out: everything drawn from one corner to the other but a line.
         /// </summary>
-        public static bool CanInvert(AreaShape shape)
+        public static bool CanInvert(AreaShape shape, bool full)
         {
             return shape != AreaShape.Free && shape != AreaShape.Bucket && shape != AreaShape.Line;
         }
@@ -123,8 +123,10 @@ namespace TranscendPlugins.Shared.Building
         /// <summary>
         /// Where a drag really ends, for the shapes that cannot have just any size, and for one that is too large.
         /// </summary>
-        public static Point End(AreaShape shape, Point from, Point to)
+        public static Point End(AreaShape shape, Point from, Point to, AreaStyle style)
         {
+            if (shape == AreaShape.Rooms || shape == AreaShape.Floors) return Snapped(shape, from, to, style);
+
             const int longest = Area.LongestSide - 1;
 
             var x = Math.Max(-longest, Math.Min(longest, to.X - from.X));
@@ -161,11 +163,38 @@ namespace TranscendPlugins.Shared.Building
         }
 
         /// <summary>
+        /// Rooms and floors grow a whole room or floor at a time, so that every one of them is exactly the free size
+        /// asked for: the box ends where the next wall or floor would be.
+        /// </summary>
+        private static Point Snapped(AreaShape shape, Point from, Point to, AreaStyle style)
+        {
+            var thickness = shape == AreaShape.Rooms ? 1 : Math.Max(1, style.Thickness);
+            var across = Math.Max(1, style.GapWidth) + 1;
+            var down = Math.Max(1, style.GapHeight) + thickness;
+
+            var x = to.X - from.X;
+            var y = to.Y - from.Y;
+
+            // How many rooms across and floors or rooms down, the nearest to where the mouse is, at least one.
+            var columns = shape == AreaShape.Rooms ? Math.Max(1, (int) Math.Round(Math.Abs(x) / (double) across)) : 0;
+            var rows = Math.Max(1, (int) Math.Round((Math.Abs(y) - (thickness - 1)) / (double) down));
+
+            Func<int> width = () => shape == AreaShape.Rooms ? columns * across + 1 : Math.Min(Math.Abs(x) + 1, Area.LongestSide);
+            Func<int> height = () => rows * down + thickness;
+
+            // Held to the largest area there can be, a room or floor at a time.
+            while ((width() > Area.LongestSide || (double) width() * height() > Area.MostBlocks) && columns > 1) columns--;
+            while ((height() > Area.LongestSide || (double) width() * height() > Area.MostBlocks) && rows > 1) rows--;
+
+            return new Point(from.X + (x < 0 ? -1 : 1) * (width() - 1), from.Y + (y < 0 ? -1 : 1) * (height() - 1));
+        }
+
+        /// <summary>
         /// Makes a shape that goes from the block where a drag began to the one where it ended, or its opposite.
         /// </summary>
         public static Area Make(AreaShape shape, Point from, Point to, AreaStyle style)
         {
-            if (!style.Inverted || !CanInvert(shape)) return Shape(shape, from, to, style);
+            if (!style.Inverted || !CanInvert(shape, style.Full)) return Shape(shape, from, to, style);
 
             style.Inverted = false;
 
@@ -204,7 +233,7 @@ namespace TranscendPlugins.Shared.Building
 
         private static Area Shape(AreaShape shape, Point from, Point to, AreaStyle style)
         {
-            to = End(shape, from, to);
+            to = End(shape, from, to, style);
 
             var area = new Area(Math.Min(from.X, to.X), Math.Min(from.Y, to.Y), Math.Abs(to.X - from.X) + 1,
                 Math.Abs(to.Y - from.Y) + 1);

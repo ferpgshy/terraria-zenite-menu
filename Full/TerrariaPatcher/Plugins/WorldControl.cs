@@ -382,11 +382,21 @@ namespace TranscendPlugins
             // here, which leaves the world as it was before it was played on a server.
             var on = Enabled && Main.netMode == 1;
 
-            Want<CreativePowers.StopBiomeSpreadPower>("Infeccao", on && StopInfection);
+            // Outside Journey mode nobody has a way to change these back, so whatever is left in the world (from a
+            // server, or from the Journey mode menu while it was unlocked) goes back to normal as long as nothing here
+            // asks for it and the Journey mode menu is not open to anyone.
+            var journeyMenu = Loader.GetPlugin("JourneyModeUnlocked");
+            var force = !Main.IsJourneyMode && (journeyMenu == null || !journeyMenu.Enabled);
+
+            Want<CreativePowers.StopBiomeSpreadPower>("Infeccao", on && StopInfection, force);
 #if !LIGHT
-            Want<CreativePowers.FreezeTime>("Tempo", on && StopTime);
-            WantRate(on && ChangeTimeSpeed && !StopTime ? (int) Math.Round(Limit(TimeSpeed, 1, FastestTime)) : 1);
+            Want<CreativePowers.FreezeTime>("Tempo", on && StopTime, force);
+            WantRate(on && ChangeTimeSpeed && !StopTime ? (int) Math.Round(Limit(TimeSpeed, 1, FastestTime)) : 1, force);
 #endif
+            if (!force) return;
+
+            Want<CreativePowers.FreezeRainPower>("Chuva", false, true);
+            Want<CreativePowers.FreezeWindDirectionAndStrength>("Vento", false, true);
         }
 
         private static string Key(string what)
@@ -404,13 +414,16 @@ namespace TranscendPlugins
             MenuStore.Write("NoServidor", Key(what), mine ? "1" : "0");
         }
 
-        private static void Want<T>(string what, bool wanted) where T : CreativePowers.ASharedTogglePower
+        private static void Want<T>(string what, bool wanted, bool force = false) where T : CreativePowers.ASharedTogglePower
         {
             var power = CreativePowerManager.Instance.GetPower<T>();
             if (power == null || power.Enabled == wanted) return;
 
-            // What somebody else switched on stays on.
-            if (!wanted && !Mine(what)) return;
+            // What somebody else switched on stays on, in a Journey world, where it can be switched off again.
+            if (!wanted && !Mine(what) && !force) return;
+
+            // Putting things back is only for whoever may, and says nothing to anyone else.
+            if (!wanted && !Mine(what) && !CreativePowersHelper.IsAvailableForPlayer(power, Main.myPlayer)) return;
             if (!Allowed(power)) return;
 
             var packet = NetCreativePowersModule.PreparePacket(power.PowerId, 1);
@@ -421,11 +434,14 @@ namespace TranscendPlugins
         }
 #if !LIGHT
 
-        private static void WantRate(int rate)
+        private static void WantRate(int rate, bool force = false)
         {
             var power = CreativePowerManager.Instance.GetPower<CreativePowers.ModifyTimeRate>();
             if (power == null || power.TargetTimeRate == rate) return;
-            if (rate == 1 && !Mine("Ritmo")) return;
+            if (rate == 1 && !Mine("Ritmo") && !force) return;
+
+            // Putting things back is only for whoever may, and says nothing to anyone else.
+            if (rate == 1 && force && !Mine("Ritmo") && !CreativePowersHelper.IsAvailableForPlayer(power, Main.myPlayer)) return;
             if (!Allowed(power)) return;
 
             var packet = NetCreativePowersModule.PreparePacket(power.PowerId, sizeof(float));

@@ -1,8 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
 using PluginLoader;
 using Terraria;
 using Terraria.DataStructures;
+using Terraria.GameContent.UI.ResourceSets;
 using Terraria.ID;
 using TranscendPlugins.Shared;
 using TranscendPlugins.Shared.UI;
@@ -198,6 +201,9 @@ namespace TranscendPlugins
 
             if (MoreLife) player.statLifeMax2 += Within(ExtraLife, 0, MostExtraLife);
 
+            HeartBar.Fix = MoreLife && Enabled;
+            if (MoreLife) HeartBar.Install();
+
             if (MoreMana) player.statManaMax2 += Within(ExtraMana, 0, MostExtraMana);
 
             if (LessDamage)
@@ -298,6 +304,118 @@ namespace TranscendPlugins
                 {
                     player.hurtCooldowns[timer] = Math.Max(player.hurtCooldowns[timer], frames);
                 }
+            }
+        }
+    }
+
+    /// <summary>
+    /// The game's own hearts, drawn right with a lot of extra life. The game works out how much each heart is worth
+    /// as if the extra were small, and starts the second row at the eleventh heart even when the first has fewer, so
+    /// with thousands of extra life the second row never fills. Around its fancy heart set, this lets the game get
+    /// everything ready, then shares the life evenly over at most twenty hearts, as many as the game would show, and
+    /// lets it draw. Switched off, it only passes everything on.
+    /// </summary>
+    public sealed class HeartBar : IPlayerResourcesDisplaySet
+    {
+        /// <summary>
+        /// Whether the hearts are worked out again, while the extra life is on.
+        /// </summary>
+        public static bool Fix;
+
+        private const BindingFlags Inside = BindingFlags.Instance | BindingFlags.NonPublic;
+
+        private static readonly Type Fancy =
+            typeof(Main).Assembly.GetType("Terraria.GameContent.UI.ResourceSets.FancyClassicPlayerResourcesDisplaySet");
+
+        private static readonly FieldInfo Sets = typeof(PlayerResourceSetsManager).GetField("_sets", Inside);
+        private static readonly FieldInfo Active = typeof(PlayerResourceSetsManager).GetField("_activeSet", Inside);
+
+        private static readonly MethodInfo Prepare = Find("PrepareFields");
+        private static readonly MethodInfo DrawLife = Find("DrawLifeBar");
+        private static readonly MethodInfo DrawMana = Find("DrawManaBar");
+
+        private static PlayerResourceSetsManager installedIn;
+
+        private readonly IPlayerResourcesDisplaySet inner;
+
+        private HeartBar(IPlayerResourcesDisplaySet inner)
+        {
+            this.inner = inner;
+        }
+
+        public string NameKey
+        {
+            get { return inner.NameKey; }
+        }
+
+        public string ConfigKey
+        {
+            get { return inner.ConfigKey; }
+        }
+
+        public void TryToHover()
+        {
+            inner.TryToHover();
+        }
+
+        public void Draw()
+        {
+            var player = Main.LocalPlayer;
+            if (!Fix || Prepare == null || DrawLife == null || DrawMana == null || player.statLifeMax2 <= player.statLifeMax)
+            {
+                inner.Draw();
+                return;
+            }
+
+            Prepare.Invoke(inner, new object[] { player });
+
+            var life = player.statLifeMax2;
+            var hearts = Math.Max(1, Math.Min(20, (int) Math.Ceiling(life / 20f)));
+            var perHeart = life / (float) hearts;
+
+            Put("_lifePerHeart", perHeart);
+            Put("_heartCountRow1", Math.Min(10, hearts));
+            Put("_heartCountRow2", Math.Max(0, hearts - 10));
+            Put("_lastHeartFillingIndex", (int) (player.statLife / perHeart));
+            Put("_lastHeartPanelIndex", hearts - 1);
+
+            DrawLife.Invoke(inner, new object[] { Main.spriteBatch });
+            DrawMana.Invoke(inner, new object[] { Main.spriteBatch });
+        }
+
+        private void Put(string name, object value)
+        {
+            var field = Fancy.GetField(name, Inside);
+            if (field != null) field.SetValue(inner, value);
+        }
+
+        private static MethodInfo Find(string name)
+        {
+            return Fancy == null ? null : Fancy.GetMethod(name, Inside);
+        }
+
+        /// <summary>
+        /// Wraps the game's fancy heart sets, once, keeping the one in use in use. The others are left alone.
+        /// </summary>
+        public static void Install()
+        {
+            var manager = Main.ResourceSetsManager;
+            if (manager == null || manager == installedIn || Fancy == null || Sets == null || Active == null) return;
+
+            var sets = Sets.GetValue(manager) as Dictionary<string, IPlayerResourcesDisplaySet>;
+            if (sets == null || sets.Count == 0) return;
+
+            installedIn = manager;
+            var active = Active.GetValue(manager);
+
+            foreach (var key in sets.Keys.ToList())
+            {
+                var set = sets[key];
+                if (set == null || set.GetType() != Fancy) continue;
+
+                var wrapped = new HeartBar(set);
+                sets[key] = wrapped;
+                if (ReferenceEquals(active, set)) Active.SetValue(manager, wrapped);
             }
         }
     }

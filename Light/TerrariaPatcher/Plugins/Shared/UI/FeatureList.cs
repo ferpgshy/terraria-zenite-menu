@@ -1201,7 +1201,7 @@ namespace TranscendPlugins.Shared.UI
                     Noted(Whole("relogios", "InfiniteSundial", "Relógios sem espera",
                         "Use os Relógios Solar e Lunar Encantados quantas vezes quiser."), Note.Solo),
                     Noted(Whole("jornada", "JourneyModeUnlocked", "Menu do modo Jornada",
-                        "Libera o menu em qualquer mundo. Mexe na memória do jogo."), Note.Careful),
+                        "Libera o menu em qualquer mundo. Ao desligar, tempo, chuva e vento voltam ao normal."), Note.Careful),
                     Noted(Once("limpar", "WorldActions", "ClearItems", "Limpar itens do chão",
                         "Apaga os itens caídos, menos as Bolsas do Tesouro. Pede para confirmar."), Note.Partial)));
         }

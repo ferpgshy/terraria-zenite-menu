@@ -258,6 +258,11 @@ namespace TranscendPlugins.Shared.Building
         /// Places something where there is room for it. Gives back whether something had to be broken first, which a
         /// server counts.
         /// </summary>
+        /// <summary>
+        /// While a job swaps the base's own blocks for others, which the protection is there to allow on purpose.
+        /// </summary>
+        public static bool GuardFree;
+
         public static Outcome Place(Player player, Piece piece, int x, int y, bool free, out bool cleared,
             out bool actuated)
         {
@@ -268,7 +273,7 @@ namespace TranscendPlugins.Shared.Building
             if (!AreaBlocks.IsKnown(x, y)) return Outcome.Later;
 
             // A protected part of the base stays as it is, empty spots too, until building mode is on.
-            if (Storage.Guard.Stops(x, y)) return Outcome.Skipped;
+            if (!GuardFree && Storage.Guard.Stops(x, y)) return Outcome.Skipped;
 
             var tile = Main.tile[x, y];
             if (piece.Matches(tile) || !CanPlace(player, piece, x, y)) return Outcome.Skipped;
@@ -346,8 +351,9 @@ namespace TranscendPlugins.Shared.Building
                 if (piece.Kind == PieceKind.Falling && WorldGen.BlockBelowMakesSandFall(x, y)) return Outcome.Later;
             }
 
-            // Swapping takes away what was there, which a protected part of the base keeps.
-            if (Storage.Guard.Stops(x, y)) return Outcome.Skipped;
+            // Swapping takes away what was there, which a protected part of the base keeps, unless the base itself is
+            // what is being swapped.
+            if (!GuardFree && Storage.Guard.Stops(x, y)) return Outcome.Skipped;
 
             var material = Materials.Find(player, piece.Material);
             if (material == null) return Outcome.OutOfItems;

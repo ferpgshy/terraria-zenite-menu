@@ -15,13 +15,22 @@ namespace TildemancerPlugins
         [SettingDescription("Says in chat whether the Journey mode menu was unlocked.")]
         private static readonly Setting<bool> ShowChatMessage = true;
 
-        public JourneyModeUnlocked() : base(enabledByDefault: false)
-        { }
+        /// <summary>
+        /// Where the game's check was changed, to change it back when switched off.
+        /// </summary>
+        private IntPtr patchedAt = IntPtr.Zero;
 
-        /// <inheritdoc />
-        public override bool RequiresRestart
+        public JourneyModeUnlocked() : base(enabledByDefault: false)
         {
-	        get { return true; }
+            // Switched off, the menu is locked again at once, and switched on again it is unlocked again.
+            EnabledChanged += () =>
+            {
+                _attempted = false;
+                if (Enabled || patchedAt == IntPtr.Zero) return;
+
+                if (WriteByte(patchedAt, 0x74)) patchedAt = IntPtr.Zero;
+                Main.CreativeMenu.CloseMenu();
+            };
         }
 
         private static readonly byte[] Aob = new byte[] { 0x74, 0x10, 0x8B, 0xCE, 0x33, 0xD2, 0xE8 };
@@ -85,7 +94,10 @@ namespace TildemancerPlugins
                     return false;
             }
 
-            return WriteByte(found, 0x76);
+            if (!WriteByte(found, 0x76)) return false;
+
+            patchedAt = found;
+            return true;
         }
 
         private static IntPtr FindPattern(IntPtr start, int length, byte[] pattern)

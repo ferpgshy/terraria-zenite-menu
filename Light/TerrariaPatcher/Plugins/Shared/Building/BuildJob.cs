@@ -88,10 +88,16 @@ namespace TranscendPlugins.Shared.Building
 
         public Piece Piece { get; private set; }
 
-        public BuildJob(Area area, AreaKit kit, int total, Piece piece, bool swap, CornerCut corners)
+        /// <summary>
+        /// Whether this swaps the protected base's blocks, as asked, and so goes past the protection.
+        /// </summary>
+        private readonly bool baseSwap;
+
+        public BuildJob(Area area, AreaKit kit, int total, Piece piece, bool swap, CornerCut corners, bool baseSwap = false)
             : base(area, kit, total)
         {
             Piece = piece;
+            this.baseSwap = baseSwap;
 
             this.swap = swap;
             this.corners = corners;
@@ -116,8 +122,16 @@ namespace TranscendPlugins.Shared.Building
                 return;
             }
 
-            if (!isCutting) Place(player);
-            else Cut();
+            Placing.GuardFree = baseSwap;
+            try
+            {
+                if (!isCutting) Place(player);
+                else Cut();
+            }
+            finally
+            {
+                Placing.GuardFree = false;
+            }
         }
 
         private void Place(Player player)

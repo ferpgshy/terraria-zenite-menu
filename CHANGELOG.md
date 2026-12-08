@@ -1,5 +1,13 @@
 # O que mudou
 
+## 2.8.3: trocar a base e o mundo volta ao normal
+
+- **Construir fácil → Trocar o que já existe → Só a base protegida** (Full): selecione uma área e segure o bloco ou a parede nova. Só os blocos (ou as paredes) da base protegida são trocados pelo que você segura, sem precisar ligar o Modo obra; o resto da área e os móveis ficam como estão.
+- **O mundo volta ao normal** (Full): num mundo que não é Jornada, o tempo congelado, a velocidade do tempo, a chuva e o vento travados e a infecção parada voltam ao normal sozinhos assim que nenhuma opção pede por eles. Antes podiam ficar presos no mundo, por exemplo depois de usar o Menu do modo Jornada ou de hospedar com a Velocidade do tempo ligada, sem jeito de voltar.
+- **Menu do modo Jornada:** liga e desliga na hora, sem reiniciar o jogo.
+- **Corações com a Vida máxima extra** (Full): com milhares de vida a mais, a segunda fileira de corações ficava apagada mesmo com a vida cheia (uma conta do próprio jogo, feita para pouca vida extra). Agora a vida se divide igual entre até 20 corações, e eles enchem e esvaziam certinho.
+- **Quartos e andares na medida certa:** a área cresce de sala em sala enquanto você arrasta, então com Altura livre 6 e Largura livre 10 todas as salas têm exatamente 10 × 6 por dentro. Os andares têm sempre o mesmo vão, com piso em cima e embaixo. Antes, o espaço era dividido em salas parecidas, mas não iguais.
+
 ## 2.8.2: só o launcher no release
 
 - O release agora tem só o **`Zenite-Launcher.exe`**. O launcher e o "Atualizar agora" do jogo baixam o código da versão, que já traz as pastas **Light** e **Full** prontas para instalar.

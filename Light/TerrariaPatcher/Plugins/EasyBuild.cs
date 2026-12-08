@@ -993,7 +993,7 @@ namespace TranscendPlugins
 
             if (shape == AreaShape.Rooms) PlaceNumber(flow, "Largura livre", GapWidth, LongestGap, draw);
 
-            if (AreaShapes.CanInvert(shape) && !IsPlatformStairs)
+            if (AreaShapes.CanInvert(shape, Full) && !IsPlatformStairs)
                 PlaceFlag(flow, "Invertido",
                     "Marca o contrário da forma: o miolo dentro da borda, o vão entre os andares, o dentro dos quartos, " +
                     "as outras casas do xadrez e o espaço acima da escada.", Inverted, draw);
@@ -1177,7 +1177,7 @@ namespace TranscendPlugins
         {
             if (!dragging || !moved || !HasCorners(Shape)) return;
 
-            var end = AreaShapes.End(Shape, from, to);
+            var end = AreaShapes.End(Shape, from, to, Style);
             var text = (Math.Abs(end.X - from.X) + 1) + " x " + (Math.Abs(end.Y - from.Y) + 1);
 
             var box = new Rectangle(Main.mouseX + 22, Main.mouseY + 18, (int) Lettering.Name.Measure(text) + 16,

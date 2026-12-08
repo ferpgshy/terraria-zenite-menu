@@ -62,9 +62,11 @@ namespace TranscendPlugins
         private static readonly Setting<bool> Inverted = false;
 
 #if !LIGHT
-        [SettingDescription("Whether only what is made of the same as the block where the drag began is swapped or " +
-                            "broken.")]
+        [SettingDescription("Whether only what is made of the same as the block where the drag began is broken.")]
         private static readonly Setting<bool> SameMaterial = false;
+
+        [SettingDescription("Whether swapping only changes the protected base's blocks or walls, for what is held.")]
+        private static readonly Setting<bool> OnlyBase = false;
 
 #endif
 
@@ -646,6 +648,7 @@ namespace TranscendPlugins
             marked = AreaShapes.Make(Shape, from, to, Style);
 #if !LIGHT
             if (UsesSameMaterial) marked = OnlyLike(marked, from);
+            if (SwapsBase) marked = OnlyBaseIn(marked);
 #endif
 
             Preview();
@@ -657,7 +660,40 @@ namespace TranscendPlugins
         /// </summary>
         private bool UsesSameMaterial
         {
-            get { return SameMaterial && (work == AreaWork.Break || Replace); }
+            get { return SameMaterial && work == AreaWork.Break; }
+        }
+
+        /// <summary>
+        /// Whether building swaps only the protected base: its blocks for the block held, or its walls for the wall.
+        /// </summary>
+        private bool SwapsBase
+        {
+            get { return OnlyBase && Replace && work == AreaWork.Build; }
+        }
+
+        /// <summary>
+        /// The protected blocks of an area that have what the held item would swap: a wall, or a solid block or a
+        /// platform. Furniture and empty spots are left as they are.
+        /// </summary>
+        private Area OnlyBaseIn(Area area)
+        {
+            var walls = held != null && held.IsWall;
+            var kept = new Area(area.Left, area.Top, area.Width, area.Height);
+
+            foreach (var block in area.All())
+            {
+                if (!AreaBlocks.IsKnown(block.X, block.Y) || !Shared.Storage.Guard.IsInside(block.X, block.Y)) continue;
+
+                var tile = Main.tile[block.X, block.Y];
+                if (tile == null) continue;
+
+                var has = walls
+                    ? tile.wall > 0
+                    : tile.active() && (Main.tileSolid[tile.type] && !Main.tileSolidTop[tile.type] || Terraria.ID.TileID.Sets.Platforms[tile.type]);
+                if (has) kept.Add(block.X, block.Y);
+            }
+
+            return kept;
         }
 
         /// <summary>
@@ -945,7 +981,13 @@ namespace TranscendPlugins
                           (work == AreaWork.Build || WantedTarget != BreakTarget.Both);
             var total = isKnown ? preview.Changes : 0;
 
-            if (work == AreaWork.Build) job = new BuildJob(marked, kit, total, held, Replace, Corners);
+            if (work == AreaWork.Build && SwapsBase && Shared.Storage.Guard.Count == 0)
+            {
+                Say("Marque a base primeiro, em Construir > Proteção da base.", true);
+                return;
+            }
+
+            if (work == AreaWork.Build) job = new BuildJob(marked, kit, total, held, Replace, Corners, SwapsBase);
             else job = new BreakJob(marked, kit, total, Choice);
 #endif
 
@@ -1210,7 +1252,7 @@ namespace TranscendPlugins
 
             if (shape == AreaShape.Rooms) PlaceNumber(flow, "Largura livre", GapWidth, LongestGap, draw);
 
-            if (AreaShapes.CanInvert(shape) && !IsPlatformStairs)
+            if (AreaShapes.CanInvert(shape, Full) && !IsPlatformStairs)
                 PlaceFlag(flow, "Invertido",
                     "Marca o contrário da forma: o miolo dentro da borda, o vão entre os andares, o dentro dos quartos, " +
                     "as outras casas do xadrez e o espaço acima da escada.", Inverted, draw);
@@ -1231,9 +1273,9 @@ namespace TranscendPlugins
 
                 if (Replace)
                 {
-                    PlaceFlag(flow, "Só um material",
-                        "Troca só o que for do mesmo material do bloco onde você começou a arrastar, e deixa o resto.",
-                        SameMaterial, draw);
+                    PlaceFlag(flow, "Só a base protegida",
+                        "Troca só os blocos ou as paredes da base protegida pelo que você segura, mesmo sem o Modo obra. " +
+                        "O resto da área fica como está.", OnlyBase, draw);
 
                     PlaceFlag(flow, "Guardar o que sai",
                         "Desligado, o que é trocado some em vez de ir para o inventário.", KeepItems, draw);
@@ -1481,7 +1523,7 @@ namespace TranscendPlugins
         {
             if (!dragging || !moved || !HasCorners(Shape)) return;
 
-            var end = AreaShapes.End(Shape, from, to);
+            var end = AreaShapes.End(Shape, from, to, Style);
             var text = (Math.Abs(end.X - from.X) + 1) + " x " + (Math.Abs(end.Y - from.Y) + 1);
 
             var box = new Rectangle(Main.mouseX + 22, Main.mouseY + 18, (int) Lettering.Name.Measure(text) + 16,
