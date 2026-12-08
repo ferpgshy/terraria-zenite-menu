@@ -1078,15 +1078,13 @@ namespace TranscendPlugins.Shared.UI
         }
 
         /// <summary>
-        /// The base's protection: building mode, marking blocks, and sharing them, all in the menu.
+        /// The base's protection: building mode and marking blocks, in the menu. With the team, the Modo Zênite keeps
+        /// everyone's the same.
         /// </summary>
         private static Section Protection()
         {
             var guard = Plugin("BaseGuard");
             if (guard == null) return new Section("Proteção da base");
-
-            Func<SetupShare.Offer> offer = () => SetupShare.PendingOf(SetupShare.Protection);
-            Func<bool> offered = () => offer() != null;
 
             return new Section("Proteção da base",
                 Keyed(Make("modoobra", guard, "Modo obra",
@@ -1098,40 +1096,15 @@ namespace TranscendPlugins.Shared.UI
                         Name = "Marcar blocos",
                         Label = () => Guard.Count == 0
                             ? "Marcar blocos"
-                            : "Marcar blocos (" + SetupShare.Amount(SetupShare.Protection, Guard.Count) + ")",
+                            : "Marcar blocos (" + (Guard.Count == 1 ? "1 área" : Guard.Count + " áreas") + ")",
                         Tip = "Fecha o menu. Arraste com o botão esquerdo para proteger uma área, ou clique num bloco. " +
                               "O botão direito tira. Esc termina.",
                         ClosesMenu = true, Run = GuardPicker.Start
                     },
                     new ActionOption
                     {
-                        Name = "Enviar para a partida",
-                        Tip = "Manda as suas áreas protegidas pelo chat. Quem tem o Zênite recebe e escolhe se usa.",
-                        Shown = () => Main.netMode == 1, Run = SetupShare.SendProtection,
-                        Blocker = () => SetupShare.CanSend ? null : "Ainda enviando o último. Espere um pouco."
-                    },
-                    new ActionOption
-                    {
                         Name = "Tirar toda a proteção", Tip = "Tira a proteção de todos os blocos deste mundo.",
                         Confirm = true, Shown = () => Guard.Count > 0, Run = Guard.Clear, Done = "Proteção tirada"
-                    }),
-                Buttons(
-                    new ActionOption
-                    {
-                        Name = "Usar", Shown = offered,
-                        Label = () => offered() ? "Usar a proteção de " + offer().From : "Usar",
-                        Tip = "Troca as suas áreas protegidas deste mundo pelas que foram enviadas.",
-                        Run = () => SetupShare.UseProtection(false)
-                    },
-                    new ActionOption
-                    {
-                        Name = "Juntar às minhas", Shown = offered, Tip = "Soma as áreas enviadas às suas.",
-                        Run = () => SetupShare.UseProtection(true)
-                    },
-                    new ActionOption
-                    {
-                        Name = "Ignorar", Shown = offered, Tip = "Deixa a proteção enviada de lado.",
-                        Run = () => SetupShare.Ignore(SetupShare.Protection)
                     }));
         }
 
@@ -1564,8 +1537,29 @@ namespace TranscendPlugins.Shared.UI
                     Quiet(Whole("abertura", "FastSplash", "Abertura rápida",
                         "Pula quase toda a tela inicial da Re-Logic.")),
 #endif
+                    Quiet(Whole("telainicial", "TitleScreen", "Tela inicial Zênite",
+                        "A tela inicial do Terraria Zênite: logo, botões, Continuar e novidades. Desligada, volta a do jogo.")),
+                    Quiet(Whole("telasjogo", "GameScreens", "Telas do jogo Zênite",
+                        "HUD, inventário, mapa e configurações com o visual do Zênite. Desligada, voltam as do jogo.")),
+                    Quiet(Screen("telahud", "Hud", "HUD Zênite", "Vida, mana e buffs num cartão, barra rápida embaixo e minimapa com bioma e hora.")),
+                    Quiet(Screen("telainventario", "Inventario", "Inventário Zênite", "Equipamento, mochila, criação e baú lado a lado.")),
+                    Quiet(Screen("telamapa", "Mapa", "Mapa Zênite", "Mapa em tela cheia com jogadores, moradores e marcadores.")),
+                    Quiet(Screen("telaopcoes", "Opcoes", "Configurações Zênite", "As configurações do jogo em categorias, com busca.")),
+                    Quiet(Whole("criarmundo", "WorldCreator", "Tela de criar mundo",
+                        "Mais tamanhos, dificuldades, infecções e seeds na tela de criar mundo do jogo.")),
                     Quiet(Whole("comandos", "SlashCommandPrivacy", "Comandos fora do chat",
                         "Um comando digitado errado não aparece para todo mundo."))));
+        }
+
+        /// <summary>
+        /// One of the Zênite's game screens, each of which can go back to the game's own.
+        /// </summary>
+        private static Feature Screen(string id, string key, string name, string about)
+        {
+            var owner = Plugin("GameScreens");
+            if (owner == null) return null;
+
+            return Make(id, null, name, about, () => Game.GameScreensSettings.Stored(key), on => Game.GameScreensSettings.Write(key, on));
         }
 
         /// <summary>

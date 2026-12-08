@@ -37,6 +37,31 @@ namespace TranscendPlugins
             panel.ToggleKey = ToggleKey.Value;
 
             EnabledSetting.Changed += () => { if (!Enabled) panel.Close(); };
+
+            // The loader's updates stop at the title screen; the game's own tick comes there too.
+            var tick = typeof(Main).GetEvent("OnTickForThirdPartySoftwareOnly");
+            if (tick != null) tick.AddEventHandler(null, new Action(InMenu));
+        }
+
+        /// <summary>
+        /// At the title screen: looks for a new version, and closes the game for the installer once out of the world.
+        /// </summary>
+        private void InMenu()
+        {
+            if (Main.dedServ || ServerLink.IsServer || !Main.gameMenu || Main.showSplash) return;
+
+            try
+            {
+                ModUpdate.Update();
+            }
+            catch (Exception ex)
+            {
+                if (reported) return;
+                reported = true;
+
+                try { File.AppendAllText("ZeniteMenu.log", DateTime.Now.ToString("s") + " " + ex + Environment.NewLine); }
+                catch { }
+            }
         }
 
         /// <summary>
@@ -93,14 +118,18 @@ namespace TranscendPlugins
                 panel.Toggle();
             }
 
+            // The button in the Zênite's settings window.
+            if (Shared.UI.Game.GameOptions.OpenZeniteMenu)
+            {
+                Shared.UI.Game.GameOptions.OpenZeniteMenu = false;
+                if (!panel.IsOpen) panel.Toggle();
+            }
+
             Pending.Run();
             Try(ModUpdate.Update);
             Try(TellOutdated);
             Try(panel.Update);
             if (QuestsOn) Try(QuestState.Update);
-
-            // The Pilha Rápida's setup shared through the chat, kept in this copy of the code with its window.
-            if (IsOn("ChestStacker")) Try(Shared.Storage.SetupShare.Update);
 
             // Twice a second is soon enough to undo a hotkey.
             if (!Main.gameMenu && IsHeldBack && ++lockTicks % 30 == 0) Try(KeepLockedOff);
@@ -253,11 +282,16 @@ namespace TranscendPlugins
         {
             Try(() =>
             {
-                Hud.Draw(panel.Area);
+                // With the Zênite's HUD the quest goes first, under the minimap, and the list under it. With the menu
+                // open, the game behind it is darkened and those cards wait, as the Zênite's other screens do.
+                var hud = Shared.UI.Game.GameHud.On;
+                if (hud && panel.IsOpen) Gui.Fill(new Microsoft.Xna.Framework.Rectangle(0, 0, Main.screenWidth, Main.screenHeight), new Microsoft.Xna.Framework.Color(10, 6, 22) * 0.6f);
+                if (QuestsOn && hud && !panel.IsOpen) QuestTracker.Draw(panel.Area);
+                if (!hud || !panel.IsOpen) Hud.Draw(panel.Area);
 
                 if (QuestsOn)
                 {
-                    QuestTracker.Draw(panel.Area);
+                    if (!Shared.UI.Game.GameHud.On) QuestTracker.Draw(panel.Area);
                     QuestWindow.Draw(panel.IsOpen);
                 }
 

@@ -69,6 +69,13 @@ namespace TranscendPlugins.Shared.UI
 
             if (active.Count > MostRows) rows.Add("e mais " + (active.Count - MostRows));
 
+            // The Zênite's HUD folds the list into one card under the minimap.
+            if (Game.GameHud.On)
+            {
+                if (!window.Contains(Main.mouseX, Main.mouseY)) Game.GameHud.FeaturesCard(rows, active.Count);
+                return;
+            }
+
             var title = active.Count == 1 ? "1 ligado" : active.Count + " ligados";
             var rowHeight = Lettering.Small.Height + 3;
             var titleHeight = Lettering.Name.Height + 4;

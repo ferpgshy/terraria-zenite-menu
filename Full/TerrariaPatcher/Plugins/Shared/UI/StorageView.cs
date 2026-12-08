@@ -170,12 +170,21 @@ namespace TranscendPlugins.Shared.UI
             var size = (int) (TextureAssets.InventoryBack.Width() * Scale);
             var depositX = (int) (TrashX - Column);
             var configureX = (int) (TrashX - Column * 2);
+            var deposit = new Rectangle(depositX, TrashY, size, size);
+            var configure = new Rectangle(configureX, TrashY, size, size);
 
-            if (GameLook.IconButton(ItemID.Chest, new Rectangle(depositX, TrashY, size, size),
+            // The Zênite's inventory keeps them in the backpack's header.
+            if (Game.GameInventory.Showing && Game.GameInventory.StorageButtons.Length == 2)
+            {
+                deposit = Game.GameInventory.StorageButtons[0];
+                configure = Game.GameInventory.StorageButtons[1];
+            }
+
+            if (GameLook.IconButton(ItemID.Chest, deposit,
                     "Depositar: guarda os itens nos baús de cada categoria"))
                 StorageView.Ask("depositar");
 
-            if (GameLook.IconButton(ItemID.Sign, new Rectangle(configureX, TrashY, size, size),
+            if (GameLook.IconButton(ItemID.Sign, configure,
                     "Configurar a Pilha Rápida: escolha os baús de cada categoria"))
                 StorageWindow.Toggle();
         }
@@ -281,48 +290,9 @@ namespace TranscendPlugins.Shared.UI
                 if (GameLook.Button(new Rectangle(buttonsRight - buttonWidth, inside.Y, buttonWidth, 36), label,
                         StorageView.Automatic))
                     StorageView.Automatic = !StorageView.Automatic;
-
-                buttonsRight -= buttonWidth + 8;
-            }
-
-            // Online, the setup can go to the others in the game.
-            if (Main.netMode == 1)
-            {
-                const string share = "Enviar para a partida";
-                var shareWidth = GameLook.ButtonWidth(share);
-                var shareButton = new Rectangle(buttonsRight - shareWidth, inside.Y, shareWidth, 36);
-
-                if (GameLook.Button(shareButton, share) && SetupShare.CanSend) SetupShare.Send();
-                if (Gui.Hover(shareButton))
-                    Gui.Tooltip("Manda as categorias dos seus baús pelo chat. Quem tem o Zênite recebe um aviso com o " +
-                                "botão Usar; quem não tem vê uma linha de código.");
             }
 
             var top = inside.Y + 50;
-
-            // A setup someone shared, to use or not.
-            var offer = SetupShare.Pending;
-            if (offer != null)
-            {
-                var banner = new Rectangle(inside.X, top, inside.Width, 44);
-                GameLook.Panel(banner, GameLook.Hot, GameLook.Gold);
-
-                const string use = "Usar", ignore = "Ignorar";
-                var ignoreWidth = GameLook.ButtonWidth(ignore);
-                var useWidth = GameLook.ButtonWidth(use);
-                var ignoreButton = new Rectangle(banner.Right - 6 - ignoreWidth, banner.Y + 4, ignoreWidth, 36);
-                var useButton = new Rectangle(ignoreButton.X - 6 - useWidth, banner.Y + 4, useWidth, 36);
-
-                var text = offer.From + " compartilhou o setup dos baús (" + offer.Count +
-                           (offer.Count == 1 ? " baú" : " baús") + "). Usar troca o seu deste mundo pelo dele.";
-                GameLook.Say(GameLook.Fit(text, useButton.X - banner.X - 20, 0.8f), banner.X + 12,
-                    banner.Y + (banner.Height - GameLook.LineHeight(0.8f)) / 2f + 2, GameLook.Gold, 0.8f);
-
-                if (GameLook.Button(useButton, use, true)) SetupShare.Use();
-                else if (GameLook.Button(ignoreButton, ignore)) SetupShare.Ignore();
-
-                top = banner.Bottom + 8;
-            }
 
             var listWidth = Math.Max(300, Math.Min(380, inside.Width * 40 / 100));
             var list = new Rectangle(inside.X, top, listWidth, inside.Bottom - top);

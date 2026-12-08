@@ -40,6 +40,9 @@ namespace TranscendPlugins
         {
             var player = Main.LocalPlayer;
 
+            // The Zênite's inventory has its own crafting in the same place.
+            if (Shared.UI.Game.GameScreensSettings.Inventory) return false;
+
             // Only the inventory on its own: a chest, a shop, a resident's chat or the Guide have their own windows.
             if (player == null || player.chest != -1 || player.talkNPC != -1 || Main.npcShop != 0) return false;
             if (Main.InGuideCraftMenu || Main.InReforgeMenu || NewCraftingUI.Visible) return false;

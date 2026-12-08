@@ -604,6 +604,10 @@ namespace TranscendPlugins.Shared.UI
             var y = (int) (20f + 22f * (1f - ButtonScale));
             var box = new Rectangle(x, y, size, size);
 
+            // With the Zênite's HUD the hotbar is at the bottom, and the button sits over its left end.
+            if (Game.GameHud.On && Game.GameHud.HotbarArea.Width > 0)
+                box = new Rectangle(Game.GameHud.HotbarArea.X, Game.GameHud.HotbarArea.Y - size - 8, size, size);
+
             var toClaim = QuestState.ToClaim;
             var tip = toClaim > 0 ? "Missões (" + toClaim + (toClaim == 1 ? " recompensa)" : " recompensas)") : "Missões";
 
@@ -644,6 +648,14 @@ namespace TranscendPlugins.Shared.UI
             if (quest != null) height += GameLook.LineHeight(0.85f) + goal.Count * step + (quest.Count != null ? 22 : 0);
             if (toClaim > 0) height += step + 4;
             height += 10;
+
+            if (Game.GameHud.On)
+            {
+                var counted = quest != null && quest.Count != null;
+                Game.GameHud.QuestCard(quest == null ? null : quest.Title, quest == null ? null : quest.Goal,
+                    counted ? QuestState.Progress(quest) : 0, quest == null ? 0 : quest.Target, counted, toClaim);
+                return;
+            }
 
             var box = new Rectangle(16, Math.Max(260, Main.screenHeight / 2 - height / 2), Width, height);
             if (box.Intersects(window)) return;

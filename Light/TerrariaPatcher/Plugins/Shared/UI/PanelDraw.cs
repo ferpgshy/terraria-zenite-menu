@@ -405,7 +405,6 @@ namespace TranscendPlugins.Shared.UI
             switch (page)
             {
                 case Page.Picker:
-                    body = DrawTrashShare(body);
                     if (!picker.Draw(body, PtBr.Label(picker.Setting), wheelNotches)) LeavePicker();
                     break;
 
@@ -426,97 +425,6 @@ namespace TranscendPlugins.Shared.UI
                     break;
             }
         }
-
-        #region Sharing the automatic trash's list
-
-        /// <summary>
-        /// Above the automatic trash's list: sending it to the others in the game, or what one of them shared. Hands
-        /// back what is left of the page for the list.
-        /// </summary>
-        private Rectangle DrawTrashShare(Rectangle body)
-        {
-            var trash = Loader.GetPlugin("AutoTrash");
-            var setting = trash == null ? null : trash.GetSetting("Items");
-            if (setting == null || !ReferenceEquals(picker.Setting, setting)) return body;
-
-            var offer = Shared.Storage.SetupShare.PendingOf(Shared.Storage.SetupShare.Trash);
-            if (offer == null && Main.netMode != 1) return body;
-
-            const int height = 40, gap = 8;
-            var row = new Rectangle(body.X, body.Y, body.Width, height);
-
-            if (offer != null)
-            {
-                Gui.Fill(row, Colors.Raised);
-                Gui.Border(row, Colors.Soft);
-
-                var ignore = new Rectangle(row.Right - 6 - 110, row.Y + 5, 110, height - 10);
-                var add = new Rectangle(ignore.X - 6 - 110, row.Y + 5, 110, height - 10);
-                var use = new Rectangle(add.X - 6 - 110, row.Y + 5, 110, height - 10);
-
-                var text = offer.From + " compartilhou a lista do lixo (" +
-                           Shared.Storage.SetupShare.Amount(Shared.Storage.SetupShare.Trash, offer.Count) + ").";
-                Gui.TextLeftCentered(Gui.Fit(text, use.X - row.X - 24), new Rectangle(row.X + 12, row.Y, use.X - row.X - 24,
-                    height), Colors.Soft);
-
-                if (Gui.Button(use, "Usar")) TakeTrashList(setting, false);
-                else if (Gui.Button(add, "Juntar")) TakeTrashList(setting, true);
-                else if (Gui.Button(ignore, "Ignorar")) Shared.Storage.SetupShare.Ignore(Shared.Storage.SetupShare.Trash);
-
-                if (Gui.Hover(use)) Gui.Tooltip("Troca a sua lista pela que foi enviada.");
-                if (Gui.Hover(add)) Gui.Tooltip("Soma os itens enviados aos da sua lista.");
-            }
-            else
-            {
-                const string label = "Enviar a lista para a partida";
-                var width = (int) Lettering.Body.Measure(label) + 30;
-                var send = new Rectangle(row.X, row.Y + 3, width, height - 6);
-
-                if (Gui.Button(send, label, Shared.Storage.SetupShare.CanSend))
-                    Shared.Storage.SetupShare.SendTrash(TrashIds(setting));
-
-                Gui.TextLeftCentered("Quem tem o Zênite recebe a sua lista e escolhe se usa.",
-                    new Rectangle(send.Right + 14, row.Y, row.Right - send.Right - 14, height), Colors.Dim, Lettering.Small);
-            }
-
-            return new Rectangle(body.X, body.Y + height + gap, body.Width, body.Height - height - gap);
-        }
-
-        private static int[] TrashIds(Setting setting)
-        {
-            var items = IdDomain.For(typeof(Terraria.ID.ItemID));
-            var ids = new List<int>();
-
-            foreach (var value in SettingEditor.Split(setting.Serialize()))
-            {
-                int id;
-                if (!int.TryParse(value.Trim(), out id))
-                {
-                    var entry = items.Find(value.Trim());
-                    if (entry == null) continue;
-                    id = entry.Id;
-                }
-
-                if (id > 0 && !ids.Contains(id)) ids.Add(id);
-            }
-
-            return ids.ToArray();
-        }
-
-        private void TakeTrashList(Setting setting, bool keepMine)
-        {
-            var shared = Shared.Storage.SetupShare.TakeTrash();
-            var ids = keepMine ? new List<int>(TrashIds(setting)) : new List<int>();
-
-            foreach (var id in shared)
-                if (!ids.Contains(id)) ids.Add(id);
-
-            setting.SetFrom(string.Join(", ", ids.Select(id => id.ToString()).ToArray()));
-            picker.Reload();
-            Say(keepMine ? "Itens somados à sua lista" : "Agora a sua lista é a que foi enviada");
-        }
-
-        #endregion
 
         /// <summary>
         /// Says what was just done, along the bottom of the menu.

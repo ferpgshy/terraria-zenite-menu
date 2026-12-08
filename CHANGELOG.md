@@ -1,5 +1,39 @@
 # O que mudou
 
+## 2.9.0: Terraria Zênite 2.0
+
+O Terraria inteiro ganhou a cara do Zênite, nas duas edições (Light e Full). Cada tela nova pode ser desligada em **Ajustes**, e qualquer erro numa delas volta sozinho para a tela do jogo.
+
+**Menu do jogo**
+
+- **Tela inicial nova:** o logo com ZÊNITE e a espada girando, um céu de entardecer, os botões em painéis, **Continuar** (volta direto para o último personagem e mundo) e o que há de novo na sua edição.
+- **Personagens e mundos:** lista com cartões grandes, vida e mana de verdade (com a vida e a mana extra do mod) e uma prévia com tudo do personagem ou do mundo.
+- **Criar personagem, Conquistas, Oficina, Configurações e Créditos** no mesmo visual. As configurações viraram uma barra lateral que muda com cada página.
+- Acabou a piscada da tela antiga ao abrir as telas novas.
+
+**Dentro do mundo**
+
+- **HUD:** um cartão com o rosto, a vida, a mana e a defesa; os buffs embaixo dele (o que está acabando fica vermelho); a **barra rápida embaixo**, maior, com o nome e o dano da arma, a munição e as moedas; o **minimapa** com o bioma, a profundidade e a hora; a missão e os "ligados" embaixo dele; e o que você pega aparece em avisos à esquerda.
+- **Inventário:** o personagem no meio do equipamento (Armadura, Visual, Tintas e Outros, mais os 3 conjuntos), a mochila com busca, a **criação** com busca, categorias e botão Criar, o **baú ao lado** e um painel com os detalhes do item. Clicar numa bancada, bigorna ou fornalha abre a criação só com o que ela faz, e a ajuda do **Guia** e as **Casas** dos moradores também estão nele.
+- **Dica do item** no mesmo visual, com a borda na cor da raridade.
+- **Mapa:** barra com o nome e o tipo do mundo e a hora, os jogadores, os moradores (com humor) e os seus **marcadores**, o quanto do mundo já foi explorado, o mundo inteiro em miniatura e o zoom.
+- **Configurações:** categorias com busca, cada opção com o que faz, e os botões Menu Zênite, Menu clássico e Salvar e sair.
+
+**Criar mundo do seu jeito**
+
+A tela de criar mundo do próprio jogo ganhou mais opções, com os mesmos botões (dá para voltar à tela original em Ajustes → Tela de criar mundo):
+
+- **Nomes curtos** em português, como "Vale Sereno" ou "Ilha Dourada", também no dado ao lado do nome.
+- **Seed:** Aleatória, Digitar ou **Famosas e secretas**, que abre o menu do jogo com as seeds famosas e **todas as 38 secretas**, com a explicação de cada uma.
+- **Tamanhos:** Miúdo, Pequeno, Médio, Grande, **Imenso** e **Mega** (os dois últimos experimentais, ver Requisitos). O mapa desses mundos agora aparece inteiro.
+- **Dificuldades:** Jornada, **Tranquilo**, Clássico, Perito, Mestre e **Lendário**.
+- **Infecção:** Aleatória, Corrupção, Carmim, **Mesclado**, **Sem infecção**, **Sagrado** e **Tudo infectado**.
+- Cada opção tem um ícone próprio, e o que precisa do Zênite ou de mais RAM está escrito nela e na seção **Requisitos** do README.
+
+**Também**
+
+- Os botões de **compartilhar pelo chat** (Pilha Rápida, proteção, lixo) saíram: o **Modo Zênite**, na aba Time, já deixa tudo igual para o time sozinho.
+
 ## 2.8.3: trocar a base e o mundo volta ao normal
 
 - **Construir fácil → Trocar o que já existe → Só a base protegida** (Full): selecione uma área e segure o bloco ou a parede nova. Só os blocos (ou as paredes) da base protegida são trocados pelo que você segura, sem precisar ligar o Modo obra; o resto da área e os móveis ficam como estão.

@@ -338,6 +338,9 @@ namespace TranscendPlugins.Shared.UI
             P("PickupToInventory", "Barra de atalhos limpa");
             P("BaseGuard", "Proteção da base");
             P("TeamMode", "Modo Zênite");
+            P("WorldCreator", "Criar mundo");
+            P("TitleScreen", "Tela inicial");
+            P("GameScreens", "Telas do jogo");
             S("TeamMode.Active", "Modo Zênite", "Entra na sala deste mundo no servidor Zênite.");
             S("TeamMode.FollowProtection", "Seguir a proteção da base", "A proteção da base fica igual à da sala.");
             S("TeamMode.FollowChests", "Seguir os baús da Pilha Rápida", "Os baús de cada categoria ficam iguais aos da sala.");

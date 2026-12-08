@@ -41,9 +41,11 @@ Na primeira vez, **todas as trapaças começam desligadas**: você liga só o qu
 
 ## ✨ Destaques
 
+**🎮 Terraria Zênite 2.0.** O jogo inteiro com a cara do Zênite, no Light e no Full: tela inicial, personagens, mundos e configurações do menu; e, dentro do mundo, um **HUD** novo (cartão com vida, mana e buffs, barra rápida embaixo, minimapa com bioma e hora), o **inventário** com equipamento, mochila, criação e baú lado a lado, o **mapa** com jogadores, moradores e marcadores, e as **configurações** em categorias com busca. Cada tela pode ser desligada em **Ajustes**, e volta a do jogo.
+
 **📜 Missões.** O Terraria não diz o que fazer a seguir. O Zênite diz. São 67 missões, da primeira casa até o Senhor da Lua, numa janela com o visual do próprio jogo. Ela abre pelo livro ao lado da sua barra de itens. Você escolhe o formato: a história com missões paralelas, só a história, ou a lista livre. No Full, cada missão dá uma recompensa.
 
-**📦 Pilha Rápida.** Escolha os baús de cada uma das 14 categorias (armas, poções, blocos, minérios e as outras) e guarde o inventário inteiro com um botão, ao lado da lixeira. Cada baú mostra o ícone da categoria dele. Depois de guardar, o jogo organiza cada baú. O Light guarda nos baús a até uns 37 blocos de você, o mesmo alcance do botão do jogo. O Full guarda de qualquer lugar do mundo, e pode guardar sozinho o que você pega do chão. No multiplayer, **Enviar para a partida** passa o seu setup pelo chat para quem também tem o Zênite, que só precisa clicar em Usar.
+**📦 Pilha Rápida.** Escolha os baús de cada uma das 14 categorias (armas, poções, blocos, minérios e as outras) e guarde o inventário inteiro com um botão, ao lado da lixeira. Cada baú mostra o ícone da categoria dele. Depois de guardar, o jogo organiza cada baú. O Light guarda nos baús a até uns 37 blocos de você, o mesmo alcance do botão do jogo. O Full guarda de qualquer lugar do mundo, e pode guardar sozinho o que você pega do chão. No multiplayer, o **Modo Zênite** (aba Time) deixa os baús, a proteção e o lixo iguais para todo o time, sozinho.
 
 
 **📖 Guia.** Sete livros com busca, que leem os dados do próprio jogo:
@@ -64,18 +66,31 @@ Na primeira vez, **todas as trapaças começam desligadas**: você liga só o qu
 
 **🚀 Launcher Zênite.** O atalho **Zênite** abre uma janela com a cara da sua edição: a versão instalada e a mais nova, as novidades, o botão **Jogar** (que atualiza antes, se precisar) e a troca entre Light e Full. Ele também vem pronto para baixar sozinho, e acha o seu Terraria, mostra o Light e o Full e instala tudo.
 
+**🌍 Criar mundo do seu jeito.** A tela de criar mundo do próprio jogo ganha mais opções, com os mesmos botões: nomes curtos, seed **aleatória, digitada ou famosa** (as famosas e as 38 secretas do jogo, com a explicação de cada uma), tamanhos **Miúdo, Imenso e Mega**, dificuldades **Tranquilo e Lendário**, e infecção **Mesclada** (Corrupção e Carmim juntos), **Sem infecção**, **Sagrado** e **Tudo infectado**. O que precisa do Zênite ou de mais RAM está escrito na própria opção e em [Requisitos](#-requisitos-sem-letra-miúda).
+
 **🌐 Modo Zênite.** Ligue na aba **Time** e você entra na sala do mundo em que está, no servidor do Zênite. Todo mundo ali com o Zênite vê quem está na sala e escolhe o que **seguir**: a proteção da base, os baús da Pilha Rápida e a lista do Lixo automático. Daí em diante é tudo automático: qualquer um mexe e muda para todos na hora, inclusive para quem entra depois. Quem está na sala também vê o que você ligou e que antes só aparecia na sua tela: a lanterna, a arma maior, os golpes mais rápidos e o movimento livre. Funciona no solo também: a sala é do mundo, então quando você hospedar, os amigos já recebem a sua base e os seus baús. Não precisa de conta nem de configurar nada.
 
 **🧭 Ir até alguém e voltar onde morreu.** Na aba **Time**, um botão para cada jogador no mundo (no Light, só quem é do seu time, como a Poção do Buraco de Minhoca) e o **Voltar onde morri**, que leva para perto do lugar da sua última morte, longe de lava e de blocos.
 
-**🤝 Compartilhar pelo chat.** Sem o Modo Zênite, dá para mandar uma vez, pelo chat, o setup da Pilha Rápida, a proteção da base e a lista do Lixo automático. Quem tem o Zênite escolhe se usa ou junta ao seu.
-
-**🛠️ Janela de criação.** O inventário já abre com a janela de criação nova do jogo, em vez da lista em coluna. É só desligar em **Itens → Criação** se preferir a lista.
+**🛠️ Criação no inventário.** A criação fica no inventário do Zênite, com busca e categorias. Clicar numa bancada, bigorna ou fornalha mostra só o que ela faz. Com o inventário do jogo, ele abre com a janela de criação nova do jogo; dá para trocar pela lista em **Itens → Criação**.
 
 **🎒 Barra de atalhos limpa.** O que você pega do chão vai para o inventário, nunca para um espaço vazio da barra de atalhos. A barra fica só com o que você colocou nela. Já vem ligada, e dá para desligar em **Itens → Inventário**.
 
 
 ---
+
+## 📋 Requisitos (sem letra miúda)
+
+| Para | Precisa de |
+|---|---|
+| **O Zênite em geral** | Windows 10 ou 11, o Terraria **1.4.6.2** da Steam e o .NET Framework 4 (já vem no Windows). |
+| **Mundo Miúdo, Pequeno, Médio e Grande** | Nada a mais. Abrem em qualquer lugar, até sem o mod. |
+| **Mundo Imenso** (experimental) | **8 GB de RAM**, cerca de 1 minuto para criar. **Só no solo**, e **só abre com o Zênite instalado**: o jogo sem o mod e o *Criar e Jogar* não aguentam um mundo maior que o Grande. |
+| **Mundo Mega** (experimental) | **16 GB de RAM recomendados**, 2 a 3 minutos para criar. Num PC fraco o jogo pode fechar por falta de memória. **Só no solo** e **só com o Zênite**. O Mega é o maior que o mapa do jogo consegue desenhar. |
+| **Dificuldades Tranquilo e Lendário** | O mundo é salvo como Clássico e Mestre. A força nova vale **no solo**; num servidor, a força é a do servidor. Quem entra sem o mod joga o Clássico ou o Mestre normal. |
+| **Infecção Mesclada, Sem infecção, Sagrado e Tudo infectado** | Nada a mais: depois de criado, é um mundo normal que abre em qualquer lugar. |
+| **Seeds famosas e secretas** | Nada a mais. São do próprio jogo; o Zênite só mostra todas. |
+| **Modo Zênite** (sala do time) | Internet. Todos na sala precisam do Zênite. |
 
 ## 🚀 Como instalar
 
@@ -239,7 +254,7 @@ Get-FileHash *.exe, *.dll | Format-Table Hash, @{ n = 'Arquivo'; e = { Split-Pat
 
 | Arquivo | SHA-256 |
 |---|---|
-| `Zenite-Launcher.exe` (2.8.3) | `19DB8C84A9F4017794291FD339766B338F181FFF6FC0263B6B4046505FD41325` |
+| `Zenite-Launcher.exe` (2.9.0) | `19DB8C84A9F4017794291FD339766B338F181FFF6FC0263B6B4046505FD41325` |
 | `TerrariaPatcher.exe` | `D687E6FE94384BE45F27662E6B154BA91A7044D60C8EDD5E6A88F9A8B8045ED4` |
 | `PluginLoader.XNA.dll` | `D4F549AB167CBB55ECABD379FD460C17884E1F822BA2E767E8CD739B98C6DD94` |
 | `Mono.Cecil.dll` | `C41BDB9FFD3C5F6E17D2382C1012D73703E035E3F1100245FDD4E08C8DC6EB5B` |
