@@ -219,6 +219,30 @@ namespace TranscendPlugins.Shared.UI
             scroll = scrollTarget = 0;
         }
 
+        /// <summary>
+        /// The Full's Legit mode on or off. Done in the next update, since the menu is going through its tabs now.
+        /// </summary>
+        private void SwitchEdition()
+        {
+#if !LIGHT
+            var legit = !Edition.Legit;
+
+            Pending.Add(() =>
+            {
+                Edition.SetLegit(legit);
+                LegitMode.Update();
+
+                Leave();
+                if (!TabIds().Contains(tab)) tab = FeatureList.Tabs[0].Id;
+                scroll = scrollTarget = 0;
+
+                Say(legit
+                    ? "Modo Essencial: só as funções do Essencial. As do Absoluto ficaram guardadas."
+                    : "De volta ao Absoluto: as funções voltaram como estavam.");
+            });
+#endif
+        }
+
         private void Open(ActionOption option)
         {
             TextBox.Unfocus();

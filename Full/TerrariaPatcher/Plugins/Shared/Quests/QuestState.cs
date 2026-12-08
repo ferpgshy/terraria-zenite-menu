@@ -25,7 +25,13 @@ namespace TranscendPlugins.Shared.Quests
 
         private const bool Locked = false;
 #else
-        public static readonly bool Rewards = true;
+        /// <summary>
+        /// The Full's Legit mode gives no rewards either.
+        /// </summary>
+        public static bool Rewards
+        {
+            get { return !TranscendPlugins.Shared.Edition.Legit; }
+        }
 
         /// <summary>
         /// The full version gives nothing until its password has been typed.

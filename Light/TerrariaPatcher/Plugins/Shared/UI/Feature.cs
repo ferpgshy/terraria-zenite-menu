@@ -168,6 +168,11 @@ namespace TranscendPlugins.Shared.UI
         public bool Urgent;
 
         /// <summary>
+        /// Something the Legit does not have: left out of the Full's Legit mode, where its key does nothing.
+        /// </summary>
+        public bool FullOnly;
+
+        /// <summary>
         /// The plugin's own key, if it has one for this. Everything else is given one by the menu.
         /// </summary>
         public Setting KeySetting;
@@ -179,6 +184,7 @@ namespace TranscendPlugins.Shared.UI
         {
             get
             {
+                if (FullOnly && Edition.Legit) return "Só no Absoluto. Saia do modo Essencial no menu.";
                 if (Note == Note.Solo && Main.netMode != 0 && !ServerLink.Active) return Option.SoloOnly;
 
                 return Blocker == null ? null : Blocker();

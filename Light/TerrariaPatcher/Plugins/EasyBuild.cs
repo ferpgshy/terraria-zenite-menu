@@ -131,6 +131,14 @@ namespace TranscendPlugins
             EnabledChanged += () => { if (!Enabled) Reset(); };
         }
 
+        /// <summary>
+        /// Whether the Legit's rules hold: in the Legit, and in the Full's Legit mode, the tool only builds.
+        /// </summary>
+        private static bool Legit
+        {
+            get { return TranscendPlugins.Shared.Edition.Legit; }
+        }
+
         public AreaWork Work
         {
             get { return Enabled ? work : AreaWork.None; }

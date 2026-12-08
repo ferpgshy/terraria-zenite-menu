@@ -53,6 +53,11 @@ namespace TranscendPlugins
         private const int DefaultPickup = 700;
 #endif
 
+#if !LIGHT
+        private static bool Picks { get { return MaxPickSpeed && !TranscendPlugins.Shared.Edition.Legit; } }
+        private static bool Faster { get { return FasterItems && !TranscendPlugins.Shared.Edition.Legit; } }
+#endif
+
         [SettingDescription("Whether Bonus Block Reach is active.")]
         private static readonly Setting<bool> EnableBonusBlockReach = false;
 
@@ -253,13 +258,13 @@ namespace TranscendPlugins
 #if !LIGHT
             // Swapping one block for another mines it with the best pickaxe in the inventory rather than with the
             // item being held.
-            if (MaxPickSpeed || FasterItems)
+            if (Picks || Faster)
             {
                 var pickaxe = player.GetBestPickaxe();
                 if (!ReferenceEquals(pickaxe, held)) SpeedUp(player, pickaxe);
             }
 
-            if (MaxPickSpeed) ReadyToBreak(player, held);
+            if (Picks) ReadyToBreak(player, held);
 
 #endif
             // Player.RollerSkateMovement divides sixteen by the held item's use time scaled by tileSpeed, and a
@@ -291,7 +296,7 @@ namespace TranscendPlugins
             var before = new Pace(item);
 
 #if !LIGHT
-            if (FasterItems && HasSpeed(item)) Multiply(player, item, Math.Max(ItemSpeed.Value, 1));
+            if (Faster && HasSpeed(item)) Multiply(player, item, Math.Max(ItemSpeed.Value, 1));
 #endif
             if (ShouldHasten(item)) item.useTime = 1;
 
@@ -404,7 +409,7 @@ namespace TranscendPlugins
             if (item.useTime <= 1) return false;
 
 #if !LIGHT
-            if (MaxPickSpeed && IsTool(item)) return true;
+            if (Picks && IsTool(item)) return true;
 
 #endif
             if (MaxTileSpeed && (item.createTile >= 0 || IsWiring(item))) return true;
@@ -482,7 +487,7 @@ namespace TranscendPlugins
         }
         public void OnPlayerPickTile(Player player, int x, int y, int pickPower)
         {
-            if (!MaxPickSpeed || player.whoAmI != Main.myPlayer || !WorldGen.InWorld(x, y, 1)) return;
+            if (!Picks || player.whoAmI != Main.myPlayer || !WorldGen.InWorld(x, y, 1)) return;
 
             var tile = Main.tile[x, y];
             if (tile == null || !tile.active()) return;
@@ -495,6 +500,9 @@ namespace TranscendPlugins
 
         public bool OnChatCommand(string command, string[] args)
         {
+            // The Full's Legit mode has none of these.
+            if (TranscendPlugins.Shared.Edition.Legit) return false;
+
             if (command != "usetime" && command != "autoreuse" && command != "range") return false;
 
             if (!(command == "usetime" && args.Length <= 1) &&

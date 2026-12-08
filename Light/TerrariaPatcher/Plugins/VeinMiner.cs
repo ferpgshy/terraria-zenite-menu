@@ -177,7 +177,7 @@ namespace TranscendPlugins
         /// </summary>
         private bool PayMana(Player player)
         {
-            if (!RequireMana) return true;
+            if (!RequireMana && !TranscendPlugins.Shared.Edition.Legit) return true;
 
             owedMana += ManaCostPerBlock / (veinPickPower > 0 ? veinPickPower : 1);
 
@@ -217,7 +217,7 @@ namespace TranscendPlugins
             if (Shared.Storage.Guard.Stops(x, y)) return;
 
             // The same reach the game gives the player for mining by hand, so a vein is never followed through a wall or across the map.
-            if (RangeLimit &&
+            if ((RangeLimit || TranscendPlugins.Shared.Edition.Legit) &&
                 !player.IsInTileInteractionRange(x, y, TileReachCheckSettings.Simple, Held(player).tileBoost)) return;
 
             queue.Enqueue(new Point(x, y));

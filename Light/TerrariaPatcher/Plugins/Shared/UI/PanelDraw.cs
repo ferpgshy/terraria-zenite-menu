@@ -182,8 +182,8 @@ namespace TranscendPlugins.Shared.UI
             Lettering.Brand.DrawOutlined("Zênite", top.X, top.Y, Colors.Text);
 
             var after = top.X + (int) Lettering.Brand.Measure("Zênite") + 10;
-            Lettering.Title.DrawOutlined("Light", after, middle - Lettering.Title.Height / 2 + 2, Colors.Soft);
-            after += (int) Lettering.Title.Measure("Light") + 16;
+            Lettering.Title.DrawOutlined(Edition.Name, after, middle - Lettering.Title.Height / 2 + 2, Colors.Soft);
+            after += (int) Lettering.Title.Measure(Edition.Name) + 16;
 
             var close = CloseButton(top.Right, middle);
             if (Gui.Button(close, CloseLabel()))
@@ -336,7 +336,7 @@ namespace TranscendPlugins.Shared.UI
 
             Lettering.Brand.DrawOutlined("ZÊNITE", x, y, Colors.Soft);
             var after = x + (int) Lettering.Brand.Measure("ZÊNITE") + 12;
-            Lettering.Title.DrawOutlined(ModUpdate.Edition, after, y + (Lettering.Brand.Height - Lettering.Title.Height) / 2f + 2,
+            Lettering.Title.DrawOutlined(Edition.Installed, after, y + (Lettering.Brand.Height - Lettering.Title.Height) / 2f + 2,
                 Colors.Text);
 
             var close = CloseButton(window.Right - 22, y + Lettering.Brand.Height / 2);
@@ -381,7 +381,7 @@ namespace TranscendPlugins.Shared.UI
             var note = ModUpdate.Problem != null ? "Não deu para atualizar: " + ModUpdate.Problem + "." : updateNote;
             if (note != null) y = DrawParagraph(note, x, y, width, ModUpdate.Problem != null ? Gui.TextWarn : Colors.Soft);
 
-            DrawParagraph("Atualizar agora baixa o Zênite " + ModUpdate.Edition + " novo, salva e fecha o jogo, instala e abre o " +
+            DrawParagraph("Atualizar agora baixa o Zênite " + Edition.Installed + " novo, salva e fecha o jogo, instala e abre o " +
                           "jogo de novo.", x, window.Bottom - 26 - Lettering.Body.Height * 2, width, Colors.Dim);
         }
 

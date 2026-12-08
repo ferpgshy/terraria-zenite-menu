@@ -185,11 +185,22 @@ namespace TranscendPlugins
             EnabledChanged += () => { if (!Enabled) Reset(); };
         }
 
+        /// <summary>
+        /// Whether the Legit's rules hold: in the Legit, and in the Full's Legit mode, the tool only builds.
+        /// </summary>
+        private static bool Legit
+        {
+            get { return TranscendPlugins.Shared.Edition.Legit; }
+        }
+
         public AreaWork Work
         {
             get { return Enabled ? work : AreaWork.None; }
             set
             {
+#if !LIGHT
+                if (value == AreaWork.Break && Legit) value = AreaWork.None;
+#endif
                 if (value == work) return;
 
                 work = value;
@@ -335,7 +346,7 @@ namespace TranscendPlugins
                 if (Main.GameUpdateCount < softUntil) Player.fallStart = (int) (Player.position.Y / 16f);
 #if !LIGHT
 
-                kit.Limit.Unlimited = FastOnline;
+                kit.Limit.Unlimited = FastOnline && !Legit;
 
                 // Read for each block, so a job already going follows the switch.
                 kit.Drops.Keep = KeepItems;
@@ -668,7 +679,7 @@ namespace TranscendPlugins
         /// </summary>
         private bool SwapsBase
         {
-            get { return OnlyBase && Replace && work == AreaWork.Build; }
+            get { return OnlyBase && Replace && !Legit && work == AreaWork.Build; }
         }
 
         /// <summary>
@@ -849,7 +860,7 @@ namespace TranscendPlugins
 #else
                 return new Question
                 {
-                    Work = work, Piece = work == AreaWork.Build || OnlyHeld ? held : null, Replace = Replace,
+                    Work = work, Piece = work == AreaWork.Build || OnlyHeld ? held : null, Replace = Replace && !Legit,
                     Target = Target, Objects = Objects, Special = Special, OnlyHeld = OnlyHeld
                 };
 #endif
@@ -887,7 +898,7 @@ namespace TranscendPlugins
 #else
             if (work == AreaWork.Break) return BreakLooker();
 
-            var replace = Replace.Value;
+            var replace = Replace.Value && !Legit;
 #endif
             if (held == null) return (x, y) => Outlook.Changes;
 
@@ -1183,18 +1194,21 @@ namespace TranscendPlugins
 #if LIGHT
             var x = left;
 #else
-            var tabs = new Rectangle(left, y, Gui.ChipsWidth(works), Cell);
-            var x = tabs.Right + gap;
+            var tabs = new Rectangle(left, y, Legit ? 0 : Gui.ChipsWidth(works), Cell);
+            var x = Legit ? left : tabs.Right + gap;
 #endif
 
             if (draw)
             {
 #if !LIGHT
-                int height;
-                var picked = Gui.Chips(new Rectangle(tabs.X, tabs.Y + (Cell - Gui.ChipHeight) / 2, tabs.Width + 1,
-                    Gui.ChipHeight), works, work == AreaWork.Build ? 0 : 1, out height);
+                if (!Legit)
+                {
+                    int height;
+                    var picked = Gui.Chips(new Rectangle(tabs.X, tabs.Y + (Cell - Gui.ChipHeight) / 2, tabs.Width + 1,
+                        Gui.ChipHeight), works, work == AreaWork.Build ? 0 : 1, out height);
 
-                if (picked >= 0) clicked.Enqueue(() => Work = picked == 0 ? AreaWork.Build : AreaWork.Break);
+                    if (picked >= 0) clicked.Enqueue(() => Work = picked == 0 ? AreaWork.Build : AreaWork.Break);
+                }
 
 #endif
                 var pointed = Gui.Hover(close);
@@ -1279,14 +1293,15 @@ namespace TranscendPlugins
 #else
             if (work == AreaWork.Build)
             {
-                PlaceFlag(flow, "Trocar o que já existe",
-                    "Troca os blocos ou as paredes que já estão na área. Os antigos vão para o inventário.", Replace, draw);
+                if (!Legit)
+                    PlaceFlag(flow, "Trocar o que já existe",
+                        "Troca os blocos ou as paredes que já estão na área. Os antigos vão para o inventário.", Replace, draw);
 
                 if (AreaShapes.HasSlants(shape))
                     PlaceFlag(flow, "Cantos lisos", "Corta os cantos dos blocos. Escadas viram rampas.", SmoothCorners,
                         draw);
 
-                if (Replace)
+                if (Replace && !Legit)
                 {
                     PlaceFlag(flow, "Só a base protegida",
                         "Troca só os blocos ou as paredes da base protegida pelo que você segura, mesmo sem o Modo obra. " +
@@ -1296,7 +1311,7 @@ namespace TranscendPlugins
                         "Desligado, o que é trocado some em vez de ir para o inventário.", KeepItems, draw);
                 }
 
-                if (Main.netMode == 1 && !ServerLimit.IsOwnServer)
+                if (Main.netMode == 1 && !ServerLimit.IsOwnServer && !Legit)
                     PlaceFlag(flow, "Rápido neste servidor",
                         "Desligado, constrói devagar. Servidores com secure=1 expulsam quem constrói rápido. " +
                         "Desliga sozinho quando você sai.", FastOnline, draw);

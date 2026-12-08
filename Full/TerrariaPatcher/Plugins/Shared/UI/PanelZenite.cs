@@ -55,12 +55,26 @@ namespace TranscendPlugins.Shared.UI
                 y += 48;
             }
 
-            var edition = ModUpdate.Edition;
+            var edition = Edition.Name;
             var chip = new Rectangle(x, y, Paint.ChipWidth(edition, 0.7f, 12), 28);
-            Paint.Box(chip, new Color(70, 46, 120), Paint.Gold, 14);
+            Paint.Box(chip, Edition.Legit ? new Color(34, 82, 52) : new Color(70, 46, 120), Edition.Legit ? new Color(120, 220, 140) : Paint.Gold, 14);
             Paint.TextCentered(edition, chip.Center.X, chip.Center.Y, Color.White, 0.7f);
             Paint.Text(Paint.Fit("Terraria " + Main.versionNumber.TrimStart('v'), width - chip.Width - 12, 0.7f), chip.Right + 12, chip.Center.Y, Paint.Dim, 0.7f);
             y += 40;
+
+            // The Full switches to the Legit's rules and back here. The Legit edition goes to the Full only through the
+            // launcher.
+            if (Edition.CanSwitch)
+            {
+                var mode = new Rectangle(x, y, width, 34);
+                var label = Edition.Legit ? "Voltar ao Absoluto" : "Modo Essencial";
+                if (Paint.Button(mode, label, Edition.Legit, 0.74f)) SwitchEdition();
+                if (Paint.Over(mode))
+                    Gui.Tooltip(Edition.Legit
+                        ? "Volta todas as funções do Absoluto, como estavam."
+                        : "Só as funções do Essencial, com os limites do Absoluto. As outras ficam guardadas e voltam como estavam.");
+                y += 44;
+            }
 
             search.Draw(new Rectangle(x, y, width, 38));
             y += 50;
@@ -147,8 +161,8 @@ namespace TranscendPlugins.Shared.UI
         /// </summary>
         private void DrawZeniteLock()
         {
-            Paint.Title("Zênite Full", window.X + 28, window.Y + 42, 0.62f);
-            Paint.Text("todas as funções, para sempre neste PC", window.X + 46 + (int) Paint.MeasureTitle("Zênite Full", 0.62f).X, window.Y + 44,
+            Paint.Title("Zênite Absoluto", window.X + 28, window.Y + 42, 0.62f);
+            Paint.Text("todas as funções, para sempre neste PC", window.X + 46 + (int) Paint.MeasureTitle("Zênite Absoluto", 0.62f).X, window.Y + 44,
                 Paint.Dim, 0.74f);
             var label = CloseLabel();
             var closeWidth = (int) Paint.Measure(label, 0.78f).X + 36;
@@ -169,7 +183,7 @@ namespace TranscendPlugins.Shared.UI
             Paint.Box(price, new Color(40, 30, 70), Paint.Gold, 16);
             Paint.Title(FullLock.PriceInReais, price.X + 26, price.Y + 50, 0.95f);
             Paint.Text("ou " + FullLock.Price + "  ·  pagamento único", price.X + 28, price.Y + 96, Paint.Soft, 0.8f);
-            var bullets = new[] { "Todas as funções do Full, com as que vierem", "Atualizações sempre incluídas", "Vale neste computador para sempre" };
+            var bullets = new[] { "Todas as funções do Absoluto, com as que vierem", "Atualizações sempre incluídas", "Vale neste computador para sempre" };
             for (var i = 0; i < bullets.Length; i++)
             {
                 Main.spriteBatch.Draw(Paint.Dot, new Rectangle(price.X + 28, price.Y + 128 + i * 24, 8, 8), Paint.Gold);
@@ -224,11 +238,11 @@ namespace TranscendPlugins.Shared.UI
             if (lockNote != null) Paint.Text(Paint.Fit(lockNote, width, 0.78f), x, y + 8, lockNoteBad ? Gui.TextWarn : Paint.Good, 0.78f);
 
             var bottom = window.Bottom - 22 - 44;
-            Paint.Text("Prefere não pagar? O Zênite Light é grátis.", x, bottom + 22, Paint.Good, 0.74f);
-            if (Paint.Button(new Rectangle(x + width - 200, bottom, 200, 44), "Baixar o Light", false, 0.8f))
+            Paint.Text("Prefere não pagar? O Zênite Essencial é grátis.", x, bottom + 22, Paint.Good, 0.74f);
+            if (Paint.Button(new Rectangle(x + width - 200, bottom, 200, 44), "Baixar o Essencial", false, 0.8f))
             {
                 lockNoteBad = !FullLock.Open(FullLock.LightDownload);
-                lockNote = lockNoteBad ? "Não deu para abrir o navegador." : "O download do Light abriu no navegador.";
+                lockNote = lockNoteBad ? "Não deu para abrir o navegador." : "O download do Essencial abriu no navegador.";
             }
 
             var right = new Rectangle(x + width + 28, window.Y + 100, codeWidth, window.Bottom - 22 - (window.Y + 100));

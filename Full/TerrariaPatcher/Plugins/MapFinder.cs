@@ -548,6 +548,9 @@ namespace TranscendPlugins
                 // The light version only shows the way: going there is the player's walk.
                 return false;
 #else
+                // The Full's Legit mode only shows the way too.
+                if (TranscendPlugins.Shared.Edition.Legit) return false;
+
                 // The camera has its own use for that button.
                 if (CaptureManager.Instance.Active) return false;
 

@@ -112,6 +112,11 @@ namespace TranscendPlugins
                 Try(FeatureList.Build);
             }
 
+#if !LIGHT
+            // The Full's Legit mode, kept from the last game or just switched.
+            Try(LegitMode.Update);
+#endif
+
             if (toggleRequested)
             {
                 toggleRequested = false;

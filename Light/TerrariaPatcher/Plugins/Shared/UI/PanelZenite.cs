@@ -55,12 +55,26 @@ namespace TranscendPlugins.Shared.UI
                 y += 48;
             }
 
-            var edition = ModUpdate.Edition;
+            var edition = Edition.Name;
             var chip = new Rectangle(x, y, Paint.ChipWidth(edition, 0.7f, 12), 28);
-            Paint.Box(chip, new Color(70, 46, 120), Paint.Gold, 14);
+            Paint.Box(chip, Edition.Legit ? new Color(34, 82, 52) : new Color(70, 46, 120), Edition.Legit ? new Color(120, 220, 140) : Paint.Gold, 14);
             Paint.TextCentered(edition, chip.Center.X, chip.Center.Y, Color.White, 0.7f);
             Paint.Text(Paint.Fit("Terraria " + Main.versionNumber.TrimStart('v'), width - chip.Width - 12, 0.7f), chip.Right + 12, chip.Center.Y, Paint.Dim, 0.7f);
             y += 40;
+
+            // The Full switches to the Legit's rules and back here. The Legit edition goes to the Full only through the
+            // launcher.
+            if (Edition.CanSwitch)
+            {
+                var mode = new Rectangle(x, y, width, 34);
+                var label = Edition.Legit ? "Voltar ao Absoluto" : "Modo Essencial";
+                if (Paint.Button(mode, label, Edition.Legit, 0.74f)) SwitchEdition();
+                if (Paint.Over(mode))
+                    Gui.Tooltip(Edition.Legit
+                        ? "Volta todas as funções do Absoluto, como estavam."
+                        : "Só as funções do Essencial, com os limites do Absoluto. As outras ficam guardadas e voltam como estavam.");
+                y += 44;
+            }
 
             search.Draw(new Rectangle(x, y, width, 38));
             y += 50;

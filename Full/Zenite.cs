@@ -1,5 +1,5 @@
 ﻿// O launcher do Zênite, a porta de entrada do mod. Vai pronto no release (Zenite-Launcher.exe), e o instalador também o
-// compila no próprio PC, em "Mod menu", dentro da pasta do jogo, para o atalho "Zênite". Ele acha o Terraria, mostra o Light e o Full, o que está instalado,
+// compila no próprio PC, em "Mod menu", dentro da pasta do jogo, para o atalho "Zênite". Ele acha o Terraria, mostra o Essencial (Light) e o Absoluto (Full), o que está instalado,
 // se o Full está liberado neste PC, a versão mais nova e as novidades, e instala, atualiza, troca de edição ou abre o
 // jogo. A compra do Full continua dentro do jogo: aqui só se diz se ele está liberado.
 //   --atualizar      aberto pelo jogo: espera ele salvar e fechar, atualiza e abre de novo
@@ -578,9 +578,9 @@ sealed class Launcher : Form
             case Acao.Trocar:
                 var texto = escolhidoFull
                     ? (fullLiberado
-                        ? "Trocar para o Zênite Full? Ele já está liberado neste PC.\n\nOs ajustes do Light ficam guardados e voltam se você trocar de novo."
-                        : "Trocar para o Zênite Full?\n\nO Full custa US$ 2,00 (R$ 11,38). Depois de instalar, a tela de compra abre no jogo, ao apertar Insert. Os ajustes do Light ficam guardados.")
-                    : "Trocar para o Zênite Light, que é grátis?\n\nOs ajustes, as missões e os baús do Full ficam guardados e voltam se você trocar de novo.";
+                        ? "Trocar para o Zênite Absoluto? Ele já está liberado neste PC.\n\nOs ajustes do Essencial ficam guardados e voltam se você trocar de novo."
+                        : "Trocar para o Zênite Absoluto?\n\nO Absoluto custa US$ 2,00 (R$ 11,38). Depois de instalar, a tela de compra abre no jogo, ao apertar Insert. Os ajustes do Essencial ficam guardados.")
+                    : "Trocar para o Zênite Essencial, que é grátis?\n\nOs ajustes, as missões e os baús do Absoluto ficam guardados e voltam se você trocar de novo.";
                 if (MessageBox.Show(this, texto, "Zênite", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
                     Trabalhar(Escolhida, false);
                 return;
@@ -925,11 +925,16 @@ sealed class Launcher : Form
         NovidadesQuadro(g, new Rectangle((int) meio - 330, 466, 660, 132));
         Rodape(g);
 
-        using (var borda = new Pen(cor.Moldura, escolhidoFull ? 2f : 8f))
-            g.DrawPath(borda, Arredondado(new Rectangle(escolhidoFull ? 1 : 4, escolhidoFull ? 1 : 4, Largura - (escolhidoFull ? 3 : 9),
-                Altura - (escolhidoFull ? 3 : 9)), Raio));
+        // A moldura das telas 2.0: uma linha roxa, com um fio da cor da edição por dentro.
+        using (var borda = new Pen(Color.FromArgb(92, 66, 150), 2f))
+            g.DrawPath(borda, Arredondado(new Rectangle(1, 1, Largura - 3, Altura - 3), Raio));
+        using (var fio = new Pen(Color.FromArgb(70, cor.DestaqueClaro), 1f))
+            g.DrawPath(fio, Arredondado(new Rectangle(4, 4, Largura - 9, Altura - 9), Raio - 3));
+    }
 
-        if (!escolhidoFull) Pregos(g);
+    static string Nome(string edicao)
+    {
+        return Edicoes.Nome(edicao);
     }
 
     string Situacao()
@@ -941,9 +946,9 @@ sealed class Launcher : Form
             case Acao.EscolherPasta: return "Não achei o Terraria da Steam. Mostre a pasta dele.";
             case Acao.Instalar:
                 return escolhidoFull && !fullLiberado
-                    ? "O Full é pago: depois de instalar, aperte Insert no jogo para ver a tela de compra."
+                    ? "O Absoluto é pago: depois de instalar, aperte Insert no jogo para ver a tela de compra."
                     : "O Zênite ainda não está neste Terraria.";
-            case Acao.Trocar: return "Você está com o " + instaladaEdicao + ". Os ajustes de cada edição ficam guardados.";
+            case Acao.Trocar: return "Você está com o " + Nome(instaladaEdicao) + ". Os ajustes de cada edição ficam guardados.";
             case Acao.Atualizar: return "Saiu a " + maisNova + ": ela é instalada antes de jogar.";
             case Acao.Esperar: return estado == Estado.SemInternet ? "Sem conexão com o GitHub agora." : "Conferindo a versão mais nova…";
             default: return null;
@@ -954,7 +959,6 @@ sealed class Launcher : Form
     {
         using (var degrade = new LinearGradientBrush(tudo, cor.FundoTopo, cor.FundoBase, 90f)) g.FillRectangle(degrade, tudo);
 
-        if (escolhidoFull)
         {
             for (var i = 0; i < estrelas.Count; i++)
             {
@@ -963,19 +967,6 @@ sealed class Launcher : Form
                     g.FillEllipse(pincel, estrelas[i].X, estrelas[i].Y, tamanho, tamanho);
             }
 
-            // As cores dos quatro Pilares, no alto.
-            var pilares = new[] { Color.FromArgb(255, 122, 26), Color.FromArgb(47, 214, 195), Color.FromArgb(255, 90, 209), Color.FromArgb(111, 182, 255) };
-            for (var i = 0; i < 4; i++)
-                using (var pincel = new SolidBrush(pilares[i]))
-                    g.FillRectangle(pincel, i * Largura / 4, 0, Largura / 4 + 1, 4);
-        }
-        else
-        {
-            // A grama da superfície, no pé da janela.
-            var grama = new Rectangle(0, Altura - 18, Largura, 18);
-            using (var pincel = new LinearGradientBrush(grama, Color.FromArgb(95, 174, 58), Color.FromArgb(52, 110, 30), 90f))
-                g.FillRectangle(pincel, grama);
-            using (var terra = new SolidBrush(Color.FromArgb(120, 61, 39, 16))) g.FillRectangle(terra, 0, Altura - 8, Largura, 8);
         }
 
         using (var caminho = new GraphicsPath())
@@ -983,7 +974,7 @@ sealed class Launcher : Form
             caminho.AddEllipse(Largura / 2f - 380, -60, 760, 360);
             using (var brilho = new PathGradientBrush(caminho))
             {
-                brilho.CenterColor = Color.FromArgb(escolhidoFull ? 70 : 50, cor.Destaque);
+                brilho.CenterColor = Color.FromArgb(55, cor.Destaque);
                 brilho.SurroundColors = new[] { Color.FromArgb(0, cor.Destaque) };
                 g.FillPath(brilho, caminho);
             }
@@ -1014,7 +1005,7 @@ sealed class Launcher : Form
             }
 
             using (var contorno = new Pen(Color.FromArgb(220, 10, 6, 20), 6f) { LineJoin = LineJoin.Round }) g.DrawPath(contorno, caminho);
-            using (var degrade = new LinearGradientBrush(caixa, cor.DestaqueClaro, cor.Destaque, 90f)) g.FillPath(degrade, caminho);
+            using (var degrade = new LinearGradientBrush(caixa, Color.FromArgb(255, 231, 106), Color.FromArgb(214, 140, 30), 90f)) g.FillPath(degrade, caminho);
         }
     }
 
@@ -1040,9 +1031,9 @@ sealed class Launcher : Form
             g.DrawPath(borda, forma);
 
         var x = area.X + 20;
-        using (var titulo = new Font("Segoe UI Black", 20f))
+        using (var titulo = new Font("Segoe UI Black", 17f))
         using (var pincel = new SolidBrush(dele.DestaqueClaro))
-            g.DrawString(full ? "FULL" : "LIGHT", titulo, pincel, x - 2, area.Y + 10);
+            g.DrawString(full ? "ABSOLUTO" : "ESSENCIAL", titulo, pincel, x - 2, area.Y + 12);
 
         using (var preco = new Font("Segoe UI Semibold", 10.5f))
         using (var pincel = new SolidBrush(dele.Texto))
@@ -1054,7 +1045,7 @@ sealed class Launcher : Form
 
         using (var fonte = new Font("Segoe UI", 9.5f))
         using (var pincel = new SolidBrush(dele.Fraco))
-            g.DrawString(full ? "Poder absoluto: tudo do Light, sem limites, e muito mais." : "Tire a chatice, não o desafio: nada além do que o jogo daria.",
+            g.DrawString(full ? "Poder absoluto: tudo do Essencial, sem limites, e o modo Essencial no jogo." : "Tire a chatice, não o desafio: nada além do que o jogo daria.",
                 fonte, pincel, new RectangleF(x, area.Y + 50, area.Width - 40, 40));
 
         // Como ela está neste PC.
@@ -1084,7 +1075,7 @@ sealed class Launcher : Form
     {
         var pedacos = new List<KeyValuePair<string, Color>>
         {
-            new KeyValuePair<string, Color>("Instalado  " + (instaladaEdicao == null ? "nenhum" : instaladaEdicao + " " + (instaladaVersao ?? "antigo")), cor.Texto),
+            new KeyValuePair<string, Color>("Instalado  " + (instaladaEdicao == null ? "nenhum" : Nome(instaladaEdicao) + " " + (instaladaVersao ?? "antigo")), cor.Texto),
             new KeyValuePair<string, Color>("Mais nova  " + (maisNova ?? "…"), cor.Texto)
         };
 
@@ -1180,8 +1171,8 @@ sealed class Launcher : Form
 
     void NovidadesQuadro(Graphics g, Rectangle area)
     {
-        using (var fundo = new SolidBrush(Color.FromArgb(escolhidoFull ? 150 : 170, cor.Cartao))) g.FillPath(fundo, Arredondado(area, 12));
-        using (var borda = new Pen(Color.FromArgb(80, cor.Moldura))) g.DrawPath(borda, Arredondado(area, 12));
+        using (var fundo = new SolidBrush(Color.FromArgb(230, cor.Cartao))) g.FillPath(fundo, Arredondado(area, 14));
+        using (var borda = new Pen(cor.Moldura)) g.DrawPath(borda, Arredondado(area, 14));
 
         var assunto = sobre != null && sobre.Contains(":") ? sobre.Substring(sobre.IndexOf(':') + 1).Trim() : null;
         var titulo = maisNova == null ? "Novidades" : "Novidades da " + maisNova + (assunto != null ? "  ·  " + assunto : "");
@@ -1263,11 +1254,11 @@ sealed class Launcher : Form
         }
 
         using (var fonte = new Font("Segoe UI", 8.5f))
-        using (var pincel = new SolidBrush(escolhidoFull ? Color.FromArgb(150, cor.Fraco) : Color.FromArgb(220, 255, 255, 255)))
+        using (var pincel = new SolidBrush(Color.FromArgb(170, cor.Fraco)))
         {
             var texto = jogo == null ? "Terraria não encontrado" : (versaoTerraria == null ? "" : "Terraria " + versaoTerraria + "   ·   ") + Encurtar(jogo, 60);
             var tamanho = g.MeasureString(texto, fonte);
-            g.DrawString(texto, fonte, pincel, Largura - tamanho.Width - 26, Altura - (escolhidoFull ? 24 : 34));
+            g.DrawString(texto, fonte, pincel, Largura - tamanho.Width - 26, Altura - 24);
         }
     }
 
@@ -1473,7 +1464,7 @@ static class Liberacao
 }
 
 /// <summary>
-/// As cores de cada edição, as mesmas do menu: o Divino do Full e a Floresta do Light.
+/// As cores das telas 2.0 do jogo, iguais nas duas edições: o roxo da noite, com o dourado do Absoluto ou o verde do Essencial.
 /// </summary>
 sealed class Cores
 {
@@ -1481,17 +1472,28 @@ sealed class Cores
 
     public static readonly Cores Divino = new Cores
     {
-        FundoTopo = Color.FromArgb(10, 8, 28), FundoBase = Color.FromArgb(34, 26, 84), Cartao = Color.FromArgb(26, 22, 64),
-        Moldura = Color.FromArgb(212, 169, 42), Borda = Color.FromArgb(92, 70, 16), Texto = Color.FromArgb(244, 240, 255),
-        Fraco = Color.FromArgb(169, 159, 224), Destaque = Color.FromArgb(201, 162, 39), DestaqueClaro = Color.FromArgb(255, 231, 106),
-        SobreDestaque = Color.FromArgb(42, 28, 0)
+        FundoTopo = Color.FromArgb(14, 10, 28), FundoBase = Color.FromArgb(34, 24, 62), Cartao = Color.FromArgb(34, 24, 62),
+        Moldura = Color.FromArgb(92, 66, 150), Borda = Color.FromArgb(120, 70, 10), Texto = Color.White,
+        Fraco = Color.FromArgb(200, 190, 240), Destaque = Color.FromArgb(214, 140, 30), DestaqueClaro = Color.FromArgb(255, 206, 72),
+        SobreDestaque = Color.FromArgb(40, 22, 0)
     };
 
     public static readonly Cores Floresta = new Cores
     {
-        FundoTopo = Color.FromArgb(47, 63, 122), FundoBase = Color.FromArgb(28, 40, 86), Cartao = Color.FromArgb(37, 51, 106),
-        Moldura = Color.FromArgb(122, 79, 36), Borda = Color.FromArgb(61, 39, 16), Texto = Color.FromArgb(255, 255, 255),
-        Fraco = Color.FromArgb(184, 196, 238), Destaque = Color.FromArgb(95, 174, 58), DestaqueClaro = Color.FromArgb(155, 224, 90),
-        SobreDestaque = Color.FromArgb(15, 42, 5)
+        FundoTopo = Color.FromArgb(14, 10, 28), FundoBase = Color.FromArgb(34, 24, 62), Cartao = Color.FromArgb(34, 24, 62),
+        Moldura = Color.FromArgb(92, 66, 150), Borda = Color.FromArgb(20, 70, 34), Texto = Color.White,
+        Fraco = Color.FromArgb(200, 190, 240), Destaque = Color.FromArgb(60, 170, 90), DestaqueClaro = Color.FromArgb(130, 230, 150),
+        SobreDestaque = Color.FromArgb(8, 36, 14)
     };
+}
+
+/// <summary>
+/// O nome que se lê de cada edição. As pastas e as marcas no disco continuam Light e Full.
+/// </summary>
+static class Edicoes
+{
+    public static string Nome(string edicao)
+    {
+        return edicao == "Full" ? "Absoluto" : edicao == "Light" ? "Essencial" : edicao;
+    }
 }

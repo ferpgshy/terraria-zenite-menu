@@ -228,7 +228,8 @@ namespace TranscendPlugins
             if (command != "reliquias" && command != "relíquias" && command != "reliquia" && command != "relíquia") return false;
 
 #if !LIGHT
-            // Only the full version hands one out, for trying them out.
+            // Only the full version hands one out, for trying them out. Not in its Legit mode.
+            if (TranscendPlugins.Shared.Edition.Legit) args = new string[0];
             int id;
             if (args.Length > 0 && int.TryParse(args[0], out id))
             {

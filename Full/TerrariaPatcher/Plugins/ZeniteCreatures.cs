@@ -76,7 +76,8 @@ namespace TranscendPlugins
             if (command != "criaturas" && command != "criatura") return false;
 
 #if !LIGHT
-            // Only the full version calls one up on purpose, for trying them out.
+            // Only the full version calls one up on purpose, for trying them out. Not in its Legit mode.
+            if (TranscendPlugins.Shared.Edition.Legit) args = new string[0];
             if (args.Length > 0 && args[0] == "vitrine")
             {
                 // Every kind held still in rows in front of the player for 30 seconds, to look at.

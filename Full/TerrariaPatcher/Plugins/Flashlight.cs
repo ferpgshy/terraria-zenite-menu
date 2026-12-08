@@ -53,7 +53,7 @@ namespace MrBlueSLPlugins
 
             if (OnCursor) Shine(Main.MouseWorld, CursorStrength, CursorSize);
 #if !LIGHT
-            if (OnPlayer) Shine(player.Center, PlayerStrength, PlayerSize);
+            if (OnPlayer && !TranscendPlugins.Shared.Edition.Legit) Shine(player.Center, PlayerStrength, PlayerSize);
 #endif
         }
 

@@ -64,7 +64,7 @@ namespace TranscendPlugins.Shared.UI
             "StopTime", "ChangeTimeSpeed", "StopInfection", "FasterGrowth", "ChangeDifficulty", "FasterResidents"
         };
 
-        // The light version gives no more than the game itself does. See the same limits in each plugin.
+        // The Essencial gives no more than the game itself does. See the same limits in each plugin.
         private const int MostLight = 100;
         private const int MostLightSize = 4;
         private const int MostReach = 10;
@@ -96,7 +96,10 @@ namespace TranscendPlugins.Shared.UI
         public static Feature Find(string id)
         {
             Feature feature;
-            return byId.TryGetValue(id, out feature) ? feature : null;
+            if (!byId.TryGetValue(id, out feature)) return null;
+
+            // In the Legit mode, favourites and profiles reach only what the Legit has.
+            return feature.FullOnly && Edition.Legit ? null : feature;
         }
 
         /// <summary>
@@ -124,6 +127,9 @@ namespace TranscendPlugins.Shared.UI
 
         private static PluginBase Plugin(string name)
         {
+            // The Legit's menu, put together in the Full, leaves out what the Legit edition does not have.
+            if (legitBuild && !Edition.IsLegitPlugin(name)) return null;
+
             return Loader.GetPlugin(name);
         }
 
@@ -577,38 +583,55 @@ namespace TranscendPlugins.Shared.UI
 
             Prepare();
 
+            legitBuild = true;
+            Tabs.AddRange(MakeTabs());
+            ArrangeLight(Tabs);
+            GiveKeys(Tabs);
+        }
+
+        private static List<Tab> MakeTabs()
+        {
             var tabs = new[]
             {
                 Player(), Movement(), Combat(), Items(), Recipes(), Building(), World(), Enemies(), Bosses(), Places(),
                 Team(), Settings()
             };
 
-            // With fewer plugins, as in the light version, there can be nothing left in some of them.
-            Tabs.AddRange(tabs.Where(tab => tab != null && (tab.Sections.Count > 0 || tab.Body != null)));
-            ArrangeLight();
+            // With fewer plugins, as in the Legit, there can be nothing left in some of them.
+            return tabs.Where(tab => tab != null && (tab.Sections.Count > 0 || tab.Body != null)).ToList();
+        }
 
-            var tiles = new HashSet<Feature>(Tabs.SelectMany(tab => tab.Sections).SelectMany(section => section.Items)
+        private static void GiveKeys(List<Tab> tabs)
+        {
+            var features = tabs.SelectMany(tab => tab.Features).ToList();
+            var tiles = new HashSet<Feature>(tabs.SelectMany(tab => tab.Sections).SelectMany(section => section.Items)
                 .OfType<TileGroup>().SelectMany(group => group.Features));
 
             // The tiles have no room for a key. The plugin gives those events keys already, on the page for keys.
-            foreach (var feature in All)
+            foreach (var feature in features)
                 if (!feature.HasKey && !feature.NoKey && !tiles.Contains(feature))
                     feature.OwnKey = new MenuKey(feature.Id, feature.ToggleWithKey);
         }
 
-        #region The light version's tabs
+        /// <summary>
+        /// Whether the menu being put together is the Legit's: always in the Legit edition, and the second time in the
+        /// Full, for its Legit mode.
+        /// </summary>
+        private static bool legitBuild;
+
+        #region The Legit's tabs
 
         /// <summary>
-        /// The light version has only a few options in some tabs, so they are put together in fewer: Construir,
+        /// The Legit has only a few options in some tabs, so they are put together in fewer: Construir,
         /// Itens, Jogador (with what was in Combate and Viagem), the guide and Ajustes.
         /// </summary>
-        private static void ArrangeLight()
+        private static void ArrangeLight(List<Tab> Tabs)
         {
-            var building = TabWith("construir");
-            var items = TabWith("itens");
-            var player = TabWith("jogador");
-            var combat = TabWith("combate");
-            var places = TabWith("viagem");
+            var building = TabWith(Tabs, "construir");
+            var items = TabWith(Tabs, "itens");
+            var player = TabWith(Tabs, "jogador");
+            var combat = TabWith(Tabs, "combate");
+            var places = TabWith(Tabs, "viagem");
 
             var automatic = new List<object>();
 
@@ -662,7 +685,7 @@ namespace TranscendPlugins.Shared.UI
             Tabs.Remove(combat);
             Tabs.Remove(places);
 
-            // The light version is mostly about building, so that comes first.
+            // The Legit is mostly about building, so that comes first.
             var order = new[] { "construir", "itens", "jogador", "time", RecipeView.TabId, "ajustes" };
             Tabs.Sort((left, right) => Rank(order, left).CompareTo(Rank(order, right)));
         }
@@ -673,7 +696,7 @@ namespace TranscendPlugins.Shared.UI
             return index < 0 ? order.Length : index;
         }
 
-        private static Tab TabWith(string id)
+        private static Tab TabWith(List<Tab> Tabs, string id)
         {
             return Tabs.Find(tab => tab.Id == id);
         }
@@ -1400,7 +1423,7 @@ namespace TranscendPlugins.Shared.UI
             foreach (var member in TeamSync.Members)
                 lines.Add(new NoticeLine
                 {
-                    Text = member.Name + "   " + member.Edition + " " + member.Version, Dot = TeamColour(member.Team)
+                    Text = member.Name + "   " + Edition.Display(member.Edition) + " " + member.Version, Dot = TeamColour(member.Team)
                 });
 
             return lines;
@@ -1450,7 +1473,7 @@ namespace TranscendPlugins.Shared.UI
             if (other == null) return "Saiu do mundo.";
             if (other.dead || other.ghost) return other.name + " está morto agora.";
             if (Main.LocalPlayer.dead) return "Espere renascer.";
-            if (Main.LocalPlayer.team == 0 || other.team != Main.LocalPlayer.team)
+            if (Edition.Legit && (Main.LocalPlayer.team == 0 || other.team != Main.LocalPlayer.team))
                 return "Só alguém do seu time. Escolha a bandeira do time de " + other.name + " no inventário.";
             return null;
         }

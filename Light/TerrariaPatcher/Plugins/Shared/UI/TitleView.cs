@@ -508,7 +508,7 @@ namespace TranscendPlugins.Shared.UI
             var area = layout.Right;
             Card(area, fade);
 
-            var edition = "Zênite Light";
+            var edition = "Zênite Essencial";
             Utils.DrawBorderStringBig(batch, edition, new Vector2(area.X + 20, area.Y + 12), Gold * fade, 0.6f);
 
             Main.instance.LoadItem(ItemIds.Zenith);
@@ -533,7 +533,7 @@ namespace TranscendPlugins.Shared.UI
 
             var bottom = area.Y + 128 + News.Length * 26 + 6;
             batch.Draw(pixel, new Rectangle(area.X + 20, bottom, area.Width - 40, 2), new Color(120, 100, 190) * fade);
-            const string thanks = "Quer mais? Conheça o Full no menu";
+            const string thanks = "Quer mais? Conheça o Absoluto no menu";
             Utils.DrawBorderString(batch, thanks, new Vector2(area.X + 20, bottom + 10), new Color(255, 226, 120) * fade, 0.82f);
         }
 
@@ -697,8 +697,7 @@ namespace TranscendPlugins.Shared.UI
 
         private static void DrawFooter(SpriteBatch batch, float fade)
         {
-            const string edition = "Light";
-            var text = "Zênite " + ModUpdate.Version + " " + edition;
+            var text = "Zênite " + ModUpdate.Version + " " + Edition.Installed;
             // Beside the game's own version, which it writes at the bottom left, above its links.
             var game = FontAssets.MouseText.Value.MeasureString(Main.versionNumber);
             var x = 10 + game.X + 18;

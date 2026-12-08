@@ -509,9 +509,9 @@ namespace TranscendPlugins.Shared.UI
             Card(area, fade);
 
 #if LIGHT
-            var edition = "Zênite Light";
+            var edition = "Zênite Essencial";
 #else
-            var edition = FullLock.IsLocked ? "Zênite Full (bloqueado)" : "Zênite Full";
+            var edition = FullLock.IsLocked ? "Zênite Absoluto (bloqueado)" : Edition.Legit ? "Absoluto (modo Essencial)" : "Zênite Absoluto";
 #endif
             Utils.DrawBorderStringBig(batch, edition, new Vector2(area.X + 20, area.Y + 12), Gold * fade, 0.6f);
 
@@ -538,7 +538,7 @@ namespace TranscendPlugins.Shared.UI
             var bottom = area.Y + 128 + News.Length * 26 + 6;
             batch.Draw(pixel, new Rectangle(area.X + 20, bottom, area.Width - 40, 2), new Color(120, 100, 190) * fade);
 #if LIGHT
-            const string thanks = "Quer mais? Conheça o Full no menu";
+            const string thanks = "Quer mais? Conheça o Absoluto no menu";
 #else
             const string thanks = "Valeu por apoiar o Zênite!";
 #endif
@@ -705,12 +705,7 @@ namespace TranscendPlugins.Shared.UI
 
         private static void DrawFooter(SpriteBatch batch, float fade)
         {
-#if LIGHT
-            const string edition = "Light";
-#else
-            const string edition = "Full";
-#endif
-            var text = "Zênite " + ModUpdate.Version + " " + edition;
+            var text = "Zênite " + ModUpdate.Version + " " + Edition.Installed;
             // Beside the game's own version, which it writes at the bottom left, above its links.
             var game = FontAssets.MouseText.Value.MeasureString(Main.versionNumber);
             var x = 10 + game.X + 18;

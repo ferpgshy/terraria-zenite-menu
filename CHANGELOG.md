@@ -1,5 +1,12 @@
 # O que mudou
 
+## 2.9.4: Essencial e Absoluto
+
+- As edições ganharam nomes novos: o **Light** agora é o **Zênite Essencial** (grátis) e o **Full** é o **Zênite Absoluto** (pago). Nada muda na instalação, e os ajustes de cada um continuam guardados.
+- **Modo Essencial** no Absoluto: um botão no menu deixa só as funções do Essencial, com os limites do Absoluto, e desliga o resto (teclas e comandos de chat também) até você clicar em **Voltar ao Absoluto**, que liga tudo de novo como estava. O modo fica guardado de um jogo para o outro. Os dois últimos espaços de acessório e pular a espera para renascer continuam, porque são do programa do jogo.
+- O **Essencial** só troca para o Absoluto pelo launcher.
+- **Launcher** no visual 2.0: o roxo da noite das telas novas, com o dourado do Absoluto ou o verde do Essencial, e os nomes novos.
+
 ## 2.9.3: o resto no visual 2.0
 
 - **Tela de compra do Full** nova: o preço grande, os 3 passos numerados, o código da máquina com Copiar, a chave com Ativar e o QR do PIX ao lado.

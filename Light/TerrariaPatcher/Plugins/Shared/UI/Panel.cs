@@ -215,6 +215,13 @@ namespace TranscendPlugins.Shared.UI
             scroll = scrollTarget = 0;
         }
 
+        /// <summary>
+        /// The Full's Legit mode on or off. Done in the next update, since the menu is going through its tabs now.
+        /// </summary>
+        private void SwitchEdition()
+        {
+        }
+
         private void Open(ActionOption option)
         {
             TextBox.Unfocus();

@@ -13,7 +13,7 @@ Duas edições, um clique para instalar, e o seu Terraria da Steam continua send
 
 ### ⬇️ [**Baixar o Zênite Launcher**](https://github.com/ferpgshy/terraria-zenite-menu/releases/latest/download/Zenite-Launcher.exe)
 
-Abra o **`Zenite-Launcher.exe`**. Ele acha o seu Terraria, mostra o Light e o Full, e instala, atualiza ou troca de edição com um clique.
+Abra o **`Zenite-Launcher.exe`**. Ele acha o seu Terraria, mostra o Essencial e o Absoluto (as edições que se chamavam Light e Full), e instala, atualiza ou troca de edição com um clique.
 
 </div>
 
@@ -21,7 +21,7 @@ Abra o **`Zenite-Launcher.exe`**. Ele acha o seu Terraria, mostra o Light e o Fu
 
 ## Escolha a sua edição
 
-| | 🌿 **Light** | ✨ **Full** |
+| | 🌿 **Essencial** | ✨ **Absoluto** |
 |---|---|---|
 | **A ideia** | Tirar a chatice sem tirar o desafio | Poder absoluto |
 | **O visual** | Floresta: o painel azul do jogo numa moldura de madeira | Divino: céu noturno, moldura de ouro e as cores dos quatro Pilares |
@@ -30,22 +30,22 @@ Abra o **`Zenite-Launcher.exe`**. Ele acha o seu Terraria, mostra o Light e o Fu
 | **Teletransporte** | Só voltar para casa, voltar onde saiu, voltar onde morreu e ir até alguém do seu time | Para onde quiser |
 | **Plugins** | 22 | 77 |
 | **Preço** | Grátis | US$ 2,00 (R$ 11,38), pago uma vez por PIX |
-| **Baixar** | ⬇️ [**Zênite Launcher**](https://github.com/ferpgshy/terraria-zenite-menu/releases/latest/download/Zenite-Launcher.exe): escolha o Light nele | ⬇️ [**Zênite Launcher**](https://github.com/ferpgshy/terraria-zenite-menu/releases/latest/download/Zenite-Launcher.exe): escolha o Full nele |
+| **Baixar** | ⬇️ [**Zênite Launcher**](https://github.com/ferpgshy/terraria-zenite-menu/releases/latest/download/Zenite-Launcher.exe): escolha o Essencial nele | ⬇️ [**Zênite Launcher**](https://github.com/ferpgshy/terraria-zenite-menu/releases/latest/download/Zenite-Launcher.exe): escolha o Absoluto nele |
 
 Na primeira vez, **todas as trapaças começam desligadas**: você liga só o que quiser. Dá para trocar de edição quando quiser, e cada uma guarda os seus próprios ajustes.
 
 > [!NOTE]
-> **Como comprar o Full:** instale o Full e aperte **Insert** num mundo. A tela de compra mostra o QR do PIX e o **código da sua máquina**. Pague, chame no [Discord](https://discord.com/users/539517063673282591) e mande o comprovante e o código. Você recebe uma **chave**: cole na tela e clique em **Ativar**. A chave vale para aquele computador para sempre, inclusive nas atualizações. Enquanto o Full não é ativado, as funções dele ficam desligadas. Não quer pagar? O **Light** é grátis.
+> **Como comprar o Absoluto:** instale o Absoluto e aperte **Insert** num mundo. A tela de compra mostra o QR do PIX e o **código da sua máquina**. Pague, chame no [Discord](https://discord.com/users/539517063673282591) e mande o comprovante e o código. Você recebe uma **chave**: cole na tela e clique em **Ativar**. A chave vale para aquele computador para sempre, inclusive nas atualizações. Enquanto o Absoluto não é ativado, as funções dele ficam desligadas. Não quer pagar? O **Essencial** é grátis.
 
 ---
 
 ## ✨ Destaques
 
-**🎮 Terraria Zênite 2.0.** O jogo inteiro com a cara do Zênite, no Light e no Full: tela inicial, personagens, mundos e configurações do menu; e, dentro do mundo, um **HUD** novo (cartão com vida, mana e buffs, barra rápida embaixo, minimapa com bioma e hora), o **inventário** com equipamento, mochila, criação e baú lado a lado, o **mapa** com jogadores, moradores e marcadores, e as **configurações** em categorias com busca. Cada tela pode ser desligada em **Ajustes**, e volta a do jogo.
+**🎮 Terraria Zênite 2.0.** O jogo inteiro com a cara do Zênite, no Essencial e no Absoluto: tela inicial, personagens, mundos e configurações do menu; e, dentro do mundo, um **HUD** novo (cartão com vida, mana e buffs, barra rápida embaixo, minimapa com bioma e hora), o **inventário** com equipamento, mochila, criação e baú lado a lado, o **mapa** com jogadores, moradores e marcadores, e as **configurações** em categorias com busca. Cada tela pode ser desligada em **Ajustes**, e volta a do jogo.
 
-**📜 Missões.** O Terraria não diz o que fazer a seguir. O Zênite diz. São 67 missões, da primeira casa até o Senhor da Lua, numa janela com o visual do próprio jogo. Ela abre pelo livro ao lado da sua barra de itens. Você escolhe o formato: a história com missões paralelas, só a história, ou a lista livre. No Full, cada missão dá uma recompensa.
+**📜 Missões.** O Terraria não diz o que fazer a seguir. O Zênite diz. São 67 missões, da primeira casa até o Senhor da Lua, numa janela com o visual do próprio jogo. Ela abre pelo livro ao lado da sua barra de itens. Você escolhe o formato: a história com missões paralelas, só a história, ou a lista livre. No Absoluto, cada missão dá uma recompensa.
 
-**📦 Pilha Rápida.** Escolha os baús de cada uma das 14 categorias (armas, poções, blocos, minérios e as outras) e guarde o inventário inteiro com um botão, ao lado da lixeira. Cada baú mostra o ícone da categoria dele. Depois de guardar, o jogo organiza cada baú. O Light guarda nos baús a até uns 37 blocos de você, o mesmo alcance do botão do jogo. O Full guarda de qualquer lugar do mundo, e pode guardar sozinho o que você pega do chão. No multiplayer, o **Modo Zênite** (aba Time) deixa os baús, a proteção e o lixo iguais para todo o time, sozinho.
+**📦 Pilha Rápida.** Escolha os baús de cada uma das 14 categorias (armas, poções, blocos, minérios e as outras) e guarde o inventário inteiro com um botão, ao lado da lixeira. Cada baú mostra o ícone da categoria dele. Depois de guardar, o jogo organiza cada baú. O Essencial guarda nos baús a até uns 37 blocos de você, o mesmo alcance do botão do jogo. O Absoluto guarda de qualquer lugar do mundo, e pode guardar sozinho o que você pega do chão. No multiplayer, o **Modo Zênite** (aba Time) deixa os baús, a proteção e o lixo iguais para todo o time, sozinho.
 
 
 **📖 Guia.** Sete livros com busca, que leem os dados do próprio jogo:
@@ -64,13 +64,13 @@ Na primeira vez, **todas as trapaças começam desligadas**: você liga só o qu
 
 **🛡️ Proteção da base.** Arraste uma área (ou clique num bloco) para protegê-la: nada ali quebra nem é trocado, seja com picareta, machado, martelo, colocando outro bloco, plataforma, móvel ou parede, mesmo num espaço vazio, Minerar o veio ou Quebrar fácil. Um contorno na cor do seu time mostra o que está protegido. Para mexer na base, ligue o **Modo obra**. Fica em Construir → Proteção da base.
 
-**🚀 Launcher Zênite.** O atalho **Zênite** abre uma janela com a cara da sua edição: a versão instalada e a mais nova, as novidades, o botão **Jogar** (que atualiza antes, se precisar) e a troca entre Light e Full. Ele também vem pronto para baixar sozinho, e acha o seu Terraria, mostra o Light e o Full e instala tudo.
+**🚀 Launcher Zênite.** O atalho **Zênite** abre uma janela com a cara da sua edição: a versão instalada e a mais nova, as novidades, o botão **Jogar** (que atualiza antes, se precisar) e a troca entre Essencial e Absoluto. Ele também vem pronto para baixar sozinho, e acha o seu Terraria, mostra o Essencial e o Absoluto e instala tudo.
 
 **🌍 Criar mundo do seu jeito.** A tela de criar mundo do próprio jogo ganha mais opções, com os mesmos botões: nomes curtos, seed **aleatória, digitada ou famosa** (as famosas e as 38 secretas do jogo, com a explicação de cada uma), tamanhos **Miúdo, Imenso e Mega**, dificuldades **Tranquilo e Lendário**, e infecção **Mesclada** (Corrupção e Carmim juntos), **Sem infecção**, **Sagrado** e **Tudo infectado**. O que precisa do Zênite ou de mais RAM está escrito na própria opção e em [Requisitos](#-requisitos-sem-letra-miúda).
 
 **🌐 Modo Zênite.** Ligue na aba **Time** e você entra na sala do mundo em que está, no servidor do Zênite. Todo mundo ali com o Zênite vê quem está na sala e escolhe o que **seguir**: a proteção da base, os baús da Pilha Rápida e a lista do Lixo automático. Daí em diante é tudo automático: qualquer um mexe e muda para todos na hora, inclusive para quem entra depois. Quem está na sala também vê o que você ligou e que antes só aparecia na sua tela: a lanterna, a arma maior, os golpes mais rápidos e o movimento livre. Funciona no solo também: a sala é do mundo, então quando você hospedar, os amigos já recebem a sua base e os seus baús. Não precisa de conta nem de configurar nada.
 
-**🧭 Ir até alguém e voltar onde morreu.** Na aba **Time**, um botão para cada jogador no mundo (no Light, só quem é do seu time, como a Poção do Buraco de Minhoca) e o **Voltar onde morri**, que leva para perto do lugar da sua última morte, longe de lava e de blocos.
+**🧭 Ir até alguém e voltar onde morreu.** Na aba **Time**, um botão para cada jogador no mundo (no Essencial, só quem é do seu time, como a Poção do Buraco de Minhoca) e o **Voltar onde morri**, que leva para perto do lugar da sua última morte, longe de lava e de blocos.
 
 **🛠️ Criação no inventário.** A criação fica no inventário do Zênite, com busca e categorias. Clicar numa bancada, bigorna ou fornalha mostra só o que ela faz. Com o inventário do jogo, ele abre com a janela de criação nova do jogo; dá para trocar pela lista em **Itens → Criação**.
 
@@ -99,7 +99,7 @@ Na primeira vez, **todas as trapaças começam desligadas**: você liga só o qu
 ### Pelo launcher (o jeito mais fácil)
 
 1. Baixe o [**`Zenite-Launcher.exe`**](https://github.com/ferpgshy/terraria-zenite-menu/releases/latest/download/Zenite-Launcher.exe) e abra.
-2. Escolha o **Light** ou o **Full**. O launcher mostra se cada um está instalado, a versão, e se o Full já está liberado neste PC. A compra do Full continua dentro do jogo.
+2. Escolha o **Essencial** ou o **Absoluto**. O launcher mostra se cada um está instalado, a versão, e se o Absoluto já está liberado neste PC. A compra do Absoluto continua dentro do jogo.
 3. Clique em **Instalar** e em **Sim** no Windows. Depois, é só usar o atalho **Zênite** da Área de Trabalho: ele atualiza antes de jogar quando sai versão nova.
 
 > O Windows pode mostrar **"O Windows protegeu o computador"** na primeira vez, porque o launcher é um programa novo e sem assinatura digital paga. Clique em **Mais informações → Executar assim mesmo**. O código dele está em [`Launcher`](Launcher), e a SHA-256 está na parte de Segurança.
@@ -108,7 +108,7 @@ Na primeira vez, **todas as trapaças começam desligadas**: você liga só o qu
 
 1. **Feche o Terraria.**
 2. Na [última versão](https://github.com/ferpgshy/terraria-zenite-menu/releases/latest), baixe o **Source code (zip)** e extraia numa pasta comum, como a Área de Trabalho. Não extraia dentro da pasta do Terraria.
-3. Abra a pasta **`Light`** ou **`Full`** e dê dois cliques em **`Instalar ou atualizar.bat`**. O Windows vai pedir permissão de administrador, porque o instalador mexe na pasta do jogo.
+3. Abra a pasta **`Light`** (Essencial) ou **`Full`** (Absoluto) e dê dois cliques em **`Instalar ou atualizar.bat`**. O Windows vai pedir permissão de administrador, porque o instalador mexe na pasta do jogo.
 4. Pronto. O instalador faz o resto sozinho e abre o jogo no final.
 
 O que ele faz por você:
@@ -126,7 +126,7 @@ Nenhuma janela preta fica aberta: se algo der errado, aparece uma caixa de aviso
 1. Feche o Terraria e faça uma cópia de `Documentos\My Games\Terraria`.
 2. Na pasta extraída, entre em `TerrariaPatcher` e abra o `TerrariaPatcher.exe`. Se ele oferecer uma atualização, clique em **Não**, porque ela troca os plugins do Zênite pelos originais.
 3. Confira se **Terraria's location** termina em `Terraria.exe`. O caminho normal é `C:\Program Files (x86)\Steam\steamapps\common\Terraria\Terraria.exe`.
-4. Não mude as opções. No Full, **Unlock All Accessory Slots** e **Always Allow Respawn Skip** já vêm marcadas, e você pode desmarcar.
+4. Não mude as opções. No Absoluto, **Unlock All Accessory Slots** e **Always Allow Respawn Skip** já vêm marcadas, e você pode desmarcar.
 5. Clique em **Patch & Save** e salve como `Terraria.exe` na pasta do jogo.
 6. *Would you like to restore your backup before patching?* **Sim**, a não ser que a pergunta tenha um **WARNING**: aí é **Não**. *Would you like to backup the existing file?* **Sim**.
 7. Na janela **Plugins**, deixe tudo marcado e clique em **Sync**. Quando aparecer **Done.**, abra o jogo pela Steam.
@@ -137,7 +137,7 @@ Nenhuma janela preta fica aberta: se algo der errado, aparece uma caixa de aviso
 
 ## 🎮 Como usar
 
-Entre num mundo e aperte **Insert** para abrir ou fechar o menu, ou digite `/menu` no chat. No Full, a primeira vez abre a tela de compra.
+Entre num mundo e aperte **Insert** para abrir ou fechar o menu, ou digite `/menu` no chat. No Absoluto, a primeira vez abre a tela de compra.
 
 
 - Ligue as funções no switch. Cada uma tem uma explicação curta, e algumas têm opções embaixo.
@@ -158,7 +158,7 @@ Entre num mundo e aperte **Insert** para abrir ou fechar o menu, ou digite `/men
 
 ---
 
-## 🌿 O que tem no Light
+## 🌿 O que tem no Essencial
 
 | Aba | Funções |
 |---|---|
@@ -169,11 +169,11 @@ Entre num mundo e aperte **Insert** para abrir ou fechar o menu, ou digite `/men
 | **Guia** | Os sete livros |
 | **Ajustes** | Voltar para casa com o seu espelho ou poção, trocar armadura, acessórios e munição, perfis e cor do menu |
 
-Os limites do Light foram calculados para nunca passar do que um item ou uma poção do jogo daria.
+Os limites do Essencial foram calculados para nunca passar do que um item ou uma poção do jogo daria.
 
-## ✨ O que tem no Full
+## ✨ O que tem no Absoluto
 
-Tudo do Light, sem os limites, e mais:
+Tudo do Essencial, sem os limites, e mais:
 
 | Aba | Exemplos |
 |---|---|
@@ -188,15 +188,17 @@ Tudo do Light, sem os limites, e mais:
 | **Viagem** | Ir até o cursor, revelar o mapa, achar minérios e outras coisas no mapa e mais destinos no Telefone Celular |
 | **Time** | Modo Zênite, ir até qualquer jogador e voltar onde morreu |
 
+**🌿 Modo Essencial.** No menu do Absoluto, o botão **Modo Essencial** deixa só as funções do Essencial, com os limites do Absoluto, e desliga o resto até você voltar. **Voltar ao Absoluto** liga tudo de novo, como estava. O modo fica guardado de um jogo para o outro. Duas coisas do Absoluto continuam nele, porque são feitas no próprio programa do jogo ao instalar: os dois últimos espaços de acessório e pular a espera para renascer.
+
 > [!WARNING]
-> **Comece o Full com um personagem e um mundo de teste.** Muita coisa não dá para desfazer, como quebrar uma área, começar eventos e vencer chefes. Desligue a **Aura da morte** antes de chamar um chefe. Vencer a **Parede de Carne** começa o Modo Difícil para sempre, e **não use teletransporte nessa luta**.
+> **Comece o Absoluto com um personagem e um mundo de teste.** Muita coisa não dá para desfazer, como quebrar uma área, começar eventos e vencer chefes. Desligue a **Aura da morte** antes de chamar um chefe. Vencer a **Parede de Carne** começa o Modo Difícil para sempre, e **não use teletransporte nessa luta**.
 
 ---
 
 ## 🔄 Atualizar, trocar de edição e atualizações da Steam
 
 - **Versão nova do Zênite:** o próprio Zênite avisa. Ele confere no GitHub ao abrir o jogo e a cada meia hora. Numa versão antiga, as funções ficam desligadas e abre a janela **Atualizar agora**: um clique baixa a mesma edição, salva e fecha o jogo, instala e abre o jogo de novo (clique em Sim no Windows). Também dá para baixar e rodar o `Instalar ou atualizar.bat` da versão nova. Não precisa apagar nada antes. Sem internet, nada é bloqueado.
-- **Trocar entre Light e Full:** rode o `.bat` da outra edição. Os ajustes, as missões e os baús da edição que sai ficam guardados em `Ajustes do mod`, na pasta do jogo, e voltam quando você trocar de novo.
+- **Trocar entre Essencial e Absoluto:** rode o `.bat` da outra edição. Os ajustes, as missões e os baús da edição que sai ficam guardados em `Ajustes do mod`, na pasta do jogo, e voltam quando você trocar de novo.
 - **A Steam atualizou o Terraria:** clique em **Jogar** normalmente. O Zênite percebe que a Steam tirou o mod e põe de volta antes de abrir o jogo. Numa versão nova do Terraria, ele primeiro testa o patch e todos os plugins numa cópia. Se algo não funcionar, o jogo abre sem o mod, e nada é estragado. Aí é só esperar uma versão nova daqui.
 
 ---
@@ -206,7 +208,7 @@ Tudo do Light, sem os limites, e mais:
 - Só você precisa do mod. Mas o que você constrói, quebra ou invoca muda o mundo de todos.
 - O **Modo Zênite** precisa de internet e só sincroniza com quem também tem o Zênite e ligou o modo. Se a conexão cair, ele volta sozinho e manda o que você mudou nesse meio tempo.
 - **Criar e Jogar também conta como multiplayer.** No menu, **só solo** quer dizer que a função só funciona no singleplayer, e **parcial** que no multiplayer ela faz só uma parte.
-- No Full, a hora do dia, a chuva, os eventos e alguns chefes mudam o jogo de **todo mundo**.
+- No Absoluto, a hora do dia, a chuva, os eventos e alguns chefes mudam o jogo de **todo mundo**.
 - Funções marcadas com **cuidado** podem fazer você ser expulso de servidores com `secure=1`. Leia a explicação antes de ligar.
 - Em servidores de outras pessoas, **pergunte antes** se pode usar. Servidores com proteção própria, como os de TShock, podem bloquear funções ou expulsar você.
 
@@ -244,7 +246,7 @@ Seus personagens e mundos não são apagados. As cópias de segurança continuam
 
 **O Modo Zênite só manda o necessário.** Com ele ligado, o servidor recebe o nome do seu personagem, a sua edição e versão, a cor do seu time, um código do mundo (um resumo, não o nome nem o arquivo) e o que você segue: as áreas protegidas, os baús de cada categoria e os itens da lista do lixo. Nada disso vai se o modo estiver desligado. O código do servidor está em [`servidor`](servidor).
 
-Os programas da pasta `TerrariaPatcher` são cópias sem alteração do [pacote oficial 1.4.0.2](https://github.com/TerrariaPatcher/TerrariaPatcher/blob/9003fb2713a88cd819929dfac2c92ed4ae1833a1/TerrariaPatcher.public.zip). O instalador `.bat` e o `atualizar.ps1` são texto, e os plugins também: dá para ler tudo em [`Light`](Light) e [`Full`](Full). No Full, o **Menu do modo Jornada** muda uma parte do jogo na memória enquanto ele roda, e só quando você liga essa função. Alguns antivírus podem desconfiar disso.
+Os programas da pasta `TerrariaPatcher` são cópias sem alteração do [pacote oficial 1.4.0.2](https://github.com/TerrariaPatcher/TerrariaPatcher/blob/9003fb2713a88cd819929dfac2c92ed4ae1833a1/TerrariaPatcher.public.zip). O instalador `.bat` e o `atualizar.ps1` são texto, e os plugins também: dá para ler tudo em [`Light`](Essencial) e [`Full`](Absoluto). No Absoluto, o **Menu do modo Jornada** muda uma parte do jogo na memória enquanto ele roda, e só quando você liga essa função. Alguns antivírus podem desconfiar disso.
 
 Para conferir os programas, abra o PowerShell na pasta `TerrariaPatcher`, rode o comando abaixo e compare com a tabela:
 
@@ -254,7 +256,7 @@ Get-FileHash *.exe, *.dll | Format-Table Hash, @{ n = 'Arquivo'; e = { Split-Pat
 
 | Arquivo | SHA-256 |
 |---|---|
-| `Zenite-Launcher.exe` (2.9.0) | `19DB8C84A9F4017794291FD339766B338F181FFF6FC0263B6B4046505FD41325` |
+| `Zenite-Launcher.exe` (2.9.4) | `368B1A198E515C190E0B0850BF7B63A734D03BBE1FA80CBEB741A6A5E40CC40E` |
 | `TerrariaPatcher.exe` | `D687E6FE94384BE45F27662E6B154BA91A7044D60C8EDD5E6A88F9A8B8045ED4` |
 | `PluginLoader.XNA.dll` | `D4F549AB167CBB55ECABD379FD460C17884E1F822BA2E767E8CD739B98C6DD94` |
 | `Mono.Cecil.dll` | `C41BDB9FFD3C5F6E17D2382C1012D73703E035E3F1100245FDD4E08C8DC6EB5B` |
@@ -267,11 +269,11 @@ Se algum código for diferente, **não abra o programa** e baixe de novo. Não d
 ## 📁 O que tem aqui
 
 ```text
-Light/                      a edição Light, igual ao que vai no zip
+Light/                      a edição Essencial, igual ao que vai no zip
   Instalar ou atualizar.bat
   atualizar.ps1
   TerrariaPatcher/          o instalador oficial e os plugins (Plugins/)
-Full/                       a edição Full, com a mesma organização
+Full/                       a edição Absoluto, com a mesma organização
 Launcher/                   o código e o ícone do Zenite-Launcher.exe
 servidor/                   o servidor do Modo Zênite (Cloudflare Worker), com um teste local
 CHANGELOG.md                o que mudou em cada versão

@@ -57,12 +57,11 @@ namespace TranscendPlugins
             if (Main.netMode != 1) return "Só no multiplayer.";
             if (other == null || !other.active) return "Saiu do mundo.";
             if (other.dead || other.ghost) return other.name + " está morto agora.";
-#if LIGHT
+            // The Legit, and the Full's Legit mode, go only as far as a Wormhole Potion would.
             var me = Main.LocalPlayer;
-            if (me.team == 0 || other.team != me.team)
+            if (TranscendPlugins.Shared.Edition.Legit && (me.team == 0 || other.team != me.team))
                 return "Só alguém do seu time, como a Poção do Buraco de Minhoca. Escolha a bandeira do time de " +
                        other.name + " no inventário.";
-#endif
             return null;
         }
 
@@ -90,13 +89,11 @@ namespace TranscendPlugins
                 return list;
             }
 
-#if LIGHT
-            if (Main.LocalPlayer.team == 0)
+            if (TranscendPlugins.Shared.Edition.Legit && Main.LocalPlayer.team == 0)
             {
                 why = "Entre num time para ir até um aliado: no inventário, clique numa das bandeiras coloridas.";
                 return list;
             }
-#endif
 
             for (var i = 0; i < Main.maxPlayers; i++)
             {
@@ -105,11 +102,7 @@ namespace TranscendPlugins
                 if (CannotGoTo(other) == null) list.Add(other);
             }
 
-#if LIGHT
-            if (list.Count == 0) why = "Ninguém do seu time está no mundo agora.";
-#else
-            if (list.Count == 0) why = "Ninguém mais está no mundo agora.";
-#endif
+            if (list.Count == 0) why = TranscendPlugins.Shared.Edition.Legit ? "Ninguém do seu time está no mundo agora." : "Ninguém mais está no mundo agora.";
             return list;
         }
 

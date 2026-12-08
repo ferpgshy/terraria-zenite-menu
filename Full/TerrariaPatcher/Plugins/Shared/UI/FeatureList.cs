@@ -65,13 +65,14 @@ namespace TranscendPlugins.Shared.UI
         };
 
 #if LIGHT
-        // The light version gives no more than the game itself does. See the same limits in each plugin.
+        // The Essencial gives no more than the game itself does. See the same limits in each plugin.
         private const int MostLight = 100;
         private const int MostLightSize = 4;
         private const int MostReach = 10;
         private const int MostPickup = 9;
         private const int MostVein = 60;
 #else
+        // The same in the Absoluto's Essencial mode, which keeps the Absoluto's limits.
         private const int MostLight = 500;
         private const int MostLightSize = 40;
         private const int MostReach = 300;
@@ -106,7 +107,10 @@ namespace TranscendPlugins.Shared.UI
         public static Feature Find(string id)
         {
             Feature feature;
-            return byId.TryGetValue(id, out feature) ? feature : null;
+            if (!byId.TryGetValue(id, out feature)) return null;
+
+            // In the Legit mode, favourites and profiles reach only what the Legit has.
+            return feature.FullOnly && Edition.Legit ? null : feature;
         }
 
         /// <summary>
@@ -134,11 +138,18 @@ namespace TranscendPlugins.Shared.UI
 
         private static PluginBase Plugin(string name)
         {
+            // The Legit's menu, put together in the Full, leaves out what the Legit edition does not have.
+            if (legitBuild && !Edition.IsLegitPlugin(name)) return null;
+
             return Loader.GetPlugin(name);
         }
 
         private static Setting Setting(string plugin, string name)
         {
+#if !LIGHT
+            if (legitBuild && Edition.IsFullOnlySetting(plugin, name)) return null;
+#endif
+
             var owner = Plugin(plugin);
             return owner == null ? null : owner.GetSetting(name);
         }
@@ -587,41 +598,110 @@ namespace TranscendPlugins.Shared.UI
 
             Prepare();
 
+#if LIGHT
+            legitBuild = true;
+            Tabs.AddRange(MakeTabs());
+            ArrangeLight(Tabs);
+            GiveKeys(Tabs);
+#else
+            // The Full's own menu, and the one its Legit mode shows: the same as the Legit edition's, put together
+            // from the same features, which keep their keys.
+            legitBuild = false;
+            fullTabs.AddRange(MakeTabs());
+            GiveKeys(fullTabs);
+            var full = new Dictionary<string, Feature>();
+            foreach (var feature in fullTabs.SelectMany(tab => tab.Features)) full[feature.Id] = feature;
+
+            legitBuild = true;
+            legitTabs.AddRange(MakeTabs());
+            ArrangeLight(legitTabs);
+            legitBuild = false;
+
+            var legitIds = new HashSet<string>();
+            foreach (var feature in legitTabs.SelectMany(tab => tab.Features))
+            {
+                legitIds.Add(feature.Id);
+
+                Feature same;
+                if (full.TryGetValue(feature.Id, out same))
+                {
+                    feature.OwnKey = same.OwnKey;
+                    byId[feature.Id] = same;
+                }
+            }
+
+            foreach (var feature in full.Values) feature.FullOnly = !legitIds.Contains(feature.Id);
+
+            Tabs.AddRange(Edition.Legit ? legitTabs : fullTabs);
+            Edition.Changed += SwitchTabs;
+#endif
+        }
+
+        private static List<Tab> MakeTabs()
+        {
             var tabs = new[]
             {
                 Player(), Movement(), Combat(), Items(), Recipes(), Building(), World(), Enemies(), Bosses(), Places(),
                 Team(), Settings()
             };
 
-            // With fewer plugins, as in the light version, there can be nothing left in some of them.
-            Tabs.AddRange(tabs.Where(tab => tab != null && (tab.Sections.Count > 0 || tab.Body != null)));
-#if LIGHT
-            ArrangeLight();
-#endif
+            // With fewer plugins, as in the Legit, there can be nothing left in some of them.
+            return tabs.Where(tab => tab != null && (tab.Sections.Count > 0 || tab.Body != null)).ToList();
+        }
 
-            var tiles = new HashSet<Feature>(Tabs.SelectMany(tab => tab.Sections).SelectMany(section => section.Items)
+        private static void GiveKeys(List<Tab> tabs)
+        {
+            var features = tabs.SelectMany(tab => tab.Features).ToList();
+            var tiles = new HashSet<Feature>(tabs.SelectMany(tab => tab.Sections).SelectMany(section => section.Items)
                 .OfType<TileGroup>().SelectMany(group => group.Features));
 
             // The tiles have no room for a key. The plugin gives those events keys already, on the page for keys.
-            foreach (var feature in All)
+            foreach (var feature in features)
                 if (!feature.HasKey && !feature.NoKey && !tiles.Contains(feature))
                     feature.OwnKey = new MenuKey(feature.Id, feature.ToggleWithKey);
         }
 
-#if LIGHT
-        #region The light version's tabs
+        /// <summary>
+        /// Whether the menu being put together is the Legit's: always in the Legit edition, and the second time in the
+        /// Full, for its Legit mode.
+        /// </summary>
+        private static bool legitBuild;
+
+#if !LIGHT
+        private static readonly List<Tab> fullTabs = new List<Tab>();
+        private static readonly List<Tab> legitTabs = new List<Tab>();
 
         /// <summary>
-        /// The light version has only a few options in some tabs, so they are put together in fewer: Construir,
+        /// Shows the menu of the mode the Full is now in.
+        /// </summary>
+        private static void SwitchTabs()
+        {
+            Tabs.Clear();
+            Tabs.AddRange(Edition.Legit ? legitTabs : fullTabs);
+        }
+
+        /// <summary>
+        /// Something of the Full's own, left out of the Legit's menu.
+        /// </summary>
+        private static T FullOnly<T>(T item) where T : class
+        {
+            return legitBuild ? null : item;
+        }
+#endif
+
+        #region The Legit's tabs
+
+        /// <summary>
+        /// The Legit has only a few options in some tabs, so they are put together in fewer: Construir,
         /// Itens, Jogador (with what was in Combate and Viagem), the guide and Ajustes.
         /// </summary>
-        private static void ArrangeLight()
+        private static void ArrangeLight(List<Tab> Tabs)
         {
-            var building = TabWith("construir");
-            var items = TabWith("itens");
-            var player = TabWith("jogador");
-            var combat = TabWith("combate");
-            var places = TabWith("viagem");
+            var building = TabWith(Tabs, "construir");
+            var items = TabWith(Tabs, "itens");
+            var player = TabWith(Tabs, "jogador");
+            var combat = TabWith(Tabs, "combate");
+            var places = TabWith(Tabs, "viagem");
 
             var automatic = new List<object>();
 
@@ -675,7 +755,7 @@ namespace TranscendPlugins.Shared.UI
             Tabs.Remove(combat);
             Tabs.Remove(places);
 
-            // The light version is mostly about building, so that comes first.
+            // The Legit is mostly about building, so that comes first.
             var order = new[] { "construir", "itens", "jogador", "time", RecipeView.TabId, "ajustes" };
             Tabs.Sort((left, right) => Rank(order, left).CompareTo(Rank(order, right)));
         }
@@ -686,7 +766,7 @@ namespace TranscendPlugins.Shared.UI
             return index < 0 ? order.Length : index;
         }
 
-        private static Tab TabWith(string id)
+        private static Tab TabWith(List<Tab> Tabs, string id)
         {
             return Tabs.Find(tab => tab.Id == id);
         }
@@ -704,13 +784,19 @@ namespace TranscendPlugins.Shared.UI
         }
 
         #endregion
-#endif
 
         /// <summary>
         /// Settles plugins the menu has no single switch for, keeping whatever was off looking and working as off.
         /// </summary>
         private static void Prepare()
         {
+#if !LIGHT
+            // In the Essencial mode, the Absoluto's plugins were switched off by the mode, not by the player. They are
+            // on again for a moment, as they were, so that nothing here takes them for off. The mode switches them off
+            // again in the same update.
+            if (Edition.Legit) LegitMode.SwitchKeptOn();
+#endif
+
             foreach (var name in Services)
                 TurnOn(name);
 
@@ -1035,8 +1121,8 @@ namespace TranscendPlugins.Shared.UI
                     Marking("construirfacil", AreaWork.Build, "Construir fácil",
                         "Marque uma área, mesmo longe, e construa com o bloco ou a parede da mão.")
 #if !LIGHT
-                    , Marking("quebrarfacil", AreaWork.Break, "Quebrar fácil",
-                        "Marque uma área e quebre tudo. Os itens vão para o seu inventário.")
+                    , FullOnly(Marking("quebrarfacil", AreaWork.Break, "Quebrar fácil",
+                        "Marque uma área e quebre tudo. Os itens vão para o seu inventário."))
 #endif
                     ),
                 new Section("Velocidade",
@@ -1335,7 +1421,9 @@ namespace TranscendPlugins.Shared.UI
 #if LIGHT
                             "Mostra no mapa o ícone de minérios, gemas, baús e mais, com a distância até você."),
 #else
-                            "Mostra no mapa o ícone de minérios, gemas, baús e mais. Clique com o direito para ir."),
+                            legitBuild
+                                ? "Mostra no mapa o ícone de minérios, gemas, baús e mais, com a distância até você."
+                                : "Mostra no mapa o ícone de minérios, gemas, baús e mais. Clique com o direito para ir."),
 #endif
 
                         Presets("MapFinder", "O que mostrar"),
@@ -1426,7 +1514,7 @@ namespace TranscendPlugins.Shared.UI
             foreach (var member in TeamSync.Members)
                 lines.Add(new NoticeLine
                 {
-                    Text = member.Name + "   " + member.Edition + " " + member.Version, Dot = TeamColour(member.Team)
+                    Text = member.Name + "   " + Edition.Display(member.Edition) + " " + member.Version, Dot = TeamColour(member.Team)
                 });
 
             return lines;
@@ -1445,7 +1533,12 @@ namespace TranscendPlugins.Shared.UI
                 new NoticeLine { Text = "Só dá para ir até quem está no seu time: escolha a bandeira no inventário.", Dim = true }
             };
 #else
-            return new List<NoticeLine>();
+            if (!Edition.Legit) return new List<NoticeLine>();
+
+            return new List<NoticeLine>
+            {
+                new NoticeLine { Text = "Só dá para ir até quem está no seu time: escolha a bandeira no inventário.", Dim = true }
+            };
 #endif
         }
 
@@ -1480,10 +1573,8 @@ namespace TranscendPlugins.Shared.UI
             if (other == null) return "Saiu do mundo.";
             if (other.dead || other.ghost) return other.name + " está morto agora.";
             if (Main.LocalPlayer.dead) return "Espere renascer.";
-#if LIGHT
-            if (Main.LocalPlayer.team == 0 || other.team != Main.LocalPlayer.team)
+            if (Edition.Legit && (Main.LocalPlayer.team == 0 || other.team != Main.LocalPlayer.team))
                 return "Só alguém do seu time. Escolha a bandeira do time de " + other.name + " no inventário.";
-#endif
             return null;
         }
 
@@ -1542,8 +1633,8 @@ namespace TranscendPlugins.Shared.UI
                         "Desligue se elas atrapalharem. O botão Voltar para casa precisa delas ligadas.")),
                     Quiet(WorldKeys()),
 #if !LIGHT
-                    Quiet(Whole("abertura", "FastSplash", "Abertura rápida",
-                        "Pula quase toda a tela inicial da Re-Logic.")),
+                    FullOnly(Quiet(Whole("abertura", "FastSplash", "Abertura rápida",
+                        "Pula quase toda a tela inicial da Re-Logic."))),
 #endif
                     Quiet(Whole("telainicial", "TitleScreen", "Tela inicial Zênite",
                         "A tela inicial do Terraria Zênite: logo, botões, Continuar e novidades. Desligada, volta a do jogo.")),

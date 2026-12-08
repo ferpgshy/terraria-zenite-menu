@@ -217,8 +217,8 @@ namespace TranscendPlugins.Shared.UI
             Lettering.Brand.DrawOutlined("Zênite", top.X, top.Y, Colors.Text);
 
             var after = top.X + (int) Lettering.Brand.Measure("Zênite") + 10;
-            Lettering.Title.DrawOutlined("Light", after, middle - Lettering.Title.Height / 2 + 2, Colors.Soft);
-            after += (int) Lettering.Title.Measure("Light") + 16;
+            Lettering.Title.DrawOutlined(Edition.Name, after, middle - Lettering.Title.Height / 2 + 2, Colors.Soft);
+            after += (int) Lettering.Title.Measure(Edition.Name) + 16;
 
             var close = CloseButton(top.Right, middle);
             if (Gui.Button(close, CloseLabel()))
@@ -410,11 +410,18 @@ namespace TranscendPlugins.Shared.UI
             Lettering.Brand.DrawOutlined("ZÊNITE", x + 4, area.Y + 10, Colors.Soft);
 
             var y = area.Y + 10 + Lettering.Brand.Height;
-            Lettering.Small.Draw("Poder absoluto", x + 6, y, Colors.Text);
+            Lettering.Small.Draw(Edition.Legit ? "Modo Essencial" : "Poder absoluto", x + 6, y, Colors.Text);
             y += Lettering.Small.Height;
             Lettering.Small.Draw("Terraria " + Main.versionNumber.TrimStart('v'), x + 6, y, Colors.Dim);
 
             y += Lettering.Small.Height + 12;
+
+            if (Edition.CanSwitch)
+            {
+                if (Gui.Button(new Rectangle(x, y, width, ButtonHeight), Edition.Legit ? "Voltar ao Absoluto" : "Modo Essencial"))
+                    SwitchEdition();
+                y += ButtonHeight + 10;
+            }
             search.Draw(new Rectangle(x, y, width, Gui.RowHeight + 2));
             y += Gui.RowHeight + 14;
 
@@ -514,7 +521,7 @@ namespace TranscendPlugins.Shared.UI
 
             Lettering.Brand.DrawOutlined("ZÊNITE", x, y, Colors.Soft);
             var after = x + (int) Lettering.Brand.Measure("ZÊNITE") + 12;
-            Lettering.Title.DrawOutlined("Full", after, y + (Lettering.Brand.Height - Lettering.Title.Height) / 2f + 2, Colors.Text);
+            Lettering.Title.DrawOutlined(Edition.FullName, after, y + (Lettering.Brand.Height - Lettering.Title.Height) / 2f + 2, Colors.Text);
 
             var close = CloseButton(window.Right - 22, y + Lettering.Brand.Height / 2);
             if (Gui.Button(close, CloseLabel()))
@@ -608,12 +615,12 @@ namespace TranscendPlugins.Shared.UI
             // For whoever would rather not pay.
             var bottom = window.Bottom - 22 - ButtonHeight;
             var light = new Rectangle(x + width - 230, bottom, 230, ButtonHeight);
-            Lettering.Body.Draw("Não quer pagar agora? O Zênite Light é grátis.", Math.Max(code.Right + 26, light.X - 380),
+            Lettering.Body.Draw("Não quer pagar agora? O Zênite Essencial é grátis.", Math.Max(code.Right + 26, light.X - 380),
                 bottom + (ButtonHeight - Lettering.Body.Height) / 2f, Colors.Dim);
-            if (Gui.Button(light, "Baixar o Light"))
+            if (Gui.Button(light, "Baixar o Essencial"))
             {
                 lockNoteBad = !FullLock.Open(FullLock.LightDownload);
-                lockNote = lockNoteBad ? "Não deu para abrir o navegador." : "O download do Light abriu no navegador.";
+                lockNote = lockNoteBad ? "Não deu para abrir o navegador." : "O download do Essencial abriu no navegador.";
             }
         }
 
@@ -633,7 +640,7 @@ namespace TranscendPlugins.Shared.UI
                 TextBox.Unfocus();
                 lockNote = null;
                 lockFocused = false;
-                Say("Zênite Full ativado neste computador. Bom jogo!");
+                Say("Zênite Absoluto ativado neste computador. Bom jogo!");
                 return;
             }
 
@@ -705,7 +712,7 @@ namespace TranscendPlugins.Shared.UI
 
             Lettering.Brand.DrawOutlined("ZÊNITE", x, y, Colors.Soft);
             var after = x + (int) Lettering.Brand.Measure("ZÊNITE") + 12;
-            Lettering.Title.DrawOutlined(ModUpdate.Edition, after, y + (Lettering.Brand.Height - Lettering.Title.Height) / 2f + 2,
+            Lettering.Title.DrawOutlined(Edition.Installed, after, y + (Lettering.Brand.Height - Lettering.Title.Height) / 2f + 2,
                 Colors.Text);
 
             var close = CloseButton(window.Right - 22, y + Lettering.Brand.Height / 2);
@@ -750,7 +757,7 @@ namespace TranscendPlugins.Shared.UI
             var note = ModUpdate.Problem != null ? "Não deu para atualizar: " + ModUpdate.Problem + "." : updateNote;
             if (note != null) y = DrawParagraph(note, x, y, width, ModUpdate.Problem != null ? Gui.TextWarn : Colors.Soft);
 
-            DrawParagraph("Atualizar agora baixa o Zênite " + ModUpdate.Edition + " novo, salva e fecha o jogo, instala e abre o " +
+            DrawParagraph("Atualizar agora baixa o Zênite " + Edition.Installed + " novo, salva e fecha o jogo, instala e abre o " +
                           "jogo de novo.", x, window.Bottom - 26 - Lettering.Body.Height * 2, width, Colors.Dim);
         }
 

@@ -50,7 +50,8 @@ namespace TranscendPlugins
 #if LIGHT
                 Depositor.DepositAll(Main.LocalPlayer, true);
 #else
-                Depositor.DepositAll(Main.LocalPlayer, false);
+                // The Full's Legit mode reaches only the chests nearby, as the Legit does.
+                Depositor.DepositAll(Main.LocalPlayer, TranscendPlugins.Shared.Edition.Legit);
 #endif
                 return true;
             }
@@ -110,7 +111,7 @@ namespace TranscendPlugins
         {
             resultItem = null;
 
-            if (!AutoDeposit || player.whoAmI != Main.myPlayer || newItem == null || newItem.IsAir || newItem.IsACoin) return false;
+            if (!AutoDeposit || TranscendPlugins.Shared.Edition.Legit || player.whoAmI != Main.myPlayer || newItem == null || newItem.IsAir || newItem.IsACoin) return false;
             if (!IsOnTheGround(newItem)) return false;
 
             var kind = StorageCategories.Of(newItem.type);
