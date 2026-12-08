@@ -19,7 +19,7 @@ namespace TranscendPlugins.Shared.UI
         /// <summary>
         /// This version. It must be the release's tag, without the "v", and the newest heading of CHANGELOG.md.
         /// </summary>
-        public const string Version = "2.4.1";
+        public const string Version = "2.5.0";
 
         public const string Edition = "Light";
 

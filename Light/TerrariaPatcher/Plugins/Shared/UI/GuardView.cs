@@ -78,10 +78,17 @@ namespace TranscendPlugins.Shared.UI
             var areas = Guard.Areas;
             if (areas.Count == 0) return;
 
+            // The game's zoom grows the picture around the middle of the screen, so what is seen is a smaller part in the
+            // middle when zoomed in, and a larger one when zoomed out. Taking it from the corner cut the outline off on
+            // the right and at the bottom.
             var zoom = Math.Max(0.1f, Main.GameViewMatrix.Zoom.X);
-            var left = (int) Math.Floor(Main.screenPosition.X / 16f) - 1;
-            var top = (int) Math.Floor(Main.screenPosition.Y / 16f) - 1;
-            var view = new Rectangle(left, top, (int) (Main.screenWidth / zoom / 16f) + 3, (int) (Main.screenHeight / zoom / 16f) + 3);
+            var seenWidth = Main.screenWidth / zoom;
+            var seenHeight = Main.screenHeight / zoom;
+            var seenX = Main.screenPosition.X + (Main.screenWidth - seenWidth) / 2f;
+            var seenY = Main.screenPosition.Y + (Main.screenHeight - seenHeight) / 2f;
+            var left = (int) Math.Floor(seenX / 16f) - 2;
+            var top = (int) Math.Floor(seenY / 16f) - 2;
+            var view = new Rectangle(left, top, (int) (seenWidth / 16f) + 5, (int) (seenHeight / 16f) + 5);
 
             var color = GuardView.Shade * (Guard.BuildMode ? 0.35f : 0.95f);
             var originX = (int) Math.Floor(Main.screenPosition.X);

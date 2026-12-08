@@ -1,5 +1,13 @@
 # O que mudou
 
+## 2.5.0: launcher Zênite
+
+**Novo**
+- **Launcher Zênite** (Light e Full): o atalho **Zênite**, na Área de Trabalho e no Menu Iniciar, abre uma janela com a cara da sua edição (o céu e o ouro do Full, a floresta do Light). Ela mostra a versão instalada e a mais nova, as novidades e o botão **Jogar**. Se tiver versão nova, o botão vira **Atualizar e jogar**: baixa, instala e abre o jogo, sem precisar abrir o jogo velho antes. Também tem **Trocar para o Light/Full**, a pasta do jogo, o Discord e o GitHub. Ele é feito no seu próprio PC na instalação, como o Jogar.exe, e por isso o Windows não reclama dele. Substitui o atalho "Terraria com mod".
+
+**Corrigido**
+- **Proteção da base:** com o zoom do jogo acima de 100%, o contorno sumia no lado direito e embaixo da tela, e aparecia só perto do personagem. Agora ele aparece na tela toda, em qualquer zoom.
+
 ## 2.4.1: sempre na versão nova
 
 - **Atualização obrigatória com um clique** (Light e Full): o Zênite confere no GitHub, ao abrir o jogo e a cada meia hora, se saiu versão nova. Numa versão antiga, as funções ficam desligadas e, ao entrar num mundo, abre a janela **Atualizar agora**. Ela baixa a mesma edição, salva e fecha o jogo, instala e abre o jogo de novo. Sem internet, nada é bloqueado.

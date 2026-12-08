@@ -736,12 +736,24 @@ Set-Content -LiteralPath $marca -Value $edicao -Encoding ASCII
 # Uma cópia deste instalador na pasta do jogo, para o atalho, que assim não depende do .zip baixado.
 if (-not $daCopia)
 {
-    if (Test-Path -LiteralPath $copiaDoAtalho) { Remove-Item -LiteralPath $copiaDoAtalho -Recurse -Force }
-    New-Item -ItemType Directory -Path $copiaDoAtalho | Out-Null
+    # O launcher pode estar aberto, esperando esta instalação: o Zenite.exe dele fica, e é trocado mais abaixo.
+    if (Test-Path -LiteralPath $copiaDoAtalho)
+    {
+        Get-ChildItem -LiteralPath $copiaDoAtalho -Force | Where-Object { $_.Name -notlike 'Zenite*.exe' } |
+            ForEach-Object { Remove-Item -LiteralPath $_.FullName -Recurse -Force }
+    }
+    else
+    {
+        New-Item -ItemType Directory -Path $copiaDoAtalho | Out-Null
+    }
+
     Copy-Item -LiteralPath $patcher -Destination $copiaDoAtalho -Recurse -Force
     Copy-Item -LiteralPath $PSCommandPath -Destination $copiaDoAtalho -Force
-    $bat = Join-Path $aqui 'Instalar ou atualizar.bat'
-    if (Test-Path -LiteralPath $bat) { Copy-Item -LiteralPath $bat -Destination $copiaDoAtalho -Force }
+    foreach ($nome in 'Instalar ou atualizar.bat', 'Zenite.cs')
+    {
+        $arquivo = Join-Path $aqui $nome
+        if (Test-Path -LiteralPath $arquivo) { Copy-Item -LiteralPath $arquivo -Destination $copiaDoAtalho -Force }
+    }
 }
 
 # O Jogar.exe: um programa sem console, feito aqui com o compilador de C# do Windows, que chama esta cópia sem janela
@@ -799,8 +811,89 @@ if (-not $temLancador)
     if (-not $temLancador) { Dizer 'Não deu para criar o Jogar.exe. O atalho e a Steam vão abrir uma janela rápida ao jogar.' 'Yellow' }
 }
 
-# O atalho "Terraria com mod": abre o jogo e, depois de uma atualização da Steam, põe o mod de volta antes.
-if ($AreaDeTrabalho -and (Test-Path -LiteralPath $AreaDeTrabalho))
+# O launcher Zênite: a janela com a versão, as novidades e o botão Jogar. Feito aqui, como o Jogar.exe, a partir do
+# Zenite.cs do pacote, para o Windows não estranhar um programa baixado. Refeito a cada instalação, que pode trazer
+# um novo; se ele estiver aberto (foi ele que pediu esta atualização), o antigo só muda de nome e some depois.
+$zenite = Join-Path $copiaDoAtalho 'Zenite.exe'
+
+function Criar-Zenite
+{
+    $fonte = Join-Path $copiaDoAtalho 'Zenite.cs'
+    if (-not (Test-Path -LiteralPath $fonte)) { return $false }
+
+    Get-ChildItem -LiteralPath $copiaDoAtalho -Filter 'Zenite.old-*.exe' -ErrorAction SilentlyContinue |
+        ForEach-Object { try { Remove-Item -LiteralPath $_.FullName -Force -ErrorAction Stop } catch { } }
+
+    if (Test-Path -LiteralPath $zenite)
+    {
+        try { Remove-Item -LiteralPath $zenite -Force -ErrorAction Stop }
+        catch { Rename-Item -LiteralPath $zenite -NewName ('Zenite.old-' + [guid]::NewGuid().ToString('N') + '.exe') }
+    }
+
+    # O ícone do próprio Terraria.
+    $icone = Join-Path $copiaDoAtalho 'Zenite.ico'
+    try
+    {
+        Add-Type -AssemblyName System.Drawing
+        $imagem = [System.Drawing.Icon]::ExtractAssociatedIcon($exe)
+        $saida = [IO.File]::Create($icone)
+        try { $imagem.Save($saida) } finally { $saida.Close() }
+    }
+    catch { $icone = $null }
+
+    $compilador = New-Object Microsoft.CSharp.CSharpCodeProvider
+    $parametros = New-Object System.CodeDom.Compiler.CompilerParameters
+    $parametros.GenerateExecutable = $true
+    $parametros.GenerateInMemory = $false
+    $parametros.OutputAssembly = $zenite
+    $parametros.CompilerOptions = '/target:winexe /optimize'
+    if ($icone) { $parametros.CompilerOptions += ' /win32icon:"' + $icone + '"' }
+    foreach ($referencia in 'System.dll', 'System.Drawing.dll', 'System.Windows.Forms.dll', 'System.IO.Compression.dll',
+        'System.IO.Compression.FileSystem.dll') { [void]$parametros.ReferencedAssemblies.Add($referencia) }
+
+    $resultado = $compilador.CompileAssemblyFromFile($parametros, $fonte)
+    return (@($resultado.Errors | Where-Object { -not $_.IsWarning }).Count -eq 0 -and (Test-Path -LiteralPath $zenite))
+}
+
+$temZenite = $false
+try { $temZenite = Criar-Zenite } catch { $temZenite = $false }
+if (-not $temZenite) { Dizer 'Não deu para criar o launcher Zênite. O atalho "Terraria com mod" abre o jogo direto.' 'Yellow' }
+
+if ($temZenite)
+{
+    $lugares = @()
+    if ($AreaDeTrabalho -and (Test-Path -LiteralPath $AreaDeTrabalho)) { $lugares += $AreaDeTrabalho }
+    # O Menu Iniciar é o de quem está nesta conta, e fica de fora nos testes.
+    $programas = [Environment]::GetFolderPath('Programs')
+    if (-not $SemSteam -and $programas -and (Test-Path -LiteralPath $programas)) { $lugares += $programas }
+
+    foreach ($lugar in $lugares)
+    {
+        try
+        {
+            $atalho = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $lugar 'Zênite.lnk'))
+            $atalho.TargetPath = $zenite
+            $atalho.Arguments = ''
+            $atalho.WorkingDirectory = $copiaDoAtalho
+            $atalho.IconLocation = $zenite + ',0'
+            $atalho.Description = 'O launcher do Zênite: a versão, as novidades e o botão Jogar.'
+            $atalho.Save()
+        }
+        catch { }
+    }
+
+    # O atalho antigo faz o mesmo que o Jogar do launcher.
+    if ($AreaDeTrabalho)
+    {
+        $antigo = Join-Path $AreaDeTrabalho 'Terraria com mod.lnk'
+        if (Test-Path -LiteralPath $antigo) { Remove-Item -LiteralPath $antigo -Force -ErrorAction SilentlyContinue }
+    }
+
+    Dizer 'Atalho "Zênite" criado na Área de Trabalho e no Menu Iniciar. Use ele para jogar.' 'Green'
+}
+
+# Sem o launcher, o atalho "Terraria com mod": abre o jogo e, depois de uma atualização da Steam, põe o mod de volta antes.
+if (-not $temZenite -and $AreaDeTrabalho -and (Test-Path -LiteralPath $AreaDeTrabalho))
 {
     try
     {
@@ -924,7 +1017,7 @@ function Ensinar-Opcao([string]$motivo)
     Dizer ('Opções de inicialização da Steam: ' + $motivo + '. A linha foi copiada para você colar.') 'Yellow'
     Avisar ('Falta um passo para o botão Jogar da Steam pôr o mod de volta sozinho depois das atualizações (' + $motivo + ').' +
             "`n`nNa Steam: botão direito no Terraria > Propriedades > Geral > Opções de inicialização > cole com Ctrl+V." +
-            "`n`nA linha já está copiada. Enquanto isso, o atalho `"Terraria com mod`" na Área de Trabalho faz o mesmo.")
+            "`n`nA linha já está copiada. Enquanto isso, o atalho `"Zênite`" na Área de Trabalho faz o mesmo.")
 }
 
 function Configurar-Steam

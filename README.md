@@ -58,6 +58,8 @@ Na primeira vez, **todas as trapaças começam desligadas**: você liga só o qu
 
 **🛡️ Proteção da base.** Arraste uma área (ou clique num bloco) para protegê-la: nada ali quebra nem é trocado, seja com picareta, machado, martelo, colocando outro bloco, plataforma ou parede por cima, Minerar o veio ou Quebrar fácil. Um contorno na cor do seu time mostra o que está protegido. Para mexer na base, ligue o **Modo obra**. Fica em Construir → Proteção da base.
 
+**🚀 Launcher Zênite.** O atalho **Zênite** abre uma janela com a cara da sua edição: a versão instalada e a mais nova, as novidades, o botão **Jogar** (que atualiza antes, se precisar) e a troca entre Light e Full. Ele é montado no seu PC na instalação, então o Windows não reclama dele.
+
 **🌐 Modo Zênite.** Ligue na aba **Time** e você entra na sala do mundo em que está, no servidor do Zênite. Todo mundo ali com o Zênite vê quem está na sala e escolhe o que **seguir**: a proteção da base, os baús da Pilha Rápida e a lista do Lixo automático. Daí em diante é tudo automático: qualquer um mexe e muda para todos na hora, inclusive para quem entra depois. Funciona no solo também: a sala é do mundo, então quando você hospedar, os amigos já recebem a sua base e os seus baús. Não precisa de conta nem de configurar nada.
 
 **🧭 Ir até alguém e voltar onde morreu.** Na aba **Time**, um botão para cada jogador no mundo (no Light, só quem é do seu time, como a Poção do Buraco de Minhoca) e o **Voltar onde morri**, que leva para perto do lugar da sua última morte, longe de lava e de blocos.
@@ -85,7 +87,7 @@ O que ele faz por você:
 - 🔎 Acha o Terraria em qualquer disco, mesmo numa biblioteca da Steam fora do `C:`. Se não achar, pede para você mostrar a pasta.
 - 💾 Antes de mexer em qualquer coisa, guarda uma cópia dos seus personagens e mundos em `Documentos\My Games\Terraria\Backup do mod menu`. Só as 5 cópias mais novas ficam.
 - 🧩 Parte sempre do `Terraria.exe` original, aplica o patch e copia os plugins.
-- ▶️ Deixa o botão **Jogar** da Steam já abrindo o jogo com o mod. Para isso, ele pergunta se pode fechar e reabrir a Steam. Também cria o atalho **Terraria com mod** na Área de Trabalho.
+- ▶️ Deixa o botão **Jogar** da Steam já abrindo o jogo com o mod. Para isso, ele pergunta se pode fechar e reabrir a Steam. Também cria o atalho **Zênite** na Área de Trabalho e no Menu Iniciar, que abre o launcher.
 
 Nenhuma janela preta fica aberta: se algo der errado, aparece uma caixa de aviso do Windows dizendo o que foi.
 
@@ -187,7 +189,7 @@ Tudo do Light, sem os limites, e mais:
 2. Na Steam, clique com o botão direito no Terraria → **Propriedades → Geral** e **apague a linha das Opções de inicialização**. Sem isso, o botão Jogar para de abrir o jogo.
 3. Ainda em **Propriedades**, vá em **Arquivos instalados → Verificar integridade dos arquivos do jogo**. A Steam baixa o `Terraria.exe` original.
 4. Na pasta do Terraria, apague as pastas `Plugins`, `Mod menu` e `Ajustes do mod`, e os arquivos `PluginLoader.XNA.dll`, `PluginLoader.log`, `Plugins.ini`, `ZeniteMenu.ini`, `ZeniteMenu.log`, `ItemConfig.ini`, `ZeniteEdicao.txt` e `Terraria.exe.bak`, se existirem.
-5. Apague o atalho **Terraria com mod** da Área de Trabalho e, se quiser, a pasta `%LOCALAPPDATA%\TerrariaPatcher`.
+5. Apague o atalho **Zênite** da Área de Trabalho e do Menu Iniciar e, se quiser, a pasta `%LOCALAPPDATA%\TerrariaPatcher`.
 
 Seus personagens e mundos não são apagados. As cópias de segurança continuam em `Documentos\My Games\Terraria\Backup do mod menu`.
 
