@@ -19,7 +19,7 @@ namespace TranscendPlugins.Shared.UI
         /// <summary>
         /// This version. It must be the release's tag, without the "v", and the newest heading of CHANGELOG.md.
         /// </summary>
-        public const string Version = "2.8.0";
+        public const string Version = "2.8.1";
 
 #if LIGHT
         public const string Edition = "Light";
@@ -204,6 +204,24 @@ namespace TranscendPlugins.Shared.UI
         public static void Start()
         {
             if (step == 1 || step == 2 || newest == null) return;
+
+            // The launcher, when it is there, does the rest in its own window: it waits for the game to close,
+            // installs without any console, and opens the game again.
+            var launcher = Path.Combine(Path.GetDirectoryName(typeof(Main).Assembly.Location), @"Mod menu\Zenite.exe");
+            if (File.Exists(launcher))
+            {
+                try
+                {
+                    Process.Start(new ProcessStartInfo(launcher, "--atualizar") { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(launcher) });
+                    step = 2;
+                    LeaveAndQuit();
+                    return;
+                }
+                catch (Exception)
+                {
+                    // The download below.
+                }
+            }
 
             step = 1;
             percent = 0;

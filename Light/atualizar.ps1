@@ -151,7 +151,19 @@ function Repetir([switch]$ComoAdmin, [string]$pasta)
 
         try
         {
-            $processo = Start-Process -FilePath $ps32 -ArgumentList $lista -Verb RunAs -PassThru
+            # O launcher ao lado, quando já existe, pede o "Sim" e roda isto escondido, sem janela de console.
+            $ajudante = Join-Path (Split-Path -Parent $PSCommandPath) 'Zenite.exe'
+            if (Test-Path -LiteralPath $ajudante)
+            {
+                $andamento = Join-Path $env:TEMP 'zenite-andamento.txt'
+                $pelo = @('--admin', ('"' + $andamento + '"')) + @($lista | Select-Object -Skip 4)
+                $processo = Start-Process -FilePath $ajudante -ArgumentList $pelo -Verb RunAs -PassThru
+            }
+            else
+            {
+                $processo = Start-Process -FilePath $ps32 -ArgumentList $lista -Verb RunAs -PassThru
+            }
+
             if ($Jogar) { $processo.WaitForExit() }
         }
         catch

@@ -2,6 +2,9 @@
 // compila no próprio PC, em "Mod menu", dentro da pasta do jogo, para o atalho "Zênite". Ele acha o Terraria, mostra o Light e o Full, o que está instalado,
 // se o Full está liberado neste PC, a versão mais nova e as novidades, e instala, atualiza, troca de edição ou abre o
 // jogo. A compra do Full continua dentro do jogo: aqui só se diz se ele está liberado.
+//   --atualizar      aberto pelo jogo: espera ele salvar e fechar, atualiza e abre de novo
+//   --admin <andamento> <script> [argumentos]   como administrador e sem janela nenhuma, roda o instalador e escreve o
+//                    que ele diz no arquivo de andamento, que o launcher (ou o Jogar.exe) mostra
 //   --jogo <pasta>   usa esta pasta do Terraria (para testes)
 //   --foto <png>     desenha a janela numa imagem e fecha (para testes); --full escolhe o Full nela
 
@@ -26,29 +29,90 @@ using Microsoft.Win32;
 static class Programa
 {
     [STAThread]
-    static void Main(string[] args)
+    static int Main(string[] args)
     {
+        if (args.Length >= 3 && args[0] == "--admin") return Admin(args);
+
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
 
         string jogo = null, foto = null;
-        var full = false;
+        bool full = false, atualizar = false;
         for (var i = 0; i < args.Length; i++)
         {
             if (args[i] == "--jogo" && i + 1 < args.Length) jogo = args[i + 1];
             if (args[i] == "--foto" && i + 1 < args.Length) foto = args[i + 1];
             if (args[i] == "--full") full = true;
+            if (args[i] == "--atualizar") atualizar = true;
         }
 
-        var janela = new Launcher(jogo);
+        var janela = new Launcher(jogo, atualizar);
 
         if (foto != null)
         {
             janela.Foto(foto, full);
-            return;
+            return 0;
         }
 
         Application.Run(janela);
+        return 0;
+    }
+
+    /// <summary>
+    /// Já como administrador: roda o instalador num PowerShell sem janela e guarda cada linha que ele diz no arquivo de
+    /// andamento. Devolve o código de saída dele.
+    /// </summary>
+    static int Admin(string[] args)
+    {
+        var andamento = args[1];
+        var script = args[2];
+
+        var linha = new StringBuilder("-NoProfile -ExecutionPolicy Bypass -File " + Aspas(script));
+        for (var i = 3; i < args.Length; i++) linha.Append(' ').Append(Aspas(args[i]));
+
+        try
+        {
+            using (var escrita = new StreamWriter(new FileStream(andamento, FileMode.Create, FileAccess.Write, FileShare.ReadWrite), new UTF8Encoding(false)))
+            {
+                escrita.AutoFlush = true;
+                var trava = new object();
+                DataReceivedEventHandler guardar = (s, e) =>
+                {
+                    if (string.IsNullOrWhiteSpace(e.Data)) return;
+                    lock (trava) escrita.WriteLine(e.Data);
+                };
+
+                var inicio = new ProcessStartInfo(Launcher.PowerShell32(), linha.ToString())
+                {
+                    UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true,
+                    StandardOutputEncoding = Encoding.UTF8, StandardErrorEncoding = Encoding.UTF8,
+                    WorkingDirectory = Path.GetDirectoryName(script)
+                };
+
+                using (var processo = Process.Start(inicio))
+                {
+                    processo.OutputDataReceived += guardar;
+                    processo.ErrorDataReceived += guardar;
+                    processo.BeginOutputReadLine();
+                    processo.BeginErrorReadLine();
+                    processo.WaitForExit();
+                    return processo.ExitCode;
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show("A instalação do Zênite não começou: " + ex.Message, "Zênite", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return 9;
+        }
+    }
+
+    /// <summary>
+    /// Um argumento entre aspas, como o Windows lê: uma barra antes da aspa final a escaparia.
+    /// </summary>
+    public static string Aspas(string texto)
+    {
+        return "\"" + (texto ?? "").TrimEnd('\\').Replace("\"", "\\\"") + "\"";
     }
 }
 
@@ -78,14 +142,16 @@ sealed class Launcher : Form
     List<string> novidades = new List<string>();
     string sobre;
     string emCima;
+    bool atualizarSozinho;
 
     Cores cor
     {
         get { return escolhidoFull ? Cores.Divino : Cores.Floresta; }
     }
 
-    public Launcher(string pastaDoJogo)
+    public Launcher(string pastaDoJogo, bool atualizar = false)
     {
+        atualizarSozinho = atualizar;
         pastaMod = AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\');
         jogo = pastaDoJogo ?? AcharJogo();
         LerInstalacao();
@@ -124,10 +190,11 @@ sealed class Launcher : Form
             // O download diz o porquê.
         }
 
-        relogio.Interval = 1000;
+        relogio.Interval = 500;
         relogio.Tick += (s, e) =>
         {
             jogoAberto = Process.GetProcessesByName("Terraria").Length > 0;
+            Seguir();
             Invalidate();
         };
 
@@ -403,6 +470,26 @@ sealed class Launcher : Form
 
     #endregion
 
+    /// <summary>
+    /// Aberto pelo jogo para atualizar: assim que ele fecha e a versão nova é conhecida, atualiza e abre de novo.
+    /// </summary>
+    void Seguir()
+    {
+        if (!atualizarSozinho) return;
+
+        if (jogoAberto)
+        {
+            aviso = "Esperando o Terraria salvar e fechar…";
+            return;
+        }
+
+        if (estado == Estado.Conferindo) return;
+
+        atualizarSozinho = false;
+        aviso = null;
+        if (Proxima == Acao.Atualizar) Principal();
+    }
+
     #region O que o botão faz
 
     enum Acao { EscolherPasta, Instalar, Trocar, Atualizar, Jogar, Esperar }
@@ -558,16 +645,32 @@ sealed class Launcher : Form
 
                 var documentos = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), @"My Games\Terraria");
                 var area = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+                var andamento = Path.Combine(pasta, "andamento.txt");
+
+                // O próprio launcher pede o "Sim" e roda o instalador escondido; o que ele diz aparece aqui.
                 var processo = Process.Start(new ProcessStartInfo
                 {
-                    FileName = PowerShell32(),
-                    Arguments = "-NoProfile -ExecutionPolicy Bypass -File \"" + instalador[0] + "\" -Jogo \"" + pastaDoJogo +
-                                "\" -Salvos \"" + documentos + "\" -AreaDeTrabalho \"" + area + "\" -SemAbrir",
+                    FileName = Application.ExecutablePath,
+                    Arguments = "--admin " + Programa.Aspas(andamento) + " " + Programa.Aspas(instalador[0]) + " -Jogo " +
+                                Programa.Aspas(pastaDoJogo) + " -Salvos " + Programa.Aspas(documentos) + " -AreaDeTrabalho " +
+                                Programa.Aspas(area) + " -SemAbrir",
                     UseShellExecute = true,
-                    Verb = "runas",
-                    WindowStyle = ProcessWindowStyle.Hidden
+                    Verb = "runas"
                 });
-                processo.WaitForExit();
+
+                while (!processo.WaitForExit(400))
+                {
+                    var dito = UltimaLinha(andamento);
+                    if (dito == null) continue;
+
+                    // Um caminho comprido não cabe na janela.
+                    var dois = dito.IndexOf(": ", StringComparison.Ordinal);
+                    if (dito.Length > 90 && dois > 0) dito = dito.Substring(0, dois) + ".";
+                    if (dito.Length > 90) dito = dito.Substring(0, 88) + "…";
+
+                    aviso = dito;
+                    Redesenhar();
+                }
 
                 if (processo.ExitCode != 0)
                 {
@@ -593,6 +696,30 @@ sealed class Launcher : Form
                 Falhou("Não deu: " + ex.Message);
             }
         }) { IsBackground = true }.Start();
+    }
+
+    /// <summary>
+    /// O que o instalador disse por último, sem atrapalhar quem está escrevendo.
+    /// </summary>
+    static string UltimaLinha(string arquivo)
+    {
+        try
+        {
+            if (!File.Exists(arquivo)) return null;
+
+            using (var leitura = new StreamReader(new FileStream(arquivo, FileMode.Open, FileAccess.Read, FileShare.ReadWrite), Encoding.UTF8))
+            {
+                string linha, ultima = null;
+                while ((linha = leitura.ReadLine()) != null)
+                    if (linha.Trim().Length > 0) ultima = linha.Trim();
+
+                return ultima;
+            }
+        }
+        catch (Exception)
+        {
+            return null;
+        }
     }
 
     void Falhou(string texto)
@@ -635,7 +762,7 @@ sealed class Launcher : Form
         }
     }
 
-    static string PowerShell32()
+    public static string PowerShell32()
     {
         var windows = Environment.GetEnvironmentVariable("windir");
         var caminho = Path.Combine(windows, @"SysWOW64\WindowsPowerShell\v1.0\powershell.exe");

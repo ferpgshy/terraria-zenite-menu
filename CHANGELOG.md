@@ -1,5 +1,11 @@
 # O que mudou
 
+## 2.8.1: tudo pelo launcher, sem janela preta
+
+- **Sem console:** instalar, atualizar e trocar de edição pelo launcher não abrem mais a janela preta do PowerShell. O launcher pede o "Sim" do Windows, roda o instalador escondido e mostra o andamento na própria janela ("Aplicando o patch…", "77 plugins copiados…").
+- **Atualizar agora, dentro do jogo,** abre o launcher: o jogo salva e fecha, o launcher atualiza e abre o jogo de novo.
+- Depois de uma atualização da Steam, o conserto do mod também pede o "Sim" pelo launcher, sem janela preta.
+
 ## 2.8.0: o launcher é a porta de entrada
 
 - **Zênite Launcher para baixar sozinho:** o `Zenite-Launcher.exe`, com ícone próprio. Na primeira vez, o Windows pode pedir **Mais informações → Executar assim mesmo**, porque ele não tem assinatura digital paga.
