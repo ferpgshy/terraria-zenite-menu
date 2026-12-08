@@ -630,7 +630,13 @@ namespace TranscendPlugins.Shared.UI
                 }
             }
 
-            foreach (var feature in full.Values) feature.FullOnly = !legitIds.Contains(feature.Id);
+            // The Legit's menu also made, and left out, what only the Full has. Those copies are in no tab, so every id
+            // goes back to the Full's own feature, which favourites and profiles find in its tab.
+            foreach (var feature in full.Values)
+            {
+                feature.FullOnly = !legitIds.Contains(feature.Id);
+                byId[feature.Id] = feature;
+            }
 
             Tabs.AddRange(Edition.Legit ? legitTabs : fullTabs);
             Edition.Changed += SwitchTabs;

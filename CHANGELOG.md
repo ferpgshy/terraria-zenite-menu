@@ -1,5 +1,9 @@
 # O que mudou
 
+## 2.9.5: Favoritos no lugar
+
+- O **Quebrar fácil** e a **Abertura rápida** voltaram para os seus grupos nos **Favoritos**, com o botão de tecla. Na 2.9.4 eles caíam num grupo "Outros".
+
 ## 2.9.4: Essencial e Absoluto
 
 - As edições ganharam nomes novos: o **Light** agora é o **Zênite Essencial** (grátis) e o **Full** é o **Zênite Absoluto** (pago). Nada muda na instalação, e os ajustes de cada um continuam guardados.
