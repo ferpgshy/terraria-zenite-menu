@@ -256,6 +256,11 @@ namespace TranscendPlugins.Shared.UI
         /// </summary>
         private void Back()
         {
+            if (ModUpdate.IsOutdated)
+            {
+                Close();
+                return;
+            }
             if (page == Page.Picker) LeavePicker();
             else if (page != Page.None) Leave();
             else if (search.Text.Length > 0) search.Text = "";

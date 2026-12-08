@@ -164,7 +164,7 @@ Tudo do Light, sem os limites, e mais:
 
 ## 🔄 Atualizar, trocar de edição e atualizações da Steam
 
-- **Versão nova do Zênite:** baixe e rode o `Instalar ou atualizar.bat` dela. Não precisa apagar nada antes.
+- **Versão nova do Zênite:** o próprio Zênite avisa. Ele confere no GitHub ao abrir o jogo e a cada meia hora. Numa versão antiga, as funções ficam desligadas e abre a janela **Atualizar agora**: um clique baixa a mesma edição, salva e fecha o jogo, instala e abre o jogo de novo (clique em Sim no Windows). Também dá para baixar e rodar o `Instalar ou atualizar.bat` da versão nova. Não precisa apagar nada antes. Sem internet, nada é bloqueado.
 - **Trocar entre Light e Full:** rode o `.bat` da outra edição. Os ajustes, as missões e os baús da edição que sai ficam guardados em `Ajustes do mod`, na pasta do jogo, e voltam quando você trocar de novo.
 - **A Steam atualizou o Terraria:** clique em **Jogar** normalmente. O Zênite percebe que a Steam tirou o mod e põe de volta antes de abrir o jogo. Numa versão nova do Terraria, ele primeiro testa o patch e todos os plugins numa cópia. Se algo não funcionar, o jogo abre sem o mod, e nada é estragado. Aí é só esperar uma versão nova daqui.
 
@@ -208,6 +208,8 @@ Seus personagens e mundos não são apagados. As cópias de segurança continuam
 ## 🔒 Segurança
 
 **Nenhum arquivo do jogo vem nos pacotes.** O Zênite prepara o Terraria que você já tem.
+
+**A checagem de versão só lê a página pública de versões do GitHub**, sem mandar nada seu.
 
 **O Modo Zênite só manda o necessário.** Com ele ligado, o servidor recebe o nome do seu personagem, a sua edição e versão, a cor do seu time, um código do mundo (um resumo, não o nome nem o arquivo) e o que você segue: as áreas protegidas, os baús de cada categoria e os itens da lista do lixo. Nada disso vai se o modo estiver desligado. O código do servidor está em [`servidor`](servidor).
 

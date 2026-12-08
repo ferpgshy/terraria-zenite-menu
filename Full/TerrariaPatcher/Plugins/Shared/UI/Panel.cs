@@ -260,6 +260,11 @@ namespace TranscendPlugins.Shared.UI
         /// </summary>
         private void Back()
         {
+            if (ModUpdate.IsOutdated)
+            {
+                Close();
+                return;
+            }
 #if !LIGHT
             if (FullLock.IsLocked)
             {

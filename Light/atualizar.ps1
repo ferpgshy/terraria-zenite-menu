@@ -11,13 +11,14 @@
 #   -SemAbrir        não abre o jogo no fim (quem pediu abre)
 #   -PastaSteam <pasta>  a pasta da Steam, para as opções de inicialização (para testes)
 #   -JogoPodeEstarAberto  não espera o Terraria fechar (para testes em cópias, com o jogo de verdade aberto)
+#   -EsperarJogo     espera até 2 minutos o Terraria fechar sozinho antes de pedir (a atualização feita de dentro do jogo)
 #   o resto          o %command% das opções de inicialização da Steam: o jogo que ela abriria
 # Numa versão do Terraria diferente da testada, o patch e todos os plugins são testados numa cópia antes de instalar.
 # Nenhuma janela fica esperando: o que der errado aparece numa caixa de aviso do Windows.
 # Só o %command% da Steam vem solto; o resto sempre pelo nome.
 [CmdletBinding(PositionalBinding = $false)]
 param([string]$Jogo, [string]$Salvos, [switch]$SemSteam, [switch]$SemPerguntas, [switch]$Jogar, [string]$AreaDeTrabalho,
-    [switch]$SemAbrir, [string]$PastaSteam, [switch]$JogoPodeEstarAberto, [Parameter(ValueFromRemainingArguments = $true)] [string[]]$Comando)
+    [switch]$SemAbrir, [string]$PastaSteam, [switch]$JogoPodeEstarAberto, [switch]$EsperarJogo, [Parameter(ValueFromRemainingArguments = $true)] [string[]]$Comando)
 
 $ErrorActionPreference = 'Stop'
 
@@ -141,6 +142,7 @@ function Repetir([switch]$ComoAdmin, [string]$pasta)
     if ($AreaDeTrabalho) { $lista += @('-AreaDeTrabalho', ('"' + $AreaDeTrabalho + '"')) }
     if ($PastaSteam) { $lista += @('-PastaSteam', ('"' + $PastaSteam + '"')) }
     if ($JogoPodeEstarAberto) { $lista += '-JogoPodeEstarAberto' }
+    if ($EsperarJogo) { $lista += '-EsperarJogo' }
 
     if ($ComoAdmin)
     {
@@ -495,7 +497,14 @@ catch
     Repetir -ComoAdmin -pasta $Jogo
 }
 
-# O jogo não pode estar aberto.
+# O jogo não pode estar aberto. Pedida de dentro do jogo, a atualização espera ele salvar e fechar.
+if ($EsperarJogo -and -not $JogoPodeEstarAberto)
+{
+    Dizer 'Esperando o Terraria fechar...' 'Yellow'
+    $limite = (Get-Date).AddMinutes(2)
+    while ((Get-Process -Name 'Terraria', 'TerrariaServer' -ErrorAction SilentlyContinue) -and (Get-Date) -lt $limite) { Start-Sleep -Milliseconds 500 }
+}
+
 while (-not $JogoPodeEstarAberto -and (Get-Process -Name 'Terraria', 'TerrariaServer' -ErrorAction SilentlyContinue))
 {
     if ($SemPerguntas) { Parar 'O Terraria está aberto. Feche e rode de novo.' }

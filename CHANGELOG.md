@@ -1,5 +1,10 @@
 # O que mudou
 
+## 2.4.1: sempre na versão nova
+
+- **Atualização obrigatória com um clique** (Light e Full): o Zênite confere no GitHub, ao abrir o jogo e a cada meia hora, se saiu versão nova. Numa versão antiga, as funções ficam desligadas e, ao entrar num mundo, abre a janela **Atualizar agora**. Ela baixa a mesma edição, salva e fecha o jogo, instala e abre o jogo de novo. Sem internet, nada é bloqueado.
+- Uma versão antiga também não entra na sala do Modo Zênite.
+
 ## 2.4.0: Modo Zênite
 
 **Novo**

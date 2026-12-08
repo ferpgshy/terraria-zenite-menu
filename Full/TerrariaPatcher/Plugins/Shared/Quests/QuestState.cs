@@ -32,7 +32,7 @@ namespace TranscendPlugins.Shared.Quests
         /// </summary>
         private static bool Locked
         {
-            get { return TranscendPlugins.Shared.UI.FullLock.IsLocked; }
+            get { return TranscendPlugins.Shared.UI.FullLock.IsLocked || TranscendPlugins.Shared.UI.ModUpdate.IsOutdated; }
         }
 #endif
 

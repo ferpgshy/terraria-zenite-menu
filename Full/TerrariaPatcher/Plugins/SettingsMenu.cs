@@ -94,6 +94,8 @@ namespace TranscendPlugins
             }
 
             Pending.Run();
+            Try(ModUpdate.Update);
+            Try(TellOutdated);
             Try(panel.Update);
             if (QuestsOn) Try(QuestState.Update);
 
@@ -101,19 +103,32 @@ namespace TranscendPlugins
             if (IsOn("ChestStacker")) Try(Shared.Storage.SetupShare.Update);
 
 
-#if !LIGHT
             // Twice a second is soon enough to undo a hotkey.
-            if (!Main.gameMenu && FullLock.IsLocked && ++lockTicks % 30 == 0) Try(KeepLockedOff);
-
-#endif
+            if (!Main.gameMenu && IsHeldBack && ++lockTicks % 30 == 0) Try(KeepLockedOff);
         }
 
-#if !LIGHT
         private int lockTicks;
+        private bool toldOutdated;
 
         /// <summary>
-        /// Until the password is typed, nothing of the full version stays on, whichever way it was turned on: a
-        /// hotkey, or settings left from before. Only the crafting window, which the game itself has, is left alone.
+        /// Whether the menu's functions stay off: on an old version, until it is updated, and in the full version,
+        /// until it is bought.
+        /// </summary>
+        private static bool IsHeldBack
+        {
+            get
+            {
+#if LIGHT
+                return ModUpdate.IsOutdated;
+#else
+                return ModUpdate.IsOutdated || FullLock.IsLocked;
+#endif
+            }
+        }
+
+        /// <summary>
+        /// Nothing stays on, whichever way it was turned on: a hotkey, or settings left from before. Only the crafting
+        /// window, which the game itself has, is left alone.
         /// </summary>
         private static void KeepLockedOff()
         {
@@ -123,7 +138,25 @@ namespace TranscendPlugins
 
             if (StorageView.Automatic) StorageView.Automatic = false;
         }
-#endif
+
+        /// <summary>
+        /// An old version says so on entering a world, and opens the window to update, once each time.
+        /// </summary>
+        private void TellOutdated()
+        {
+            if (Main.gameMenu)
+            {
+                toldOutdated = false;
+                return;
+            }
+
+            if (toldOutdated || !ModUpdate.IsOutdated || Main.LocalPlayer == null || Main.LocalPlayer.whoAmI != Main.myPlayer) return;
+
+            toldOutdated = true;
+            Main.NewText("Zênite: saiu a versão " + ModUpdate.Newest + " (você tem a " + ModUpdate.Version +
+                         "). O mod fica desligado até atualizar. Aperte Insert para atualizar com um clique.", 255, 200, 80);
+            if (!panel.IsOpen) panel.Toggle();
+        }
 
 
         /// <summary>

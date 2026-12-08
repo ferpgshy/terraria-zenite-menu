@@ -94,11 +94,63 @@ namespace TranscendPlugins
             }
 
             Pending.Run();
+            Try(ModUpdate.Update);
+            Try(TellOutdated);
             Try(panel.Update);
             if (QuestsOn) Try(QuestState.Update);
 
             // The Pilha Rápida's setup shared through the chat, kept in this copy of the code with its window.
             if (IsOn("ChestStacker")) Try(Shared.Storage.SetupShare.Update);
+
+            // Twice a second is soon enough to undo a hotkey.
+            if (!Main.gameMenu && IsHeldBack && ++lockTicks % 30 == 0) Try(KeepLockedOff);
+        }
+
+        private int lockTicks;
+        private bool toldOutdated;
+
+        /// <summary>
+        /// Whether the menu's functions stay off: on an old version, until it is updated, and in the full version,
+        /// until it is bought.
+        /// </summary>
+        private static bool IsHeldBack
+        {
+            get
+            {
+                return ModUpdate.IsOutdated;
+            }
+        }
+
+        /// <summary>
+        /// Nothing stays on, whichever way it was turned on: a hotkey, or settings left from before. Only the crafting
+        /// window, which the game itself has, is left alone.
+        /// </summary>
+        private static void KeepLockedOff()
+        {
+            foreach (var feature in FeatureList.Active())
+                if (feature.Blocked == null && (feature.Plugin == null || feature.Plugin.GetType().Name != "CraftingWindow"))
+                    feature.Set(false);
+
+            if (StorageView.Automatic) StorageView.Automatic = false;
+        }
+
+        /// <summary>
+        /// An old version says so on entering a world, and opens the window to update, once each time.
+        /// </summary>
+        private void TellOutdated()
+        {
+            if (Main.gameMenu)
+            {
+                toldOutdated = false;
+                return;
+            }
+
+            if (toldOutdated || !ModUpdate.IsOutdated || Main.LocalPlayer == null || Main.LocalPlayer.whoAmI != Main.myPlayer) return;
+
+            toldOutdated = true;
+            Main.NewText("Zênite: saiu a versão " + ModUpdate.Newest + " (você tem a " + ModUpdate.Version +
+                         "). O mod fica desligado até atualizar. Aperte Insert para atualizar com um clique.", 255, 200, 80);
+            if (!panel.IsOpen) panel.Toggle();
         }
 
         /// <summary>

@@ -74,9 +74,15 @@ namespace TranscendPlugins.Shared.UI
             var width = Math.Min(FullWidth, Main.screenWidth - ScreenMargin * 2);
             var height = Math.Min(FullHeight, Main.screenHeight - ScreenMargin * 2);
 
+            // An old version shows only the window to update.
+            if (ModUpdate.IsOutdated)
+            {
+                width = Math.Min(UpdateWidth, width);
+                height = Math.Min(UpdateHeight, height);
+            }
 #if !LIGHT
             // Until the full version is bought, only the window that sells it.
-            if (FullLock.IsLocked)
+            else if (FullLock.IsLocked)
             {
                 width = Math.Min(LockWidth, width);
                 height = Math.Min(LockHeight, height);
@@ -102,6 +108,14 @@ namespace TranscendPlugins.Shared.UI
                 Main.instance.MouseText(null, 0, 0);
             }
 
+            if (ModUpdate.IsOutdated)
+            {
+                DrawUpdate();
+
+                Gui.EndFrame();
+                wheelNotches = 0;
+                return;
+            }
 #if !LIGHT
             if (FullLock.IsLocked)
             {
@@ -294,7 +308,6 @@ namespace TranscendPlugins.Shared.UI
                 var nameX = sign.X + side + icon + iconGap;
                 // Only cut when the tabs had to give up room: otherwise each one was made to fit its whole name.
                 var name = shrink < 1f ? Gui.Fit(names[i], sign.Right - side - countWidth - nameX, Lettering.Name) : names[i];
-
 
                 Lettering.Name.DrawOutlined(name, nameX, sign.Y + (sign.Height - Lettering.Name.Height) / 2f, color);
 
@@ -582,17 +595,6 @@ namespace TranscendPlugins.Shared.UI
             }
         }
 
-        private static int DrawParagraph(string text, int x, int y, int width, Color color)
-        {
-            foreach (var line in Gui.Wrap(text, width, Lettering.Body))
-            {
-                Lettering.Body.Draw(line, x, y, color);
-                y += Lettering.Body.Height;
-            }
-
-            return y;
-        }
-
         private void TryKey()
         {
             if (keyBox.Text.Trim().Length == 0)
@@ -647,6 +649,91 @@ namespace TranscendPlugins.Shared.UI
         }
 #endif
 
+        #region A newer version
+
+        private static int DrawParagraph(string text, int x, int y, int width, Color color)
+        {
+            foreach (var line in Gui.Wrap(text, width, Lettering.Body))
+            {
+                Lettering.Body.Draw(line, x, y, color);
+                y += Lettering.Body.Height;
+            }
+
+            return y;
+        }
+
+        private const int UpdateWidth = 760, UpdateHeight = 360;
+
+        private string updateNote;
+
+        /// <summary>
+        /// The only window an old version shows: what is new, and the button that updates it all by itself.
+        /// </summary>
+        private void DrawUpdate()
+        {
+            const int side = 34;
+
+            var x = window.X + side;
+            var width = window.Width - side * 2;
+#if LIGHT
+            var y = window.Y + 26;
+#else
+            var y = window.Y + PillarBand + 20;
+#endif
+
+            Lettering.Brand.DrawOutlined("ZÊNITE", x, y, Colors.Soft);
+            var after = x + (int) Lettering.Brand.Measure("ZÊNITE") + 12;
+            Lettering.Title.DrawOutlined(ModUpdate.Edition, after, y + (Lettering.Brand.Height - Lettering.Title.Height) / 2f + 2,
+                Colors.Text);
+
+            var close = CloseButton(window.Right - 22, y + Lettering.Brand.Height / 2);
+            if (Gui.Button(close, CloseLabel()))
+            {
+                Close();
+                return;
+            }
+
+            y += Lettering.Brand.Height + 6;
+            Lettering.Name.DrawOutlined("Saiu a versão " + ModUpdate.Newest + "!", x, y, Colors.Text);
+            y += Lettering.Name.Height + 4;
+            y = DrawParagraph("Você está com a " + ModUpdate.Version + ". Todo mundo precisa estar na mesma versão, então " +
+                              "as funções do Zênite ficam desligadas até atualizar. O seu jogo e os seus ajustes não se perdem.",
+                x, y, width, Colors.Dim);
+            y += 18;
+
+            var button = new Rectangle(x, y, 260, ButtonHeight + 10);
+
+            if (ModUpdate.Downloading)
+            {
+                Gui.Button(button, "Baixando… " + ModUpdate.Percent + "%", false);
+                updateNote = null;
+            }
+            else if (ModUpdate.Installing)
+            {
+                Gui.Button(button, "Instalando…", false);
+                updateNote = "Salvando e fechando o jogo. Clique em Sim no Windows; o jogo abre de novo sozinho.";
+            }
+            else if (Gui.Button(button, ModUpdate.Problem == null ? "Atualizar agora" : "Tentar de novo"))
+            {
+                ModUpdate.Start();
+            }
+
+            if (Gui.Button(new Rectangle(button.Right + 12, y, 220, ButtonHeight + 10), "Baixar pelo site"))
+                updateNote = ModUpdate.OpenPage()
+                    ? "A página da versão nova abriu no navegador."
+                    : "Não deu para abrir o navegador. Vá em github.com/ferpgshy/terraria-zenite-menu.";
+
+            y += button.Height + 14;
+
+            var note = ModUpdate.Problem != null ? "Não deu para atualizar: " + ModUpdate.Problem + "." : updateNote;
+            if (note != null) y = DrawParagraph(note, x, y, width, ModUpdate.Problem != null ? Gui.TextWarn : Colors.Soft);
+
+            DrawParagraph("Atualizar agora baixa o Zênite " + ModUpdate.Edition + " novo, salva e fecha o jogo, instala e abre o " +
+                          "jogo de novo.", x, window.Bottom - 26 - Lettering.Body.Height * 2, width, Colors.Dim);
+        }
+
+        #endregion
+
         /// <summary>
         /// The four corners of a box, moved in by a few pixels.
         /// </summary>
@@ -689,7 +776,6 @@ namespace TranscendPlugins.Shared.UI
                     body = DrawTrashShare(body);
                     if (!picker.Draw(body, PtBr.Label(picker.Setting), wheelNotches)) LeavePicker();
                     break;
-
 
                 case Page.Prefixes:
                     DrawPrefixes(body);
@@ -1225,7 +1311,6 @@ namespace TranscendPlugins.Shared.UI
             Gui.Fill(area, waiting ? Colors.Accent : Colors.Tab);
             Gui.Border(area, waiting || hovered ? Colors.Soft : (conflicted ? Gui.TextWarn : Colors.ButtonRim));
             Gui.TextCentered(label, area, waiting ? Colors.OnAccent : (hovered ? Colors.Text : Colors.Soft), Lettering.Small);
-
 
             if (hovered)
                 Gui.Tooltip((conflicted ? SettingEditor.DescribeConflicts(hotkey) + "\n" : "") +

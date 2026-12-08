@@ -25,8 +25,6 @@ namespace TranscendPlugins.Shared.Team
     {
         public const int Protection = 0, Chests = 1, Trash = 2;
 
-        public const string ModVersion = "2.4.0";
-
         /// <summary>
         /// The Zênite server. A line "Servidor" in the section "Time" of ZeniteMenu.ini takes its place, to test.
         /// </summary>
@@ -138,7 +136,8 @@ namespace TranscendPlugins.Shared.Team
         /// </summary>
         public static void Update(bool on)
         {
-            var wanted = on && Configured ? RoomOf() : null;
+            // An old version stays out of the room until it is updated.
+            var wanted = on && Configured && !ModUpdate.IsOutdated ? RoomOf() : null;
 
             if (wanted != room)
             {
@@ -258,7 +257,7 @@ namespace TranscendPlugins.Shared.Team
 #else
                     { "ed", "Full" },
 #endif
-                    { "v", ModVersion }, { "time", lastTeam }
+                    { "v", ModUpdate.Version }, { "time", lastTeam }
                 }.ToString(Newtonsoft.Json.Formatting.None));
                 return;
             }
