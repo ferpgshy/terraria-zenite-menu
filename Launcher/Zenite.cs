@@ -611,8 +611,9 @@ sealed class Launcher : Form
                 Directory.CreateDirectory(pasta);
 
                 var zip = Path.Combine(pasta, "pacote.zip");
-                var url = "https://github.com/" + Repositorio + "/releases/download/v" + versao + "/terraria-zenite-menu-" +
-                          edicao.ToLowerInvariant() + ".zip";
+                // O release só tem o launcher: as edições vêm do código daquela versão, cujas pastas Light e Full são os
+                // próprios pacotes.
+                var url = "https://github.com/" + Repositorio + "/archive/refs/tags/v" + versao + ".zip";
 
                 using (var cliente = new WebClient())
                 using (var pronto = new ManualResetEvent(false))
@@ -621,7 +622,8 @@ sealed class Launcher : Form
                     cliente.Headers[HttpRequestHeader.UserAgent] = "Zenite-launcher";
                     cliente.DownloadProgressChanged += (s, e) =>
                     {
-                        porcento = e.ProgressPercentage;
+                        // O GitHub nem sempre diz o tamanho do código antes: aí a barra anda pelo que já chegou.
+                        porcento = e.TotalBytesToReceive > 0 ? e.ProgressPercentage : (int) Math.Min(99, e.BytesReceived / 30000);
                         Redesenhar();
                     };
                     cliente.DownloadFileCompleted += (s, e) =>
@@ -640,8 +642,9 @@ sealed class Launcher : Form
 
                 var aberto = Path.Combine(pasta, "pacote");
                 ZipFile.ExtractToDirectory(zip, aberto);
-                var instalador = Directory.GetFiles(aberto, "atualizar.ps1", SearchOption.AllDirectories);
-                if (instalador.Length == 0) throw new Exception("o pacote veio sem o instalador");
+                var instalador = Array.FindAll(Directory.GetFiles(aberto, "atualizar.ps1", SearchOption.AllDirectories),
+                    arquivo => Path.GetFileName(Path.GetDirectoryName(arquivo)) == edicao);
+                if (instalador.Length == 0) throw new Exception("o pacote veio sem o instalador do " + edicao);
 
                 var documentos = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), @"My Games\Terraria");
                 var area = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);

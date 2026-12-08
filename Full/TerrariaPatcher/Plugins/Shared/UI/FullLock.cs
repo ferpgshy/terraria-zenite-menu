@@ -28,7 +28,7 @@ namespace TranscendPlugins.Shared.UI
         /// Where to send someone who would rather not pay: the light version, which is free.
         /// </summary>
         public const string LightDownload =
-            "https://github.com/ferpgshy/terraria-zenite-menu/releases/latest/download/terraria-zenite-menu-light.zip";
+            "https://github.com/ferpgshy/terraria-zenite-menu/releases/latest/download/Zenite-Launcher.exe";
 
         /// <summary>
         /// The public half of the author's ECDSA P-256 key, as Windows exports it.

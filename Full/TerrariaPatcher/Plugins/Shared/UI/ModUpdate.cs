@@ -19,7 +19,7 @@ namespace TranscendPlugins.Shared.UI
         /// <summary>
         /// This version. It must be the release's tag, without the "v", and the newest heading of CHANGELOG.md.
         /// </summary>
-        public const string Version = "2.8.1";
+        public const string Version = "2.8.2";
 
 #if LIGHT
         public const string Edition = "Light";
@@ -240,15 +240,17 @@ namespace TranscendPlugins.Shared.UI
                 Directory.CreateDirectory(folder);
 
                 var zip = Path.Combine(folder, "pacote.zip");
-                var url = "https://github.com/ferpgshy/terraria-zenite-menu/releases/download/v" + version +
-                          "/terraria-zenite-menu-" + Edition.ToLowerInvariant() + ".zip";
+                // The release has only the launcher: the editions come from the code of that version, whose Light
+                // and Full folders are the packages themselves.
+                var url = "https://github.com/ferpgshy/terraria-zenite-menu/archive/refs/tags/v" + version + ".zip";
 
                 using (var client = new WebClient())
                 using (var finished = new ManualResetEvent(false))
                 {
                     Exception failure = null;
                     client.Headers[HttpRequestHeader.UserAgent] = "Zenite-mod/" + Version;
-                    client.DownloadProgressChanged += (sender, e) => percent = e.ProgressPercentage;
+                    client.DownloadProgressChanged += (sender, e) =>
+                        percent = e.TotalBytesToReceive > 0 ? e.ProgressPercentage : (int) Math.Min(99, e.BytesReceived / 30000);
                     client.DownloadFileCompleted += (sender, e) =>
                     {
                         failure = e.Error;
@@ -291,7 +293,7 @@ namespace TranscendPlugins.Shared.UI
                 "    if (Test-Path -LiteralPath $pasta) { Remove-Item -LiteralPath $pasta -Recurse -Force }\r\n" +
                 "    Expand-Archive -LiteralPath " + Quote(zip) + " -DestinationPath $pasta -Force\r\n" +
                 "    Get-ChildItem -LiteralPath $pasta -Recurse | Unblock-File\r\n" +
-                "    $instalador = Get-ChildItem -LiteralPath $pasta -Recurse -Filter 'atualizar.ps1' | Select-Object -First 1\r\n" +
+                "    $instalador = Get-ChildItem -LiteralPath $pasta -Recurse -Filter 'atualizar.ps1' | Where-Object { $_.Directory.Name -eq '" + Edition + "' } | Select-Object -First 1\r\n" +
                 "    & $instalador.FullName -Jogo " + Quote(game) + " -EsperarJogo\r\n" +
                 "} catch {\r\n" +
                 "    Add-Type -AssemblyName System.Windows.Forms\r\n" +

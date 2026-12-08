@@ -1,5 +1,11 @@
 # O que mudou
 
+## 2.8.2: só o launcher no release
+
+- O release agora tem só o **`Zenite-Launcher.exe`**. O launcher e o "Atualizar agora" do jogo baixam o código da versão, que já traz as pastas **Light** e **Full** prontas para instalar.
+- Na tela de compra do Full, **Baixar o Light** leva ao launcher.
+- Quem está numa versão anterior e vê o download falhar: clique em **Baixar pelo site** e use o launcher novo uma vez.
+
 ## 2.8.1: tudo pelo launcher, sem janela preta
 
 - **Sem console:** instalar, atualizar e trocar de edição pelo launcher não abrem mais a janela preta do PowerShell. O launcher pede o "Sim" do Windows, roda o instalador escondido e mostra o andamento na própria janela ("Aplicando o patch…", "77 plugins copiados…").

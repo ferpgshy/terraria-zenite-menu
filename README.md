@@ -30,7 +30,7 @@ Abra o **`Zenite-Launcher.exe`**. Ele acha o seu Terraria, mostra o Light e o Fu
 | **Teletransporte** | Só voltar para casa, voltar onde saiu, voltar onde morreu e ir até alguém do seu time | Para onde quiser |
 | **Plugins** | 22 | 77 |
 | **Preço** | Grátis | US$ 2,00 (R$ 11,38), pago uma vez por PIX |
-| **Baixar** | ⬇️ [**Zênite Light**](https://github.com/ferpgshy/terraria-zenite-menu/releases/latest/download/terraria-zenite-menu-light.zip) | ⬇️ [**Zênite Full**](https://github.com/ferpgshy/terraria-zenite-menu/releases/latest/download/terraria-zenite-menu-full.zip) |
+| **Baixar** | ⬇️ [**Zênite Launcher**](https://github.com/ferpgshy/terraria-zenite-menu/releases/latest/download/Zenite-Launcher.exe): escolha o Light nele | ⬇️ [**Zênite Launcher**](https://github.com/ferpgshy/terraria-zenite-menu/releases/latest/download/Zenite-Launcher.exe): escolha o Full nele |
 
 Na primeira vez, **todas as trapaças começam desligadas**: você liga só o que quiser. Dá para trocar de edição quando quiser, e cada uma guarda os seus próprios ajustes.
 
@@ -89,11 +89,11 @@ Na primeira vez, **todas as trapaças começam desligadas**: você liga só o qu
 
 > O Windows pode mostrar **"O Windows protegeu o computador"** na primeira vez, porque o launcher é um programa novo e sem assinatura digital paga. Clique em **Mais informações → Executar assim mesmo**. O código dele está em [`Launcher`](Launcher), e a SHA-256 está na parte de Segurança.
 
-### Pelo pacote da edição
+### Sem o launcher
 
 1. **Feche o Terraria.**
-2. **Baixe a edição** que você escolheu e extraia o `.zip` numa pasta comum, como a Área de Trabalho. Não extraia dentro da pasta do Terraria.
-3. Abra a pasta extraída e dê dois cliques em **`Instalar ou atualizar.bat`**. O Windows vai pedir permissão de administrador, porque o instalador mexe na pasta do jogo.
+2. Na [última versão](https://github.com/ferpgshy/terraria-zenite-menu/releases/latest), baixe o **Source code (zip)** e extraia numa pasta comum, como a Área de Trabalho. Não extraia dentro da pasta do Terraria.
+3. Abra a pasta **`Light`** ou **`Full`** e dê dois cliques em **`Instalar ou atualizar.bat`**. O Windows vai pedir permissão de administrador, porque o instalador mexe na pasta do jogo.
 4. Pronto. O instalador faz o resto sozinho e abre o jogo no final.
 
 O que ele faz por você:
@@ -239,7 +239,7 @@ Get-FileHash *.exe, *.dll | Format-Table Hash, @{ n = 'Arquivo'; e = { Split-Pat
 
 | Arquivo | SHA-256 |
 |---|---|
-| `Zenite-Launcher.exe` (2.8.1) | `16ED13527C1361A532FC3ED750D000C4EE32CC37AD51481A64EEF77634D27C42` |
+| `Zenite-Launcher.exe` (2.8.2) | `F10E6A2238893095004C9151E837C6A31E59EAB712F6F3FD3798A211062AB183` |
 | `TerrariaPatcher.exe` | `D687E6FE94384BE45F27662E6B154BA91A7044D60C8EDD5E6A88F9A8B8045ED4` |
 | `PluginLoader.XNA.dll` | `D4F549AB167CBB55ECABD379FD460C17884E1F822BA2E767E8CD739B98C6DD94` |
 | `Mono.Cecil.dll` | `C41BDB9FFD3C5F6E17D2382C1012D73703E035E3F1100245FDD4E08C8DC6EB5B` |
