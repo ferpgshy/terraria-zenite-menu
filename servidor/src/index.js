@@ -15,6 +15,13 @@ const POR_SEGUNDO = 20;           // mensagens por segundo de uma conexão
 const ESQUECER_EM = 120 * 24 * 3600 * 1000; // sala sem uso some depois de 120 dias
 const SALA = /^[0-9a-f]{64}$/;
 
+/** O que alguém tem ligado e que só o jogo dele mostraria: um objeto pequeno, ou nada. */
+function aparencia(fx) {
+  if (!fx || typeof fx !== 'object' || Array.isArray(fx)) return {};
+  const texto = JSON.stringify(fx);
+  return texto.length > 600 ? {} : fx;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -25,7 +32,7 @@ export default {
         { headers: { 'content-type': 'text/plain; charset=utf-8' } });
 
     if (partes.length === 1 && partes[0] === 'versao')
-      return Response.json({ protocolo: 1 });
+      return Response.json({ protocolo: 2 });
 
     if (partes.length !== 2 || partes[0] !== 'sala' || !SALA.test(partes[1]))
       return new Response('Não achei.', { status: 404 });
@@ -79,6 +86,7 @@ export class Logica {
       eu.ed = m.ed === 'Full' ? 'Full' : 'Light';
       eu.v = String(m.v || '').slice(0, 16);
       eu.time = Number.isInteger(m.time) ? m.time : 0;
+      eu.fx = aparencia(m.fx);
       ws.serializeAttachment(eu);
 
       const ops = this.sql.exec('SELECT seq, canal, op, de, quem, nonce FROM ops ORDER BY seq').toArray()
@@ -93,8 +101,20 @@ export class Logica {
 
     if (m.t === 'eu') {
       eu.time = Number.isInteger(m.time) ? m.time : 0;
+      eu.fx = aparencia(m.fx);
       ws.serializeAttachment(eu);
       this.avisarMembros();
+      return;
+    }
+
+    // Onde está o cursor de quem carrega luz nele: só repassado, nunca guardado.
+    if (m.t === 'mira') {
+      if (!Number.isFinite(m.x) || !Number.isFinite(m.y)) return;
+      const saida = JSON.stringify({ t: 'mira', id: eu.id, x: Math.round(m.x), y: Math.round(m.y) });
+      for (const outro of this.ctx.getWebSockets()) {
+        if (outro === ws) continue;
+        try { outro.send(saida); } catch { /* já fechou */ }
+      }
       return;
     }
 
@@ -146,7 +166,7 @@ export class Logica {
     for (const ws of this.ctx.getWebSockets()) {
       if (ws === menos) continue;
       const eu = ws.deserializeAttachment();
-      if (eu && eu.ok) lista.push({ id: eu.id, nome: eu.nome, ed: eu.ed, v: eu.v, time: eu.time });
+      if (eu && eu.ok) lista.push({ id: eu.id, nome: eu.nome, ed: eu.ed, v: eu.v, time: eu.time, fx: eu.fx || {} });
     }
     return lista;
   }

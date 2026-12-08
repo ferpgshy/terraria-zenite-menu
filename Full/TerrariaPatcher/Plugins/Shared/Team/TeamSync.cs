@@ -44,6 +44,28 @@ namespace TranscendPlugins.Shared.Team
         {
             public string Id, Name, Edition, Version;
             public int Team;
+
+            /// <summary>
+            /// What they have on that only their own game would show: see <see cref="TeamLook"/>.
+            /// </summary>
+            public JObject Look;
+
+            /// <summary>
+            /// Where their cursor is, for the light they carry on it, and when that was heard.
+            /// </summary>
+            public Vector2? Aim;
+            public uint AimAt;
+        }
+
+        /// <summary>
+        /// Someone else in the room, by the name their character has in this world.
+        /// </summary>
+        public static Member MemberNamed(string name)
+        {
+            foreach (var member in Members)
+                if (member.Id != me && member.Name == name) return member;
+
+            return null;
         }
 
         private sealed class Change
@@ -78,7 +100,9 @@ namespace TranscendPlugins.Shared.Team
         private static bool ready;
         private static int nonce;
         private static int lastTeam = -1;
-        private static uint checkedAt, compactedAt;
+        private static uint checkedAt, compactedAt, aimedAt;
+        private static string lastLook;
+        private static Vector2 lastAim;
         private static string problem;
 
         public static List<Member> Members = new List<Member>();
@@ -161,6 +185,8 @@ namespace TranscendPlugins.Shared.Team
                 }
             }
 
+            SendAim();
+
             if (Main.GameUpdateCount - checkedAt < CheckEvery) return;
             checkedAt = Main.GameUpdateCount;
 
@@ -175,11 +201,15 @@ namespace TranscendPlugins.Shared.Team
                 else if (merged[channel]) Notice(channel);
             }
 
+            // The team and what this player has on, whenever they change.
             var team = Main.LocalPlayer.team;
-            if (ready && team != lastTeam)
+            var look = TeamLook.Mine();
+            var lookText = look.ToString(Newtonsoft.Json.Formatting.None);
+            if (ready && (team != lastTeam || lookText != lastLook))
             {
                 lastTeam = team;
-                link.Send(new JObject { { "t", "eu" }, { "time", team } }.ToString(Newtonsoft.Json.Formatting.None));
+                lastLook = lookText;
+                link.Send(new JObject { { "t", "eu" }, { "time", team }, { "fx", look } }.ToString(Newtonsoft.Json.Formatting.None));
             }
 
             if (ready && Main.GameUpdateCount - compactedAt > 600)
@@ -240,7 +270,9 @@ namespace TranscendPlugins.Shared.Team
             ready = false;
             problem = null;
             lastTeam = -1;
+            lastLook = null;
             Members = new List<Member>();
+            TeamLook.ShrinkAll();
         }
 
         private static void Handle(string text)
@@ -249,6 +281,8 @@ namespace TranscendPlugins.Shared.Team
             {
                 problem = null;
                 lastTeam = Main.LocalPlayer.team;
+                var look = TeamLook.Mine();
+                lastLook = look.ToString(Newtonsoft.Json.Formatting.None);
                 link.Send(new JObject
                 {
                     { "t", "oi" }, { "id", me }, { "nome", Main.LocalPlayer.name },
@@ -257,7 +291,7 @@ namespace TranscendPlugins.Shared.Team
 #else
                     { "ed", "Full" },
 #endif
-                    { "v", ModUpdate.Version }, { "time", lastTeam }
+                    { "v", ModUpdate.Version }, { "time", lastTeam }, { "fx", look }
                 }.ToString(Newtonsoft.Json.Formatting.None));
                 return;
             }
@@ -284,6 +318,15 @@ namespace TranscendPlugins.Shared.Team
                     return;
                 case "membros":
                     TakeMembers((JArray) message["lista"]);
+                    return;
+                case "mira":
+                    var aiming = Members.FirstOrDefault(member => member.Id == (string) message["id"]);
+                    if (aiming != null)
+                    {
+                        aiming.Aim = new Vector2((float) message["x"], (float) message["y"]);
+                        aiming.AimAt = Main.GameUpdateCount;
+                    }
+
                     return;
                 case "erro":
                     problem = (string) message["msg"];
@@ -372,8 +415,19 @@ namespace TranscendPlugins.Shared.Team
                 now.Add(new Member
                 {
                     Id = (string) entry["id"], Name = (string) entry["nome"] ?? "?", Edition = (string) entry["ed"] ?? "",
-                    Version = (string) entry["v"] ?? "", Team = entry["time"] == null ? 0 : (int) entry["time"]
+                    Version = (string) entry["v"] ?? "", Team = entry["time"] == null ? 0 : (int) entry["time"],
+                    Look = entry["fx"] as JObject
                 });
+
+            // Where a cursor was is kept for whoever is still there.
+            foreach (var member in now)
+            {
+                var old = before.FirstOrDefault(other => other.Id == member.Id);
+                if (old == null) continue;
+
+                member.Aim = old.Aim;
+                member.AimAt = old.AimAt;
+            }
 
             Members = now;
             if (quiet) return;
@@ -388,6 +442,23 @@ namespace TranscendPlugins.Shared.Team
         }
 
         #endregion
+
+        /// <summary>
+        /// With a light on the cursor, where the cursor is, five times a second while it moves, and only online with
+        /// someone else in the room to see it.
+        /// </summary>
+        private static void SendAim()
+        {
+            if (!ready || Main.netMode != 1 || Members.Count < 2 || lastLook == null || !lastLook.Contains("\"lc\"")) return;
+            if (Main.GameUpdateCount - aimedAt < 12) return;
+
+            var aim = Main.MouseWorld;
+            if (Vector2.Distance(aim, lastAim) < 8f) return;
+
+            aimedAt = Main.GameUpdateCount;
+            lastAim = aim;
+            link.Send(new JObject { { "t", "mira" }, { "x", (int) aim.X }, { "y", (int) aim.Y } }.ToString(Newtonsoft.Json.Formatting.None));
+        }
 
         #region Changes
 

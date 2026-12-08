@@ -1,5 +1,9 @@
 # O que mudou
 
+## 2.6.0: o time vê o que você liga
+
+- **Modo Zênite:** o que o menu muda em você e antes só aparecia na sua tela agora aparece para quem também está no Modo Zênite: a **lanterna** no personagem e no cursor, a **arma maior**, os **golpes mais rápidos** (da velocidade de uso e dos ajustes de item) e o **movimento** (velocidade, atravessar blocos, voo sem fim), que o jogo dos outros desenhava travando. Funciona no Light e no Full: quem está no Light vê o que o amigo do Full ligou. Quem não tem o Zênite continua vendo como o jogo normal mostra.
+
 ## 2.5.1: base protegida por inteiro
 
 - **Proteção da base:** colocar um bloco, plataforma, móvel ou parede num espaço vazio da área protegida também fica travado, e o Construir fácil pula esses espaços. Agora a base protegida fica exatamente como está até você ligar o **Modo obra**.
