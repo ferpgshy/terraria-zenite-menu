@@ -33,7 +33,7 @@ namespace TranscendPlugins.Shared.UI
         public static void Start()
         {
             marked.Clear();
-            foreach (var item in Listed()) marked.Add(item);
+            foreach (var item in ListedItems()) marked.Add(item);
 
             IsActive = true;
             inventoryWasOpen = Main.playerInventory;
@@ -61,7 +61,10 @@ namespace TranscendPlugins.Shared.UI
             }
         }
 
-        private static List<int> Listed()
+        /// <summary>
+        /// The items on the automatic trash's list.
+        /// </summary>
+        public static List<int> ListedItems()
         {
             var setting = ListSetting;
             var ids = new List<int>();
@@ -82,6 +85,15 @@ namespace TranscendPlugins.Shared.UI
             }
 
             return ids;
+        }
+
+        /// <summary>
+        /// Puts these items on the automatic trash's list, in place of the ones there were.
+        /// </summary>
+        public static void SetListed(IEnumerable<int> items)
+        {
+            var setting = ListSetting;
+            if (setting != null) setting.SetFrom(string.Join(", ", items.Select(id => id.ToString()).ToArray()));
         }
 
         /// <summary>

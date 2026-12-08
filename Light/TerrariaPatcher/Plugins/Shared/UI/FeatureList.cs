@@ -7,6 +7,7 @@ using Terraria.GameContent.Events;
 using Terraria.ID;
 
 using TranscendPlugins.Shared.Storage;
+using TranscendPlugins.Shared.Team;
 
 namespace TranscendPlugins.Shared.UI
 {
@@ -77,7 +78,8 @@ namespace TranscendPlugins.Shared.UI
         /// </summary>
         private static readonly string[] Services =
         {
-            "ItemSpawner", "NPC", "Bind", "Weather", "EasyBuild", "SummonBosses", "RecipeBook", "Quests", "Allies", "ChestStacker", "BaseGuard"
+            "ItemSpawner", "NPC", "Bind", "Weather", "EasyBuild", "SummonBosses", "RecipeBook", "Quests", "Allies", "ChestStacker", "BaseGuard",
+            "TeamMode"
 
             , "FastSplash"
         };
@@ -578,7 +580,7 @@ namespace TranscendPlugins.Shared.UI
             var tabs = new[]
             {
                 Player(), Movement(), Combat(), Items(), Recipes(), Building(), World(), Enemies(), Bosses(), Places(),
-                Settings()
+                Team(), Settings()
             };
 
             // With fewer plugins, as in the light version, there can be nothing left in some of them.
@@ -661,7 +663,7 @@ namespace TranscendPlugins.Shared.UI
             Tabs.Remove(places);
 
             // The light version is mostly about building, so that comes first.
-            var order = new[] { "construir", "itens", "jogador", RecipeView.TabId, "ajustes" };
+            var order = new[] { "construir", "itens", "jogador", "time", RecipeView.TabId, "ajustes" };
             Tabs.Sort((left, right) => Rank(order, left).CompareTo(Rank(order, right)));
         }
 
@@ -1338,15 +1340,145 @@ namespace TranscendPlugins.Shared.UI
                         Range("MapFinder", "MaxIcons", "Máximo de ícones no mapa", 50, 500, 50)), Note.Partial),
                     Whole("posicao", "SavePosition", "Voltar onde saí",
                         "Ao entrar de novo no mundo, você aparece onde estava.")),
-                new Section("Aliados", Buttons(
-                    Ally(Do("Ir até um aliado",
-                        "Vai até alguém do seu time, como a Poção do Buraco de Minhoca. Cada clique vai para o próximo. " +
-                        "Só no multiplayer, com time escolhido no inventário.", "Allies", "aliado")))),
                 new Section("Telefone Celular",
                     Noted(With(Whole("celular", "EnhancedCellPhone", "Mais destinos no Celular",
                             "Segure o Telefone Celular e use o botão direito para trocar."),
                         Choice("EnhancedCellPhone", "Mode", "Destino")), Note.Partial)));
         }
+
+        #region Time
+
+        /// <summary>
+        /// How many players the list of whom to go to has room for.
+        /// </summary>
+        private const int MostPlayers = 16;
+
+        /// <summary>
+        /// The Modo Zênite and getting about with the others: the room of the world, what is followed in it, going to
+        /// someone, and back to where you died.
+        /// </summary>
+        private static Tab Team()
+        {
+            var sections = new List<Section>();
+
+            if (Plugin("TeamMode") != null)
+            {
+                sections.Add(new Section("Modo Zênite",
+                    With(Quiet(Flag("modozenite", "TeamMode", "Active", "Modo Zênite",
+                            "Entra na sala deste mundo. O que você segue fica igual para todos, na hora, solo ou online.")),
+                        Switch("TeamMode", "FollowProtection", "Seguir a proteção da base"),
+                        Switch("TeamMode", "FollowChests", "Seguir os baús da Pilha Rápida"),
+                        Switch("TeamMode", "FollowTrash", "Seguir a lista do Lixo automático")),
+                    new Notice { Lines = RoomLines }));
+            }
+
+            if (Plugin("Allies") != null)
+            {
+                var people = new List<ActionOption>();
+                for (var i = 0; i < MostPlayers; i++)
+                {
+                    var index = i;
+                    people.Add(new ActionOption
+                    {
+                        Name = "Ir até um jogador",
+                        Label = () =>
+                        {
+                            var other = PlayerAt(index);
+                            return other == null ? "" : "Ir até " + other.name;
+                        },
+                        Tip = "Vai até essa pessoa, como a Poção do Buraco de Minhoca.",
+                        Shown = () => PlayerAt(index) != null,
+                        Blocker = () => CannotGoTo(PlayerAt(index)),
+                        ClosesMenu = true,
+                        Run = () =>
+                        {
+                            var other = PlayerAt(index);
+                            if (other != null) Command("Allies", "aliado", "#" + other.whoAmI);
+                        }
+                    });
+                }
+
+                sections.Add(new Section("Ir até alguém",
+                    new Notice { Lines = PeopleLines },
+                    Buttons(people.ToArray()),
+                    Buttons(
+                        Ally(Do("Ir até o próximo", "Cada clique vai para outra pessoa do seu time.", "Allies", "aliado")),
+                        new ActionOption
+                        {
+                            Name = "Voltar onde morri",
+                            Tip = "Vai para perto do lugar da sua última morte, fora de lava e de blocos.",
+                            Blocker = () => Main.LocalPlayer.showLastDeath ? null : "Você ainda não morreu desde que entrou.",
+                            ClosesMenu = true, Run = () => Command("Allies", "morte")
+                        })));
+            }
+
+            return sections.Count == 0 ? null : new Tab("time", "Time", "team", sections.ToArray());
+        }
+
+        private static List<NoticeLine> RoomLines()
+        {
+            var lines = new List<NoticeLine> { new NoticeLine { Text = TeamSync.Status, Dim = true } };
+            if (!TeamSync.Connected) return lines;
+
+            foreach (var member in TeamSync.Members)
+                lines.Add(new NoticeLine
+                {
+                    Text = member.Name + "   " + member.Edition + " " + member.Version, Dot = TeamColour(member.Team)
+                });
+
+            return lines;
+        }
+
+        private static List<NoticeLine> PeopleLines()
+        {
+            if (Main.netMode != 1)
+                return new List<NoticeLine> { new NoticeLine { Text = "Só no multiplayer.", Dim = true } };
+
+            if (PlayerAt(0) == null)
+                return new List<NoticeLine> { new NoticeLine { Text = "Ninguém mais está no mundo agora.", Dim = true } };
+            return new List<NoticeLine>
+            {
+                new NoticeLine { Text = "Só dá para ir até quem está no seu time: escolha a bandeira no inventário.", Dim = true }
+            };
+        }
+
+        private static Microsoft.Xna.Framework.Color TeamColour(int team)
+        {
+            return team > 0 && team < Main.teamColor.Length ? Main.teamColor[team] : new Microsoft.Xna.Framework.Color(150, 150, 160);
+        }
+
+        /// <summary>
+        /// The other players in the world, in the order they joined.
+        /// </summary>
+        private static Player PlayerAt(int index)
+        {
+            if (Main.netMode != 1) return null;
+
+            var seen = 0;
+            for (var i = 0; i < Main.maxPlayers; i++)
+            {
+                var other = Main.player[i];
+                if (i == Main.myPlayer || other == null || !other.active) continue;
+                if (seen++ == index) return other;
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// The same rule as the plugin's, which this file cannot reach directly.
+        /// </summary>
+        private static string CannotGoTo(Player other)
+        {
+            if (other == null) return "Saiu do mundo.";
+            if (other.dead || other.ghost) return other.name + " está morto agora.";
+            if (Main.LocalPlayer.dead) return "Espere renascer.";
+            if (Main.LocalPlayer.team == 0 || other.team != Main.LocalPlayer.team)
+                return "Só alguém do seu time. Escolha a bandeira do time de " + other.name + " no inventário.";
+            return null;
+        }
+
+        #endregion
 
         private static Tab Settings()
         {

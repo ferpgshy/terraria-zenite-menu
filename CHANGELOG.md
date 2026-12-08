@@ -1,5 +1,13 @@
 # O que mudou
 
+## 2.4.0: Modo Zênite
+
+**Novo**
+- **Modo Zênite** (aba **Time**, Light e Full): entra na sala do mundo em que você está, no servidor do Zênite, e mostra quem está nela. Você escolhe o que seguir (proteção da base, baús da Pilha Rápida e lista do Lixo automático), e qualquer um que mexer muda para todos na hora, inclusive para quem entrar depois. Funciona no solo também, e a sala do mundo continua lá quando você hospedar. Se a conexão cair, ele volta sozinho e manda o que você mudou nesse meio tempo. Liga também com `/zenite`.
+- **Ir até alguém:** um botão para cada jogador no mundo. No Light, só quem é do seu time, como a Poção do Buraco de Minhoca; no Full, qualquer um.
+- **Voltar onde morri** (Light e Full): leva para perto do lugar da sua última morte, longe de lava e de blocos. Tem tecla própria e o comando `/morte`.
+- O código do servidor está no repositório, na pasta `servidor`.
+
 ## 2.3.1: correções da proteção e do lixo
 
 **Novo**

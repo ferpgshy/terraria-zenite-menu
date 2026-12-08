@@ -1014,6 +1014,9 @@ namespace TranscendPlugins.Shared.UI
             var buttons = item as ButtonGroup;
             if (buttons != null) return PlaceButtons(buttons, x, y, width, draw);
 
+            var notice = item as Notice;
+            if (notice != null) return PlaceNotice(notice, x, y, width, draw);
+
             var option = item as Option;
             if (option != null) return PlaceOption(option, x, y + 4, width, draw) + 12;
 
@@ -1300,6 +1303,37 @@ namespace TranscendPlugins.Shared.UI
             }
 
             return rows * (ButtonHeight + gap) + 2;
+        }
+
+        private static int PlaceNotice(Notice notice, int x, int y, int width, bool draw)
+        {
+            const int dot = 10;
+            var lines = notice.Lines() ?? new List<NoticeLine>();
+            var top = y + 6;
+
+            foreach (var line in lines)
+            {
+                var indent = line.Dot.HasValue ? dot + 8 : 0;
+                var wrapped = Gui.Wrap(line.Text, width - indent, Lettering.Small);
+
+                if (draw)
+                {
+                    if (line.Dot.HasValue)
+                    {
+                        var box = new Rectangle(x + 1, top + (Lettering.Small.Height - dot) / 2, dot, dot);
+                        Gui.Fill(box, line.Dot.Value);
+                        Gui.Border(box, Color.Black * 0.6f, 1);
+                    }
+
+                    for (var i = 0; i < wrapped.Count; i++)
+                        Lettering.Small.Draw(wrapped[i], x + indent, top + i * Lettering.Small.Height,
+                            line.Dim ? Colors.Dim : Colors.Text);
+                }
+
+                top += Math.Max(1, wrapped.Count) * Lettering.Small.Height + 2;
+            }
+
+            return top - y + 4;
         }
 
         private void DrawAction(ActionOption option, Rectangle area)

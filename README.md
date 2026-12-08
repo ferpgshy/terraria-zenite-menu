@@ -23,8 +23,8 @@ Duas edições, um clique para instalar, e o seu Terraria da Steam continua send
 | **O visual** | Floresta: o painel azul do jogo numa moldura de madeira | Divino: céu noturno, moldura de ouro e as cores dos quatro Pilares |
 | **Dá poder, itens ou dinheiro?** | Não. Nunca dá mais do que um item do próprio jogo daria | Sim, tudo |
 | **Cria itens, inimigos ou moradores?** | Não | Sim |
-| **Teletransporte** | Só voltar para casa, voltar onde saiu e ir até um aliado | Para onde quiser |
-| **Plugins** | 20 | 75 |
+| **Teletransporte** | Só voltar para casa, voltar onde saiu, voltar onde morreu e ir até alguém do seu time | Para onde quiser |
+| **Plugins** | 22 | 77 |
 | **Preço** | Grátis | US$ 2,00 (R$ 11,38), pago uma vez por PIX |
 | **Baixar** | ⬇️ [**Zênite Light**](https://github.com/ferpgshy/terraria-zenite-menu/releases/latest/download/terraria-zenite-menu-light.zip) | ⬇️ [**Zênite Full**](https://github.com/ferpgshy/terraria-zenite-menu/releases/latest/download/terraria-zenite-menu-full.zip) |
 
@@ -58,7 +58,11 @@ Na primeira vez, **todas as trapaças começam desligadas**: você liga só o qu
 
 **🛡️ Proteção da base.** Arraste uma área (ou clique num bloco) para protegê-la: nada ali quebra nem é trocado, seja com picareta, machado, martelo, colocando outro bloco, plataforma ou parede por cima, Minerar o veio ou Quebrar fácil. Um contorno na cor do seu time mostra o que está protegido. Para mexer na base, ligue o **Modo obra**. Fica em Construir → Proteção da base.
 
-**🤝 Compartilhar com a partida.** No multiplayer, mande para os outros, pelo chat, o setup da Pilha Rápida, a proteção da base e a lista do Lixo automático. Quem tem o Zênite escolhe se usa ou junta ao seu.
+**🌐 Modo Zênite.** Ligue na aba **Time** e você entra na sala do mundo em que está, no servidor do Zênite. Todo mundo ali com o Zênite vê quem está na sala e escolhe o que **seguir**: a proteção da base, os baús da Pilha Rápida e a lista do Lixo automático. Daí em diante é tudo automático: qualquer um mexe e muda para todos na hora, inclusive para quem entra depois. Funciona no solo também: a sala é do mundo, então quando você hospedar, os amigos já recebem a sua base e os seus baús. Não precisa de conta nem de configurar nada.
+
+**🧭 Ir até alguém e voltar onde morreu.** Na aba **Time**, um botão para cada jogador no mundo (no Light, só quem é do seu time, como a Poção do Buraco de Minhoca) e o **Voltar onde morri**, que leva para perto do lugar da sua última morte, longe de lava e de blocos.
+
+**🤝 Compartilhar pelo chat.** Sem o Modo Zênite, dá para mandar uma vez, pelo chat, o setup da Pilha Rápida, a proteção da base e a lista do Lixo automático. Quem tem o Zênite escolhe se usa ou junta ao seu.
 
 **🛠️ Janela de criação.** O inventário já abre com a janela de criação nova do jogo, em vez da lista em coluna. É só desligar em **Itens → Criação** se preferir a lista.
 
@@ -117,7 +121,9 @@ Entre num mundo e aperte **Insert** para abrir ou fechar o menu, ou digite `/men
 | Livro ao lado da barra de itens, ou `/missoes` | As missões |
 | Baú e placa ao lado da lixeira, com o inventário aberto | Guardar e configurar a Pilha Rápida |
 | `/receita <item>` | A receita de um item |
-| `/aliado` | Ir até o próximo aliado do seu time, no multiplayer |
+| `/aliado` | Ir até o próximo jogador, no multiplayer |
+| `/morte` | Voltar para perto de onde você morreu |
+| `/zenite` | Liga e desliga o Modo Zênite |
 
 ---
 
@@ -127,7 +133,8 @@ Entre num mundo e aperte **Insert** para abrir ou fechar o menu, ou digite `/men
 |---|---|
 | **Construir** | Construir fácil, blocos e paredes na hora, minerar o veio inteiro (10 a 60 blocos, dentro do seu alcance e gastando mana), alcance para construir (1 a 10 blocos a mais), puxar itens de longe (1 a 9 blocos a mais) e proteção da base |
 | **Itens** | Barra de atalhos limpa (o que você pega vai para o inventário), lixo automático, Guia portátil, Dríade com todas as sementes, janela de criação e Pilha Rápida |
-| **Jogador** | Lanterna no cursor, uso automático, explosões que não quebram blocos, Arma de Areia sem sujeira, localizar no mapa (ícones de minérios, gemas, baús e mais, com a distância), voltar onde saiu e ir até um aliado |
+| **Jogador** | Lanterna no cursor, uso automático, explosões que não quebram blocos, Arma de Areia sem sujeira, localizar no mapa (ícones de minérios, gemas, baús e mais, com a distância) e voltar onde saiu |
+| **Time** | Modo Zênite (sala do mundo, seguir a proteção, os baús e o lixo), ir até alguém do seu time e voltar onde morreu |
 | **Guia** | Os sete livros |
 | **Ajustes** | Voltar para casa com o seu espelho ou poção, trocar armadura, acessórios e munição, perfis e cor do menu |
 
@@ -147,7 +154,8 @@ Tudo do Light, sem os limites, e mais:
 | **Mundo** | Hora do dia, clima, eventos, invasões, moradores imortais, plantas rápidas e menu do modo Jornada |
 | **Inimigos** | Hit kill, aura da morte, vida e velocidade dos inimigos, dificuldade, menos inimigos e invocar criaturas |
 | **Chefes** | 30 chefes: invocar no lugar e na hora certos, ou só ir até lá |
-| **Viagem** | Ir até o cursor, revelar o mapa, achar minérios e outras coisas no mapa, ir até um aliado e mais destinos no Telefone Celular |
+| **Viagem** | Ir até o cursor, revelar o mapa, achar minérios e outras coisas no mapa e mais destinos no Telefone Celular |
+| **Time** | Modo Zênite, ir até qualquer jogador e voltar onde morreu |
 
 > [!WARNING]
 > **Comece o Full com um personagem e um mundo de teste.** Muita coisa não dá para desfazer, como quebrar uma área, começar eventos e vencer chefes. Desligue a **Aura da morte** antes de chamar um chefe. Vencer a **Parede de Carne** começa o Modo Difícil para sempre, e **não use teletransporte nessa luta**.
@@ -165,6 +173,7 @@ Tudo do Light, sem os limites, e mais:
 ## 🌐 No multiplayer
 
 - Só você precisa do mod. Mas o que você constrói, quebra ou invoca muda o mundo de todos.
+- O **Modo Zênite** precisa de internet e só sincroniza com quem também tem o Zênite e ligou o modo. Se a conexão cair, ele volta sozinho e manda o que você mudou nesse meio tempo.
 - **Criar e Jogar também conta como multiplayer.** No menu, **só solo** quer dizer que a função só funciona no singleplayer, e **parcial** que no multiplayer ela faz só uma parte.
 - No Full, a hora do dia, a chuva, os eventos e alguns chefes mudam o jogo de **todo mundo**.
 - Funções marcadas com **cuidado** podem fazer você ser expulso de servidores com `secure=1`. Leia a explicação antes de ligar.
@@ -200,6 +209,8 @@ Seus personagens e mundos não são apagados. As cópias de segurança continuam
 
 **Nenhum arquivo do jogo vem nos pacotes.** O Zênite prepara o Terraria que você já tem.
 
+**O Modo Zênite só manda o necessário.** Com ele ligado, o servidor recebe o nome do seu personagem, a sua edição e versão, a cor do seu time, um código do mundo (um resumo, não o nome nem o arquivo) e o que você segue: as áreas protegidas, os baús de cada categoria e os itens da lista do lixo. Nada disso vai se o modo estiver desligado. O código do servidor está em [`servidor`](servidor).
+
 Os programas da pasta `TerrariaPatcher` são cópias sem alteração do [pacote oficial 1.4.0.2](https://github.com/TerrariaPatcher/TerrariaPatcher/blob/9003fb2713a88cd819929dfac2c92ed4ae1833a1/TerrariaPatcher.public.zip). O instalador `.bat` e o `atualizar.ps1` são texto, e os plugins também: dá para ler tudo em [`Light`](Light) e [`Full`](Full). No Full, o **Menu do modo Jornada** muda uma parte do jogo na memória enquanto ele roda, e só quando você liga essa função. Alguns antivírus podem desconfiar disso.
 
 Para conferir os programas, abra o PowerShell na pasta `TerrariaPatcher`, rode o comando abaixo e compare com a tabela:
@@ -227,6 +238,7 @@ Light/                      a edição Light, igual ao que vai no zip
   atualizar.ps1
   TerrariaPatcher/          o instalador oficial e os plugins (Plugins/)
 Full/                       a edição Full, com a mesma organização
+servidor/                   o servidor do Modo Zênite (Cloudflare Worker), com um teste local
 CHANGELOG.md                o que mudou em cada versão
 THIRD-PARTY-NOTICES.md      créditos e licenças de terceiros
 LICENSE                     GPL-3.0

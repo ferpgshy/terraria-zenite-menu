@@ -223,6 +223,12 @@ namespace TranscendPlugins.Shared.UI
             P("CraftingWindow", "Janela de criação");
             P("PickupToInventory", "Barra de atalhos limpa");
             P("BaseGuard", "Proteção da base");
+            P("TeamMode", "Modo Zênite");
+            S("TeamMode.Active", "Modo Zênite", "Entra na sala deste mundo no servidor Zênite.");
+            S("TeamMode.FollowProtection", "Seguir a proteção da base", "A proteção da base fica igual à da sala.");
+            S("TeamMode.FollowChests", "Seguir os baús da Pilha Rápida", "Os baús de cada categoria ficam iguais aos da sala.");
+            S("TeamMode.FollowTrash", "Seguir a lista do Lixo automático", "A lista do lixo fica igual à da sala.");
+            S("Allies.DeathKey", "Voltar onde morri", "Vai para perto do lugar da sua última morte.");
             S("BaseGuard.BuildKey", "Modo obra", "Liga e desliga o Modo obra, que deixa os blocos protegidos quebrarem.");
 
             P("ChestStacker", "Pilha Rápida");

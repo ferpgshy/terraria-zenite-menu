@@ -422,6 +422,22 @@ namespace TranscendPlugins.Shared.UI
     }
 
     /// <summary>
+    /// Lines that say how something stands, read again every time they are drawn. A line can start with a coloured
+    /// dot, as a player's team colour.
+    /// </summary>
+    public sealed class Notice
+    {
+        public Func<List<NoticeLine>> Lines;
+    }
+
+    public sealed class NoticeLine
+    {
+        public string Text;
+        public Color? Dot;
+        public bool Dim;
+    }
+
+    /// <summary>
     /// Features shown as small blocks with nothing but a name and a switch.
     /// </summary>
     public sealed class TileGroup

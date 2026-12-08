@@ -1,0 +1,12 @@
+name = "sala-zenite"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[[durable_objects.bindings]]
+name = "SALAS"
+class_name = "Sala"
+
+# No plano grátis, a sala precisa guardar em SQLite.
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Sala"]
