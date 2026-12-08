@@ -214,13 +214,37 @@ namespace TranscendPlugins.Shared.UI.Game
 
         #region Drawing
 
+        /// <summary>
+        /// The item picked in the hotbar when the last frame was drawn. The game turns the wheel into a change of item in
+        /// its update, before anything of the Zênite runs (and on another path while paused), so a list that takes the
+        /// wheel puts the item back.
+        /// </summary>
+        private static int selectedBefore = -1;
+
+        private static void GiveWheelBack(Player player)
+        {
+            if (selectedBefore >= 0 && selectedBefore < 10 && player.selectedItem != selectedBefore && player.itemAnimation == 0)
+                player.selectedItemState.Select(selectedBefore);
+        }
+
         public static void Draw()
         {
             Layout layout;
             if (!TryLayout(out layout)) return;
 
             var player = Main.LocalPlayer;
+            try
+            {
+                DrawAll(layout, player);
+            }
+            finally
+            {
+                selectedBefore = player.selectedItem;
+            }
+        }
 
+        private static void DrawAll(Layout layout, Player player)
+        {
             TakeCraftingWindow();
 
             // The Guide's help ends as the game ends it: when the talk ends or a chest opens, giving back the material.
@@ -875,11 +899,12 @@ namespace TranscendPlugins.Shared.UI.Game
             var maxRow = Math.Max(0, rows - 4);
             var grid = new Rectangle(panel.X + 16, panel.Y + 66, 10 * (s + Gap), 4 * (s + Gap));
             // The wheel moves a row for each notch it turns (the game counts 120 to a notch).
-            if (Paint.Over(grid) && PlayerInput.ScrollWheelDeltaForUI != 0 && maxRow > 0)
+            if (Paint.Over(grid) && PlayerInput.ScrollWheelDeltaForUI != 0)
             {
                 var notches = PlayerInput.ScrollWheelDeltaForUI / 120;
-                chestRow -= notches != 0 ? notches : Math.Sign(PlayerInput.ScrollWheelDeltaForUI);
+                if (maxRow > 0) chestRow -= notches != 0 ? notches : Math.Sign(PlayerInput.ScrollWheelDeltaForUI);
                 PlayerInput.ScrollWheelDeltaForUI = 0;
+                GiveWheelBack(player);
             }
 
             // A big chest (BigChests) has more rows than show: a bar beside the slots. Pressed on it, the bar's thumb
@@ -1186,6 +1211,7 @@ namespace TranscendPlugins.Shared.UI.Game
             {
                 craftScroll -= Math.Sign(PlayerInput.ScrollWheelDeltaForUI);
                 PlayerInput.ScrollWheelDeltaForUI = 0;
+                GiveWheelBack(Main.LocalPlayer);
             }
 
             craftScroll = MathHelper.Clamp(craftScroll, 0, Math.Max(0, totalRows - rows));

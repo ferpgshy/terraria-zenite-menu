@@ -103,8 +103,13 @@ namespace TranscendPlugins.Shared.UI
             var originX = (int) Math.Floor(Main.screenPosition.X);
             var originY = (int) Math.Floor(Main.screenPosition.Y);
 
-            foreach (var area in areas)
+            // One badge for each base: the areas that touch are one base, however many pieces freeing parts of it left.
+            var bases = Bases(areas);
+            var badges = new Dictionary<int, Point>();
+
+            for (var index = 0; index < areas.Count; index++)
             {
+                var area = areas[index];
                 var part = Rectangle.Intersect(area, view);
                 if (part.Width <= 0 || part.Height <= 0) continue;
 
@@ -112,6 +117,11 @@ namespace TranscendPlugins.Shared.UI
                     for (var y = part.Y; y < part.Bottom; y++)
                     {
                         if (!Filled(x, y)) continue;
+
+                        // The badge sits over the base's highest protected block, the leftmost of that row.
+                        Point first;
+                        if (!badges.TryGetValue(bases[index], out first) || y < first.Y || y == first.Y && x < first.X)
+                            badges[bases[index]] = new Point(x, y);
 
                         var box = new Rectangle(x * 16 - originX, y * 16 - originY, 16, 16);
 
@@ -130,19 +140,54 @@ namespace TranscendPlugins.Shared.UI
                         if (!Kept(areas, x - 1, y)) Gui.Fill(new Rectangle(box.X, box.Y, 2, 16), color);
                         if (!Kept(areas, x + 1, y)) Gui.Fill(new Rectangle(box.Right - 2, box.Y, 2, 16), color);
                     }
-
-                if (Gui.Zenite) Badge(area, originX, originY, color);
             }
+
+            if (Gui.Zenite)
+                foreach (var spot in badges.Values)
+                    Badge(spot, originX, originY, color);
+        }
+
+        /// <summary>
+        /// Which base each area belongs to: areas that overlap or touch are one.
+        /// </summary>
+        private static int[] Bases(List<Rectangle> areas)
+        {
+            var owner = new int[areas.Count];
+            for (var i = 0; i < owner.Length; i++) owner[i] = i;
+
+            for (var i = 0; i < areas.Count; i++)
+            {
+                var grown = areas[i];
+                grown.Inflate(1, 1);
+
+                for (var j = i + 1; j < areas.Count; j++)
+                {
+                    if (!grown.Intersects(areas[j])) continue;
+
+                    var a = Root(owner, i);
+                    var b = Root(owner, j);
+                    if (a != b) owner[b] = a;
+                }
+            }
+
+            for (var i = 0; i < owner.Length; i++) owner[i] = Root(owner, i);
+            return owner;
+        }
+
+        private static int Root(int[] owner, int i)
+        {
+            while (owner[i] != i) i = owner[i] = owner[owner[i]];
+            return i;
         }
 
         /// <summary>
         /// A pill over the protected area's corner, saying what the line is, in the team's colour.
         /// </summary>
-        private static void Badge(Rectangle area, int originX, int originY, Color color)
+        private static void Badge(Point block, int originX, int originY, Color color)
         {
             const string text = "Base protegida";
             var width = (int) Game.Paint.Measure(text, 0.66f).X + 40;
-            var pill = new Rectangle(area.X * 16 - originX + 4, area.Y * 16 - originY - 30, width, 24);
+            var pill = new Rectangle(block.X * 16 - originX, block.Y * 16 - originY - 30, width, 24);
             if (pill.Right < 0 || pill.Bottom < 0 || pill.X > Main.screenWidth || pill.Y > Main.screenHeight) return;
 
             Game.Paint.Box(pill, Game.Paint.Back * 0.9f, color, 12);

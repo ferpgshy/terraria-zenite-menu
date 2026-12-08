@@ -456,6 +456,11 @@ namespace TranscendPlugins.Shared.UI.Game
         /// <summary>
         /// Drawn in place of the game's settings window, with the minimap still under it as the game does.
         /// </summary>
+        /// <summary>
+        /// The item picked in the hotbar when the window was last drawn.
+        /// </summary>
+        private static int selectedBefore = -1;
+
         public static void Draw()
         {
             if (categories == null) Build();
@@ -466,7 +471,14 @@ namespace TranscendPlugins.Shared.UI.Game
             Paint.Begin();
 
             Main.LocalPlayer.mouseInterface = true;
-            Window(Main.screenWidth, Main.screenHeight, 0);
+            try
+            {
+                Window(Main.screenWidth, Main.screenHeight, 0);
+            }
+            finally
+            {
+                selectedBefore = Main.LocalPlayer.selectedItem;
+            }
 
             // The game's settings window draws the mouse itself, since every layer after it is skipped.
             Main.spriteBatch.End();
@@ -720,6 +732,10 @@ namespace TranscendPlugins.Shared.UI.Game
             {
                 scroll -= PlayerInput.ScrollWheelDeltaForUI / 120f * 62f;
                 PlayerInput.ScrollWheelDeltaForUI = 0;
+
+                // The game has already spent the wheel on the hotbar: the item goes back to the one picked before.
+                var player = Main.LocalPlayer;
+                if (!Main.gameMenu && selectedBefore >= 0 && selectedBefore < 10 && player.itemAnimation == 0) player.selectedItemState.Select(selectedBefore);
             }
 
             scroll = MathHelper.Clamp(scroll, 0f, Math.Max(0, total - room));

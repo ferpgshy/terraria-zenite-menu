@@ -1153,7 +1153,8 @@ namespace TranscendPlugins
             {
                 // The look of the Zênite's game screens: a dark rounded panel with a gold line along the top.
                 Shared.UI.Game.Paint.Shine(bar, new Color(110, 70, 200) * 0.3f, 14);
-                Shared.UI.Game.Paint.Panel(bar, 0.95f);
+                // Solid, so the hotbar and the held item's name under it do not show through.
+                Shared.UI.Game.Paint.Panel(bar, 1f);
             }
             else Gui.Notched(bar, Theme.Now.Back);
 

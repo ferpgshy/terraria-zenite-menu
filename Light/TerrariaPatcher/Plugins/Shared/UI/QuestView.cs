@@ -886,6 +886,10 @@ namespace TranscendPlugins.Shared.UI
             var player = Main.LocalPlayer;
             if (Main.playerInventory || player.ghost || player.spectating >= 0) return;
 
+            // The bar of the tool for marking areas takes the bottom of the screen, where the button sits.
+            var tool = PluginLoader.Loader.GetPlugin("EasyBuild") as IAreaTool;
+            if (tool != null && tool.Work != AreaWork.None) return;
+
             var slot = TextureAssets.InventoryBack.Width();
             var x = 20;
             for (var i = 0; i < 10; i++) x += (int) (slot * Main.hotbarScale[i]) + 4;

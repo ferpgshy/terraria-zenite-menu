@@ -1,5 +1,11 @@
 # O que mudou
 
+## 2.9.6: roda, proteção e barra de construir
+
+- A **roda do mouse** no baú, na lista da Criação e nas Configurações rola só a lista, sem trocar o item da barra.
+- **Proteção da base:** uma etiqueta "Base protegida" por base, em cima do bloco protegido mais alto, em vez de uma em cada pedaço da área.
+- **Construir fácil:** a barra ficou sólida (o nome do item e a barra de itens não aparecem mais por trás), e o botão das Missões sai de cima dela enquanto a ferramenta está aberta.
+
 ## 2.9.5: Favoritos no lugar
 
 - O **Quebrar fácil** e a **Abertura rápida** voltaram para os seus grupos nos **Favoritos**, com o botão de tecla. Na 2.9.4 eles caíam num grupo "Outros".
