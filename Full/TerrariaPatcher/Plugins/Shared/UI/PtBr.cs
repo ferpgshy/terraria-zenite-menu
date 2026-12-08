@@ -383,6 +383,8 @@ namespace TranscendPlugins.Shared.UI
             S("EasyBuild.GapWidth", "Largura livre", "Espaço livre entre uma parede e outra dos quartos.");
             S("EasyBuild.Replace", "Trocar o que já existe", "Troca os blocos ou as paredes que já estão na área.");
             S("EasyBuild.SmoothCorners", "Cantos lisos", "Corta os cantos dos blocos. Escadas viram rampas.");
+            S("EasyBuild.Inverted", "Invertido", "Marca o contrário da forma: o miolo, o vão entre os andares, o dentro dos quartos.");
+            S("EasyBuild.SameMaterial", "Só um material", "Troca ou quebra só o que for do mesmo material do bloco onde você começou.");
             S("EasyBuild.Objects", "Móveis e objetos", "Quebra também móveis e outros objetos. Fios e baús sempre ficam.");
             S("EasyBuild.Special", "Blocos protegidos", "Quebra também o Calabouço, o Templo, colmeias, placas, lápides, sensores e o que segura lava.");
             S("EasyBuild.FastOnline", "Rápido neste servidor", "Servidores com secure=1 expulsam quem constrói rápido. Desliga quando você sai.");

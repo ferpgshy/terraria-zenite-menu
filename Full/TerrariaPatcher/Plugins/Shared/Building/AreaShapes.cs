@@ -45,6 +45,12 @@ namespace TranscendPlugins.Shared.Building
         /// </summary>
         public int GapHeight;
         public int GapWidth;
+
+        /// <summary>
+        /// Whether what is marked is the opposite of the shape: what is inside its outline, the space between floors
+        /// and inside rooms, the other squares, the space over the stairs.
+        /// </summary>
+        public bool Inverted;
     }
 
     /// <summary>
@@ -73,10 +79,29 @@ namespace TranscendPlugins.Shared.Building
         /// <summary>
         /// Whether the thickness makes any difference to a shape.
         /// </summary>
-        public static bool HasThickness(AreaShape shape, bool full)
+        public static bool HasThickness(AreaShape shape, bool full, bool inverted = false)
         {
+            // Inverted, a shape with an outline keeps an outline that thick around what is inside.
+            if (inverted && HasInside(shape)) return true;
+
             return HasOutline(shape) ? !full
                 : shape == AreaShape.Free || shape == AreaShape.Line || shape == AreaShape.Floors;
+        }
+
+        /// <summary>
+        /// Whether a shape can be turned inside out: everything drawn from one corner to the other but a line.
+        /// </summary>
+        public static bool CanInvert(AreaShape shape)
+        {
+            return shape != AreaShape.Free && shape != AreaShape.Bucket && shape != AreaShape.Line;
+        }
+
+        /// <summary>
+        /// Whether inverting a shape marks what is inside its outline, rather than the rest of its box.
+        /// </summary>
+        private static bool HasInside(AreaShape shape)
+        {
+            return HasOutline(shape) && shape != AreaShape.Stairs;
         }
 
         /// <summary>
@@ -136,9 +161,48 @@ namespace TranscendPlugins.Shared.Building
         }
 
         /// <summary>
-        /// Makes a shape that goes from the block where a drag began to the one where it ended.
+        /// Makes a shape that goes from the block where a drag began to the one where it ended, or its opposite.
         /// </summary>
         public static Area Make(AreaShape shape, Point from, Point to, AreaStyle style)
+        {
+            if (!style.Inverted || !CanInvert(shape)) return Shape(shape, from, to, style);
+
+            style.Inverted = false;
+
+            // A shape with an outline: what is inside the outline, which stays as thick as asked.
+            if (HasInside(shape))
+            {
+                var whole = style;
+                whole.Full = true;
+                var filled = Shape(shape, from, to, whole);
+
+                var wall = style;
+                wall.Full = false;
+                var outline = Shape(shape, from, to, wall);
+
+                return Without(filled, outline, true);
+            }
+
+            // The rest: everything in the box that the shape leaves out.
+            var drawn = Shape(shape, from, to, style);
+            return Without(drawn, drawn, false);
+        }
+
+        /// <summary>
+        /// The blocks of a box (or only those in a shape) that another shape does not have.
+        /// </summary>
+        private static Area Without(Area within, Area taken, bool onlyInShape)
+        {
+            var left = new Area(within.Left, within.Top, within.Width, within.Height);
+
+            for (var y = within.Top; y < within.Top + within.Height; y++)
+                for (var x = within.Left; x < within.Left + within.Width; x++)
+                    if ((!onlyInShape || within.Contains(x, y)) && !taken.Contains(x, y)) left.Add(x, y);
+
+            return left;
+        }
+
+        private static Area Shape(AreaShape shape, Point from, Point to, AreaStyle style)
         {
             to = End(shape, from, to);
 

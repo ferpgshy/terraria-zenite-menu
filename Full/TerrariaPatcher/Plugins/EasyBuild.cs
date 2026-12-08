@@ -57,6 +57,17 @@ namespace TranscendPlugins
         [SettingDescription("Whether the corners that stick out of slanted and round shapes are cut.")]
         private static readonly Setting<bool> SmoothCorners = false;
 
+        [SettingDescription("Whether the opposite of the shape is marked: what is inside it, between floors, inside " +
+                            "rooms, the other squares.")]
+        private static readonly Setting<bool> Inverted = false;
+
+#if !LIGHT
+        [SettingDescription("Whether only what is made of the same as the block where the drag began is swapped or " +
+                            "broken.")]
+        private static readonly Setting<bool> SameMaterial = false;
+
+#endif
+
 #if !LIGHT
         [SettingDescription("What is broken: blocks, walls or both.")]
         private static readonly Setting<BreakTarget> Target = BreakTarget.Blocks;
@@ -498,7 +509,8 @@ namespace TranscendPlugins
                     Full = Full && !IsPlatformStairs,
                     Thickness = IsPlatformStairs ? 1 : Math.Max(1, Thickness.Value),
                     GapHeight = Math.Max(1, GapHeight.Value),
-                    GapWidth = Math.Max(1, GapWidth.Value)
+                    GapWidth = Math.Max(1, GapWidth.Value),
+                    Inverted = Inverted && !IsPlatformStairs
                 };
             }
         }
@@ -632,10 +644,54 @@ namespace TranscendPlugins
             to = second;
             madeForPlatforms = HoldsPlatform;
             marked = AreaShapes.Make(Shape, from, to, Style);
+#if !LIGHT
+            if (UsesSameMaterial) marked = OnlyLike(marked, from);
+#endif
 
             Preview();
         }
 
+#if !LIGHT
+        /// <summary>
+        /// Whether only what is like the first block is worked on: when swapping, or breaking.
+        /// </summary>
+        private bool UsesSameMaterial
+        {
+            get { return SameMaterial && (work == AreaWork.Break || Replace); }
+        }
+
+        /// <summary>
+        /// Whether a block is made of what is worked on: the wall when walls are, the block otherwise, or nothing.
+        /// </summary>
+        private int MaterialAt(int x, int y)
+        {
+            if (!WorldGen.InWorld(x, y)) return int.MinValue;
+
+            var tile = Main.tile[x, y];
+            if (tile == null) return int.MinValue;
+
+            var walls = work == AreaWork.Build ? held != null && held.IsWall : WantedTarget == BreakTarget.Walls;
+            if (walls) return tile.wall;
+
+            return tile.active() ? tile.type : -1;
+        }
+
+        /// <summary>
+        /// Keeps only the blocks made of the same as the one where the drag began: swapping or breaking one material
+        /// and leaving everything else as it is.
+        /// </summary>
+        private Area OnlyLike(Area area, Point first)
+        {
+            var wanted = MaterialAt(first.X, first.Y);
+            var kept = new Area(area.Left, area.Top, area.Width, area.Height);
+
+            foreach (var block in area.All())
+                if (AreaBlocks.IsKnown(block.X, block.Y) && MaterialAt(block.X, block.Y) == wanted) kept.Add(block.X, block.Y);
+
+            return kept;
+        }
+
+#endif
         private void Paint(Point first, Point second)
         {
             // Painting more would change the area that is being worked on, so it begins another one.
@@ -1146,13 +1202,18 @@ namespace TranscendPlugins
                     Remake();
                 }, draw);
 
-            if (AreaShapes.HasThickness(shape, Full) && !IsPlatformStairs)
+            if (AreaShapes.HasThickness(shape, Full, Inverted) && !IsPlatformStairs)
                 PlaceNumber(flow, shape == AreaShape.Free ? "Tamanho do pincel" : "Grossura", Thickness, ThickestLine, draw);
 
             if (shape == AreaShape.Floors || shape == AreaShape.Rooms)
                 PlaceNumber(flow, "Altura livre", GapHeight, LongestGap, draw);
 
             if (shape == AreaShape.Rooms) PlaceNumber(flow, "Largura livre", GapWidth, LongestGap, draw);
+
+            if (AreaShapes.CanInvert(shape) && !IsPlatformStairs)
+                PlaceFlag(flow, "Invertido",
+                    "Marca o contrário da forma: o miolo dentro da borda, o vão entre os andares, o dentro dos quartos, " +
+                    "as outras casas do xadrez e o espaço acima da escada.", Inverted, draw);
 
 #if LIGHT
             if (AreaShapes.HasSlants(shape))
@@ -1169,8 +1230,14 @@ namespace TranscendPlugins
                         draw);
 
                 if (Replace)
+                {
+                    PlaceFlag(flow, "Só um material",
+                        "Troca só o que for do mesmo material do bloco onde você começou a arrastar, e deixa o resto.",
+                        SameMaterial, draw);
+
                     PlaceFlag(flow, "Guardar o que sai",
                         "Desligado, o que é trocado some em vez de ir para o inventário.", KeepItems, draw);
+                }
 
                 if (Main.netMode == 1 && !ServerLimit.IsOwnServer)
                     PlaceFlag(flow, "Rápido neste servidor",
@@ -1190,6 +1257,9 @@ namespace TranscendPlugins
 
                 PlaceFlag(flow, "Só igual ao da mão", "Quebra só o que for igual ao item que você está segurando.",
                     OnlyHeld, draw);
+
+                PlaceFlag(flow, "Só um material",
+                    "Quebra só o que for do mesmo material do bloco onde você começou a arrastar.", SameMaterial, draw);
 
                 PlaceFlag(flow, "Guardar o que sai",
                     "Desligado, o que é quebrado some em vez de ir para o inventário.", KeepItems, draw);
@@ -1253,7 +1323,13 @@ namespace TranscendPlugins
             var flipped = Gui.Switch(toggle, "area." + setting.Name, setting) || Gui.Click(place);
 
             if (Gui.Hover(place)) Gui.Tooltip(tip);
-            if (flipped) clicked.Enqueue(() => setting.Value = !setting.Value);
+            // Some of them change which blocks are marked, such as Invertido, so the marked area is made again.
+            if (flipped)
+                clicked.Enqueue(() =>
+                {
+                    setting.Value = !setting.Value;
+                    Remake();
+                });
         }
 
         private int PlaceStatus(int left, int right, int y, bool draw)

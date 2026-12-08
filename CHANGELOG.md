@@ -1,5 +1,10 @@
 # O que mudou
 
+## 2.7.0: Construir fácil invertido
+
+- **Invertido** (Light e Full): no Construir fácil, marca o contrário da forma. No retângulo, círculo, oval, arco, triângulo e losango, é o miolo dentro da borda, na grossura escolhida. Nos quartos, o dentro de cada quarto; nos andares, o vão entre eles; no xadrez, as outras casas; na escada, o espaço acima dela. Vale para construir e para quebrar: dá para cavar o miolo de uma área e deixar as paredes, ou encher só por dentro.
+- **Só um material** (Full): ao trocar o que já existe ou ao quebrar, mexe só no que for do mesmo material do bloco onde você começou a arrastar. Trocar toda a terra de uma área por pedra, por exemplo, e deixar o resto como está. A área marcada já mostra só esses blocos.
+
 ## 2.6.0: o time vê o que você liga
 
 - **Modo Zênite:** o que o menu muda em você e antes só aparecia na sua tela agora aparece para quem também está no Modo Zênite: a **lanterna** no personagem e no cursor, a **arma maior**, os **golpes mais rápidos** (da velocidade de uso e dos ajustes de item) e o **movimento** (velocidade, atravessar blocos, voo sem fim), que o jogo dos outros desenhava travando. Funciona no Light e no Full: quem está no Light vê o que o amigo do Full ligou. Quem não tem o Zênite continua vendo como o jogo normal mostra.

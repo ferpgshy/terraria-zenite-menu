@@ -255,6 +255,7 @@ namespace TranscendPlugins.Shared.UI
             S("EasyBuild.GapHeight", "Altura livre", "Espaço livre entre um andar e outro.");
             S("EasyBuild.GapWidth", "Largura livre", "Espaço livre entre uma parede e outra dos quartos.");
             S("EasyBuild.SmoothCorners", "Cantos lisos", "Corta os cantos dos blocos. Escadas viram rampas.");
+            S("EasyBuild.Inverted", "Invertido", "Marca o contrário da forma: o miolo, o vão entre os andares, o dentro dos quartos.");
             S("EasyBuild.OnRelease", "Fazer ao soltar", "Não espera você confirmar. Assim que soltar o botão, já faz.");
             S("EasyBuild.GoAhead", "Confirmar a área marcada", "Faz o mesmo que clicar na área marcada. Só com a ferramenta aberta.");
             S("EasyBuild.TakeBack", "Desfazer a construção", "Tira o que você construiu por último e devolve os itens. Só com a ferramenta aberta.");

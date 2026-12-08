@@ -44,6 +44,10 @@ namespace TranscendPlugins
         [SettingDescription("Whether the corners that stick out of slanted and round shapes are cut.")]
         private static readonly Setting<bool> SmoothCorners = false;
 
+        [SettingDescription("Whether the opposite of the shape is marked: what is inside it, between floors, inside " +
+                            "rooms, the other squares.")]
+        private static readonly Setting<bool> Inverted = false;
+
         [SettingDescription("Whether it goes ahead as soon as the mouse button is let go.")]
         private static readonly Setting<bool> OnRelease = false;
 
@@ -437,7 +441,8 @@ namespace TranscendPlugins
                     Full = Full && !IsPlatformStairs,
                     Thickness = IsPlatformStairs ? 1 : Math.Max(1, Thickness.Value),
                     GapHeight = Math.Max(1, GapHeight.Value),
-                    GapWidth = Math.Max(1, GapWidth.Value)
+                    GapWidth = Math.Max(1, GapWidth.Value),
+                    Inverted = Inverted && !IsPlatformStairs
                 };
             }
         }
@@ -980,13 +985,18 @@ namespace TranscendPlugins
                     Remake();
                 }, draw);
 
-            if (AreaShapes.HasThickness(shape, Full) && !IsPlatformStairs)
+            if (AreaShapes.HasThickness(shape, Full, Inverted) && !IsPlatformStairs)
                 PlaceNumber(flow, shape == AreaShape.Free ? "Tamanho do pincel" : "Grossura", Thickness, ThickestLine, draw);
 
             if (shape == AreaShape.Floors || shape == AreaShape.Rooms)
                 PlaceNumber(flow, "Altura livre", GapHeight, LongestGap, draw);
 
             if (shape == AreaShape.Rooms) PlaceNumber(flow, "Largura livre", GapWidth, LongestGap, draw);
+
+            if (AreaShapes.CanInvert(shape) && !IsPlatformStairs)
+                PlaceFlag(flow, "Invertido",
+                    "Marca o contrário da forma: o miolo dentro da borda, o vão entre os andares, o dentro dos quartos, " +
+                    "as outras casas do xadrez e o espaço acima da escada.", Inverted, draw);
 
             if (AreaShapes.HasSlants(shape))
                 PlaceFlag(flow, "Cantos lisos", "Corta os cantos dos blocos. Escadas viram rampas.", SmoothCorners,
@@ -1049,7 +1059,13 @@ namespace TranscendPlugins
             var flipped = Gui.Switch(toggle, "area." + setting.Name, setting) || Gui.Click(place);
 
             if (Gui.Hover(place)) Gui.Tooltip(tip);
-            if (flipped) clicked.Enqueue(() => setting.Value = !setting.Value);
+            // Some of them change which blocks are marked, such as Invertido, so the marked area is made again.
+            if (flipped)
+                clicked.Enqueue(() =>
+                {
+                    setting.Value = !setting.Value;
+                    Remake();
+                });
         }
 
         private int PlaceStatus(int left, int right, int y, bool draw)
