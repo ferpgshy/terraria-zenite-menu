@@ -76,7 +76,7 @@ namespace TranscendPlugins.Shared.UI.Game
             layout.Bag = new Rectangle(left + EquipWidth + BuilderGap, Margin, panel, bagHeight);
             layout.Chest = new Rectangle(layout.Bag.Right + Margin, Margin, panel, bagHeight);
             layout.Craft = new Rectangle(layout.Bag.X, layout.Bag.Bottom + 14, panel, height - Margin - (layout.Bag.Bottom + 14));
-            var chestOpen = Main.LocalPlayer.chest != -1;
+            var chestOpen = Main.LocalPlayer.chest != -1 || Main.npcShop > 0;
             var detailTop = chestOpen ? layout.Chest.Bottom + 14 : Margin;
             layout.Detail = new Rectangle(layout.Chest.X, detailTop, panel, height - 50 - detailTop);
             return layout.Craft.Height >= 250;
@@ -90,10 +90,9 @@ namespace TranscendPlugins.Shared.UI.Game
             if (!Main.playerInventory || classic || Main.gameMenu) return false;
             var player = Main.LocalPlayer;
             if (player == null || player.dead || player.ghost) return false;
-            if (Main.InReforgeMenu || Main.npcShop != 0 || Main.editChest) return false;
+            if (Main.InReforgeMenu || Main.editChest) return false;
             if ((Main.CreativeMenu != null && Main.CreativeMenu.Enabled) || player.tileEntityAnchor.InUse) return false;
             if (PlayerInput.UsingGamepad || PlayerInput.SteamDeckIsUsed || Main.inFancyUI || Main.ingameOptionsWindow) return false;
-            if (TrashPicker.IsActive) return false;
             if (player.chest != -1 && Chest(player) == null) return false;
 
             Layout layout;
@@ -246,9 +245,13 @@ namespace TranscendPlugins.Shared.UI.Game
 
             Paint.Rect(new Rectangle(0, 0, Main.screenWidth, Main.screenHeight), new Color(10, 6, 22) * 0.62f);
 
+            // A shop stays open only while its resident is being talked to, as in the game.
+            if (Main.npcShop > 0 && player.talkNPC == -1) Main.SetNPCShopIndex(0);
+
             Equipment(layout, player);
             Bag(layout, player);
-            if (player.chest != -1) ChestPanel(layout, player);
+            if (Main.npcShop > 0) ShopPanel(layout, player);
+            else if (player.chest != -1) ChestPanel(layout, player);
             Crafting(layout, player);
             Details(layout);
 
@@ -256,7 +259,7 @@ namespace TranscendPlugins.Shared.UI.Game
             Paint.Take(layout.Bag);
             Paint.Take(layout.Craft);
             Paint.Take(layout.Detail);
-            if (player.chest != -1) Paint.Take(layout.Chest);
+            if (player.chest != -1 || Main.npcShop > 0) Paint.Take(layout.Chest);
 
             Loader_DrawInventory();
         }
@@ -680,14 +683,35 @@ namespace TranscendPlugins.Shared.UI.Game
                 var area = new Rectangle(x0 + column * (s + Gap), y0 + row * (s + Gap) + (row > 0 ? 14 : 0), s, s);
                 if (player.inventoryChestStack[i] && player.inventory[i].IsAir) player.inventoryChestStack[i] = false;
                 var chosen = i == player.selectedItem && i < 10;
+                var item = player.inventory[i];
                 if (Paint.Over(area))
                 {
                     player.mouseInterface = true;
-                    ItemSlot.Handle(player.inventory, 0, i, !player.inventoryChestStack[i]);
-                    detail = player.inventory[i];
+                    detail = item;
+                    if (TrashPicker.IsActive)
+                    {
+                        // Marking for the automatic trash: a click marks the item, and nothing is picked up.
+                        if (!item.IsAir)
+                        {
+                            Main.instance.MouseText(TrashPicker.IsMarked(item.type) ? "Clique para tirar do lixo automático" : "Clique para pôr no lixo automático");
+                            if (Main.mouseLeft && Main.mouseLeftRelease)
+                            {
+                                Main.mouseLeftRelease = false;
+                                TrashPicker.Toggle(item.type);
+                            }
+                        }
+
+                        if (Main.mouseRight) Main.mouseRightRelease = false;
+                    }
+                    else ItemSlot.Handle(player.inventory, 0, i, !player.inventoryChestStack[i]);
                 }
 
-                Paint.Slot(area, player.inventory[i], chosen, row == 0 ? (i + 1) % 10 : -1, !Matches(player.inventory[i], query));
+                Paint.Slot(area, item, chosen, row == 0 ? (i + 1) % 10 : -1, !Matches(item, query));
+                if (TrashPicker.IsActive && !item.IsAir && TrashPicker.IsMarked(item.type))
+                {
+                    Paint.Box(area, new Color(230, 70, 70) * 0.28f, new Color(230, 70, 70), 8, 3);
+                    Paint.Small("X", area.Right - 14, area.Y + 3, new Color(255, 120, 120), 0.8f);
+                }
             }
 
             var line = y0 + s + 6;
@@ -791,6 +815,88 @@ namespace TranscendPlugins.Shared.UI.Game
             }
 
             if (maxRow > 0) Paint.TextRight("Role para ver mais", panel.Right - 20, panel.Bottom - 12, Paint.Dim, 0.62f);
+        }
+
+        #endregion
+
+        #region Shop
+
+        /// <summary>
+        /// The resident's shop in the chest's place: what they sell with its price under it, bought and sold through
+        /// the game's own shop slots, and how the resident's mood moves the prices.
+        /// </summary>
+        private static void ShopPanel(Layout layout, Player player)
+        {
+            var panel = layout.Chest;
+            var s = layout.Slot;
+            var shop = Main.instance.shop[Main.npcShop];
+            var npc = player.talkNPC >= 0 ? Main.npc[player.talkNPC] : null;
+            Paint.TitledPanel(panel, "Loja", npc == null ? null : npc.GivenOrTypeName);
+
+            var price = player.currentShoppingSettings.PriceAdjustment;
+            var mood = price <= 0.93f ? "Feliz" : price >= 1.07f ? "Triste" : "Normal";
+            var moodColor = mood == "Feliz" ? Paint.Good : mood == "Triste" ? Paint.Bad : new Color(240, 220, 120);
+            if (npc != null)
+            {
+                var head = TownNPCProfiles.GetHeadIndexSafe(npc);
+                if (head > 0 && head < TextureAssets.NpcHead.Length)
+                {
+                    var texture = TextureAssets.NpcHead[head].Value;
+                    Paint.Draw(texture, new Vector2(panel.X + 104, panel.Y + 30), null, Math.Min(1f, 30f / Math.Max(texture.Width, texture.Height)));
+                }
+            }
+
+            Paint.Text(mood + "  ·  preços " + (int) Math.Round(price * 100f) + "%", panel.X + 126, panel.Y + 31, moodColor, 0.72f);
+
+            var step = s + Gap + 16;
+            for (var i = 0; i < Math.Min(40, shop.item.Length); i++)
+            {
+                var area = new Rectangle(panel.X + 16 + i % 10 * (s + Gap), panel.Y + 66 + i / 10 * step, s, s);
+                Slot(shop.item, 15, i, area);
+                var item = shop.item[i];
+                if (item == null || item.IsAir) continue;
+
+                long sell, buy;
+                player.GetItemExpectedPrice(item, out sell, out buy);
+                Price(buy, area.X + 2, area.Bottom + 9);
+            }
+
+            var bottom = panel.Y + 66 + 4 * step;
+            Paint.Text("Para vender: Shift e clique num item da mochila, ou solte o item aqui na loja.", panel.X + 18, bottom + 6, Paint.Dim, 0.66f);
+            var close = new Rectangle(panel.Right - 16 - 180, panel.Bottom - 16 - 44, 180, 44);
+            if (Paint.Button(close, "Fechar loja", false, 0.85f))
+            {
+                Main.SetNPCShopIndex(0);
+                player.SetTalkNPC(-1);
+                Main.playerInventory = false;
+            }
+
+            long savings = 0;
+            for (var i = 50; i < 54; i++) savings += GameHud.Value(player.inventory[i]);
+            for (var i = 0; i < 50; i++) savings += GameHud.Value(player.inventory[i]);
+            Paint.Text("Suas moedas", panel.X + 18, close.Center.Y, Paint.Dim, 0.7f);
+            Price(savings, panel.X + 120, close.Center.Y, 0.78f);
+        }
+
+        /// <summary>
+        /// An amount in coins: the largest coin it has with how many, and the next one beside it.
+        /// </summary>
+        private static void Price(long copper, int x, int middle, float scale = 0.62f)
+        {
+            var parts = new[] { copper / 1000000, copper / 10000 % 100, copper / 100 % 100, copper % 100 };
+            var types = new[] { 74, 73, 72, 71 };
+            var shown = 0;
+            for (var i = 0; i < 4 && shown < 2; i++)
+            {
+                if (parts[i] <= 0) continue;
+                var coin = ContentSamples.ItemsByType[types[i]];
+                ItemSlot.DrawItemIcon(coin, 0, Main.spriteBatch, new Vector2(x + 6, middle), 1f, 14f, Color.White);
+                Paint.Text(parts[i].ToString(), x + 14, middle, Color.White, scale);
+                x += 20 + (int) Paint.Measure(parts[i].ToString(), scale).X;
+                shown++;
+            }
+
+            if (shown == 0) Paint.Text("grátis", x, middle, Paint.Dim, scale);
         }
 
         #endregion
@@ -997,6 +1103,12 @@ namespace TranscendPlugins.Shared.UI.Game
         private static void Details(Layout layout)
         {
             var panel = layout.Detail;
+            if (TrashPicker.IsActive)
+            {
+                TrashPanel(panel);
+                return;
+            }
+
             Paint.TitledPanel(panel, "Detalhes");
             var item = Main.mouseItem != null && !Main.mouseItem.IsAir ? Main.mouseItem : detail;
             if (item == null || item.IsAir)
@@ -1046,6 +1158,44 @@ namespace TranscendPlugins.Shared.UI.Game
         }
 
         #endregion
+
+        /// <summary>
+        /// Marking the automatic trash's list: what to do, how many are marked, and the buttons to finish.
+        /// </summary>
+        private static void TrashPanel(Rectangle panel)
+        {
+            var warn = new Color(230, 70, 70);
+            Paint.Box(panel, Paint.Back * 0.95f, warn, 14);
+            Paint.Fade(new Rectangle(panel.X + 16, panel.Y + 1, panel.Width - 32, 2), warn, Paint.Purple, true);
+            Paint.Title("Lixo automático", panel.X + 20, panel.Y + 30, 0.5f, new Color(255, 120, 120));
+            Paint.Rect(new Rectangle(panel.X + 16, panel.Y + 56, panel.Width - 32, 2), Paint.Line);
+
+            var y = panel.Y + 80;
+            var width = panel.Width - 40;
+            foreach (var line in new[]
+                     {
+                         "Clique nos itens da mochila para marcar ou desmarcar.",
+                         "O que estiver marcado vai direto para o lixo quando você pegar do chão.",
+                         "Ao confirmar, os marcados que já estão na mochila também vão para o lixo. A barra rápida e os favoritos ficam."
+                     })
+                y += Game.QuestLook.Paragraph(line, panel.X + 20, y, width, true, Paint.Soft, 0.8f) + 10;
+
+            var count = new Rectangle(panel.X + 20, y + 6, width, 56);
+            Paint.Box(count, new Color(60, 24, 34), warn, 12);
+            Paint.Text("Marcados", count.X + 16, count.Center.Y, Paint.Soft, 0.8f);
+            Paint.TextRight(TrashPicker.MarkedCount.ToString(), count.Right - 16, count.Center.Y, Color.White, 1.1f);
+
+            var buttons = panel.Bottom - 20 - 48;
+            var half = (width - 12) / 2;
+            if (Paint.Button(new Rectangle(panel.X + 20, buttons, half, 48), "Confirmar", true, 0.9f))
+            {
+                TrashPicker.Finish();
+                return;
+            }
+
+            if (Paint.Button(new Rectangle(panel.X + 32 + half, buttons, half, 48), "Cancelar", false, 0.9f)) TrashPicker.Stop(true);
+            Paint.TextCentered("Esc também cancela", panel.Center.X, buttons - 16, Paint.Dim, 0.66f);
+        }
 
         #region The game's own pieces, moved
 

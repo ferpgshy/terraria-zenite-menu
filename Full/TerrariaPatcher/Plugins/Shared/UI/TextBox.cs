@@ -122,6 +122,15 @@ namespace TranscendPlugins.Shared.UI
         {
             var hovered = Gui.Hover(area);
 
+            // Inside a world with the Zênite's game screens on, a rounded search field like theirs.
+            if (Gui.Zenite)
+            {
+                var shown = Hidden ? new string('•', Text.Length) : Text;
+                Game.Paint.SearchBox(area, shown, Placeholder, Focused && blinker < 20);
+                if (Focused && blinker >= 20) Game.Paint.Box(area, Color.Transparent, Game.Paint.Gold, area.Height / 2);
+                return;
+            }
+
             Gui.Fill(area, Gui.PanelBack);
             Gui.Border(area, Focused ? Gui.RowSelected : (hovered ? Gui.TextDim : Gui.Divider));
 

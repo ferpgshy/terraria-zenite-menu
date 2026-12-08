@@ -73,6 +73,22 @@ namespace TranscendPlugins.Shared.UI
         #region Using it
 
         /// <summary>
+        /// Inside a world with the Zênite's game screens on, every text is in the game's own lettering, as those
+        /// screens are.
+        /// </summary>
+        public static bool GameFont
+        {
+            get { return !Main.gameMenu && Game.GameHud.On; }
+        }
+
+        private bool lastGameFont;
+
+        private float GameScale
+        {
+            get { return size / GameFontSize; }
+        }
+
+        /// <summary>
         /// How tall a line is, from the top of its accents to the bottom of its tails.
         /// </summary>
         public int Height
@@ -80,6 +96,7 @@ namespace TranscendPlugins.Shared.UI
             get
             {
                 Prepare();
+                if (GameFont) return (int) Math.Ceiling(FontAssets.MouseText.Value.MeasureString("Ag").Y * GameScale * 0.86f);
                 return atlas == null ? size + 4 : (int) Math.Ceiling(lineHeight / zoom);
             }
         }
@@ -172,7 +189,7 @@ namespace TranscendPlugins.Shared.UI
 
         private bool Covers(string text)
         {
-            if (atlas == null) return false;
+            if (atlas == null || GameFont) return false;
 
             foreach (var character in text)
                 if (!glyphs.ContainsKey(character)) return false;
@@ -191,6 +208,13 @@ namespace TranscendPlugins.Shared.UI
         private void Prepare()
         {
             var wanted = Main.UIScale;
+
+            // The widths kept are for one lettering or the other.
+            if (lastGameFont != GameFont)
+            {
+                lastGameFont = GameFont;
+                widths.Clear();
+            }
 
             if (atlas != null && !atlas.IsDisposed && zoom == wanted) return;
             if (failed && zoom == wanted) return;

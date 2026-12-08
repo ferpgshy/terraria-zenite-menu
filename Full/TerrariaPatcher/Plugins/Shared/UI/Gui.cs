@@ -350,6 +350,12 @@ namespace TranscendPlugins.Shared.UI
         {
             const int step = 4;
 
+            if (Zenite)
+            {
+                Game.Paint.Box(area, new Color(28, 20, 52), new Color(60, 46, 100), 14);
+                return;
+            }
+
             for (var row = 0; row < 2; row++)
             {
                 var cut = (2 - row) * step;
@@ -381,6 +387,12 @@ namespace TranscendPlugins.Shared.UI
         /// </summary>
         public static void Tick(Rectangle area, bool on)
         {
+            if (Zenite)
+            {
+                Game.Paint.Box(area, on ? Game.Paint.Purple : Game.Paint.Field, on ? Game.Paint.Gold : new Color(80, 62, 136), 6);
+                return;
+            }
+
             Fill(area, PanelInner);
             Border(area, on ? RowSelected : Divider, 2);
 
@@ -394,10 +406,28 @@ namespace TranscendPlugins.Shared.UI
         /// <summary>
         /// A labelled box that reports whether it was clicked. A disabled button is drawn dimmed and cannot be.
         /// </summary>
+        /// <summary>
+        /// Inside a world with the Zênite's game screens on, the menu's controls take their look: rounded, purple and
+        /// gold.
+        /// </summary>
+        public static bool Zenite
+        {
+            get { return Lettering.GameFont; }
+        }
+
         public static bool Button(Rectangle area, string label, bool enabled = true)
         {
             var hovered = enabled && Hover(area);
             var look = Theme.Now;
+
+            if (Zenite)
+            {
+                var radius = Math.Min(10, area.Height / 2);
+                Game.Paint.Box(area, hovered ? Game.Paint.Raised : enabled ? Game.Paint.Back2 : new Color(28, 20, 52),
+                    hovered ? Game.Paint.Gold : enabled ? new Color(80, 62, 136) : new Color(50, 38, 88), radius);
+                TextCentered(Fit(label, area.Width - 14), area, enabled ? TextNormal : TextDim);
+                return enabled && Click(area);
+            }
 
             // Gold over the night sky in the Full, and plain wood in the Light.
             Fill(area, hovered ? RowHover : (enabled ? look.Button : PanelInner));
@@ -439,6 +469,23 @@ namespace TranscendPlugins.Shared.UI
                 track = Faded(track);
                 rim = Faded(rim);
                 handle = Faded(handle);
+            }
+
+            if (Zenite)
+            {
+                var back = Color.Lerp(new Color(40, 30, 66), Game.Paint.Purple, at);
+                var line = hovered || at > 0.5f ? Game.Paint.Gold : new Color(80, 64, 130);
+                if (!enabled)
+                {
+                    back = Faded(back);
+                    line = Faded(line);
+                }
+
+                Game.Paint.Box(area, back, line, area.Height / 2);
+                var size = area.Height - 8;
+                var dot = new Rectangle(area.X + 4 + (int) Math.Round((area.Width - 8 - size) * at), area.Y + 4, size, size);
+                Main.spriteBatch.Draw(Game.Paint.Dot, dot, enabled ? Color.Lerp(new Color(150, 140, 190), new Color(255, 240, 200), at) : Faded(TextDim));
+                return enabled && Click(area);
             }
 
             Fill(area, track);
@@ -496,9 +543,25 @@ namespace TranscendPlugins.Shared.UI
             var thumb = new Rectangle(area.X + (int) Math.Round(travel * position), area.Y, thumbWidth, area.Height);
             var bar = new Rectangle(area.X, area.Y + (area.Height - 6) / 2, area.Width, 6);
 
-            Fill(bar, RowHover);
-            Fill(new Rectangle(bar.X, bar.Y, thumb.X - bar.X, bar.Height), enabled ? RowSelected : Faded(RowSelected));
-            Fill(thumb, enabled ? (hovered ? TextGood : TextNormal) : Faded(TextDim));
+            if (Zenite)
+            {
+                var groove = new Rectangle(area.X, area.Y + (area.Height - 10) / 2, area.Width, 10);
+                Game.Paint.Box(groove, new Color(16, 10, 30), new Color(60, 46, 100), 5);
+                var fill = thumb.Center.X - groove.X;
+                if (fill > 4)
+                    Game.Paint.FadeBox(new Rectangle(groove.X + 2, groove.Y + 2, fill - 2, groove.Height - 4), new Color(150, 90, 230),
+                        enabled ? Game.Paint.Gold : Faded(Game.Paint.Gold), true, 3);
+                var knob = new Rectangle(thumb.Center.X - area.Height / 2 - 2, area.Y - 2, area.Height + 4, area.Height + 4);
+                Main.spriteBatch.Draw(Game.Paint.Dot, knob, new Color(120, 80, 40));
+                Main.spriteBatch.Draw(Game.Paint.Dot, new Rectangle(knob.X + 2, knob.Y + 2, knob.Width - 4, knob.Height - 4),
+                    enabled ? (hovered ? Color.White : new Color(255, 240, 200)) : Faded(TextDim));
+            }
+            else
+            {
+                Fill(bar, RowHover);
+                Fill(new Rectangle(bar.X, bar.Y, thumb.X - bar.X, bar.Height), enabled ? RowSelected : Faded(RowSelected));
+                Fill(thumb, enabled ? (hovered ? TextGood : TextNormal) : Faded(TextDim));
+            }
 
             if (!mine || Main.mouseLeft) return false;
 
@@ -588,9 +651,18 @@ namespace TranscendPlugins.Shared.UI
                 var on = i == selected;
                 var hovered = Hover(chip);
 
-                Fill(chip, on ? RowSelected : (hovered ? RowHover : PanelInner));
-                Border(chip, on || hovered ? RowSelected : Divider);
-                TextCentered(labels[i], chip, on ? TextOnSelected : TextNormal);
+                if (Zenite)
+                {
+                    Game.Paint.Box(chip, on ? new Color(70, 46, 120) : hovered ? Game.Paint.Raised : Game.Paint.Back2,
+                        on ? Game.Paint.Gold : hovered ? Game.Paint.Edge : Game.Paint.EdgeSoft, chip.Height / 2);
+                    TextCentered(labels[i], chip, on || hovered ? Color.White : Game.Paint.Soft);
+                }
+                else
+                {
+                    Fill(chip, on ? RowSelected : (hovered ? RowHover : PanelInner));
+                    Border(chip, on || hovered ? RowSelected : Divider);
+                    TextCentered(labels[i], chip, on ? TextOnSelected : TextNormal);
+                }
 
                 if (Click(chip)) clicked = i;
 

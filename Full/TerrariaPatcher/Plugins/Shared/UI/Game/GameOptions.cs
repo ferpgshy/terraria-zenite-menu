@@ -79,8 +79,24 @@ namespace TranscendPlugins.Shared.UI.Game
             return Main.ingameOptionsWindow && !classic;
         }
 
+        /// <summary>
+        /// Set when Controles or Conquistas is opened from here: leaving it comes back to the settings, where the
+        /// game's own would drop the player in the inventory.
+        /// </summary>
+        private static bool comeBack;
+
         public static void Update()
         {
+            if (comeBack && !Main.inFancyUI)
+            {
+                comeBack = false;
+                if (!Main.gameMenu && GameScreensSettings.Options)
+                {
+                    IngameOptions.Open();
+                    Main.playerInventory = false;
+                }
+            }
+
             if (!Main.ingameOptionsWindow)
             {
                 classic = false;
@@ -280,16 +296,18 @@ namespace TranscendPlugins.Shared.UI.Game
                 {
                     Name = "Controles", Icon = 3229, Rows = new Row[0], Open = () =>
                     {
-                        IngameOptions.Close();
+                        IngameOptions.Close(true);
                         IngameFancyUI.OpenKeybinds();
+                        comeBack = true;
                     }
                 },
                 new Category
                 {
                     Name = "Conquistas", Icon = 149, Rows = new Row[0], Open = () =>
                     {
-                        IngameOptions.Close();
+                        IngameOptions.Close(true);
                         IngameFancyUI.OpenAchievements();
+                        comeBack = true;
                     }
                 },
             };
@@ -439,6 +457,7 @@ namespace TranscendPlugins.Shared.UI.Game
             if (Paint.Button(close, "X", false, 0.9f)) IngameOptions.Close();
 
             var zenite = new Rectangle(close.X - 10 - 170, window.Y + 22, 170, 40);
+
             if (Paint.Button(zenite, "Menu Zênite", false, 0.8f))
             {
                 IngameOptions.Close(true);

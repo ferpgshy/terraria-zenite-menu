@@ -99,6 +99,9 @@ namespace TranscendPlugins
                 }
             }
 
+            Replace(layers, "Vanilla: NPC / Sign Dialog", () => GameScreensSettings.Hud && !GameChat.Broken && GameChat.Wanted(),
+                GameChat.Draw, () => GameChat.Broken = true, true);
+
             // The game's settings window stops every layer after it, and so does the Zênite's.
             Replace(layers, "Vanilla: Ingame Options", () => GameScreensSettings.Options && GameOptions.Wanted(),
                 GameOptions.Draw, () => GameOptions.Broken = true, false);

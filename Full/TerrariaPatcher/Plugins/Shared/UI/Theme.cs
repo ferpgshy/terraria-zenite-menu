@@ -166,6 +166,8 @@ namespace TranscendPlugins.Shared.UI
             new Theme("estelar", "Estelar", 0x6fb6ff, 0xc4e2ff, 0x001d33, Divine)
         };
 
+#endif
+
         /// <summary>
         /// The four celestial pillars: Solar, Vortex, Nebula and Stardust.
         /// </summary>
@@ -173,7 +175,17 @@ namespace TranscendPlugins.Shared.UI
         {
             new Color(255, 122, 26), new Color(47, 214, 195), new Color(255, 90, 209), new Color(111, 182, 255)
         };
-#endif
+
+        /// <summary>
+        /// The look of the Zênite's game screens: dark purple, gold and purple. Used in a world while they are on,
+        /// in both editions.
+        /// </summary>
+        private static readonly Theme Zenite = new Theme("zenite", "Zênite", 0x7854c8, 0xffce48, 0xffffff,
+            new[]
+            {
+                0x16102a, 0x120c22, 0x1c1434, 0x34265c, 0x3c2c68, 0xffffff, 0x968cbe, 0xffce48, 0x5c4296, 0x0e0a1c,
+                0x22183e, 0x503e88
+            });
 
         private static Theme now;
 
@@ -181,6 +193,7 @@ namespace TranscendPlugins.Shared.UI
         {
             get
             {
+                if (Lettering.GameFont) return Zenite;
                 if (now != null) return now;
 
                 var saved = MenuStore.Read("Menu", "Cor", All[0].Id);

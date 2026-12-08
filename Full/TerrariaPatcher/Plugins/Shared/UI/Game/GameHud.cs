@@ -432,6 +432,8 @@ namespace TranscendPlugins.Shared.UI.Game
                 Paint.TextRight(Main.dayTime ? "Dia" : "Noite", header.Right - 12, header.Y + 34, Paint.Dim, 0.62f);
                 Paint.Tag(Main.dayTime ? 4 : 5, 2, new Vector2(header.Right - 80, header.Center.Y), 0.8f);
 
+                ZoomButtons(map);
+
                 RightTop = frame.Bottom + 12;
                 RightLeft = frame.X;
                 RightWidth = frame.Width;
@@ -444,6 +446,29 @@ namespace TranscendPlugins.Shared.UI.Game
                 var top = -32 + (minimap ? 261 : 0) + 74 + 48;
                 var line = Main.screenHeight < 650 ? 20 : 22;
                 RightTop = Math.Max(RightTop, top + count * line + 30);
+            }
+        }
+
+        /// <summary>
+        /// The minimap's zoom, which the game draws as part of the frame the Zênite hides: closer and farther while
+        /// held, as the game's own buttons do, and back to normal.
+        /// </summary>
+        private static void ZoomButtons(Rectangle map)
+        {
+            var labels = new[] { "+", "–", "1x" };
+            for (var i = 0; i < 3; i++)
+            {
+                var button = new Rectangle(map.Right - 32, map.Y + 8 + i * 30, 26, 26);
+                var hot = Paint.Over(button);
+                Paint.Box(button, hot ? Paint.Raised : Paint.Back * 0.85f, hot ? Paint.Gold : Paint.Edge, 8);
+                Paint.TextCentered(labels[i], button.Center.X, button.Center.Y, Color.White, i < 2 ? 0.85f : 0.6f);
+                if (!hot) continue;
+
+                Main.LocalPlayer.mouseInterface = true;
+                if (!Main.mouseLeft) continue;
+                if (i == 0) Main.mapMinimapScale = Math.Min(3f, Main.mapMinimapScale * 1.025f);
+                else if (i == 1) Main.mapMinimapScale = Math.Max(0.2f, Main.mapMinimapScale * 0.975f);
+                else Main.mapMinimapScale = 1.05f;
             }
         }
 

@@ -6,6 +6,7 @@ using Microsoft.Xna.Framework;
 using PluginLoader;
 using Terraria;
 using Terraria.GameInput;
+using TranscendPlugins.Shared.UI.Game;
 
 namespace TranscendPlugins.Shared.UI
 {
@@ -68,8 +69,8 @@ namespace TranscendPlugins.Shared.UI
             PlayerInput.WritingText = true;
             Main.instance.HandleIME();
 
-            var width = Math.Min(FullWidth, Main.screenWidth - ScreenMargin * 2);
-            var height = Math.Min(FullHeight, Main.screenHeight - ScreenMargin * 2);
+            var width = Math.Min(Gui.Zenite ? ZeniteWidth : FullWidth, Main.screenWidth - ScreenMargin * 2);
+            var height = Math.Min(Gui.Zenite ? ZeniteHeight : FullHeight, Main.screenHeight - ScreenMargin * 2);
 
             // An old version shows only the window to update.
             if (ModUpdate.IsOutdated)
@@ -82,7 +83,8 @@ namespace TranscendPlugins.Shared.UI
 
             Gui.BeginFrame();
 
-            DrawFrame(window);
+            if (Gui.Zenite) DrawZeniteFrame(window);
+            else DrawFrame(window);
 
             // Anywhere inside the menu belongs to it, so a click that misses a control still does not reach the
             // world behind it.
@@ -106,8 +108,13 @@ namespace TranscendPlugins.Shared.UI
                 return;
             }
 
+            if (Gui.Zenite) DrawZenitePage();
+            else
+            {
             pageArea = window;
             DrawLightPage();
+            }
+
             if (IsOpen) DrawMessage();
 
             Gui.EndFrame();
@@ -202,7 +209,7 @@ namespace TranscendPlugins.Shared.UI
 
             // The tabs, with the search at the end of the row, over a plank.
             var row = top.Bottom + 10;
-            var searchWidth = Math.Min(260, width / 4);
+            var searchWidth = Math.Min(260, Math.Max(150, width / 5));
             search.Draw(new Rectangle(top.Right - searchWidth, row + (TabHeight - Gui.RowHeight - 2) / 2, searchWidth,
                 Gui.RowHeight + 2));
 
@@ -217,7 +224,10 @@ namespace TranscendPlugins.Shared.UI
 
         private void DrawTopTabs(Rectangle area)
         {
-            const int gap = 6, side = 16, icon = 20, iconGap = 8, countGap = 8;
+            const int gap = 6, icon = 20, iconGap = 8, countGap = 8;
+            var side = 16;
+            var showCounts = true;
+            var font = Lettering.Name;
 
             var ids = new List<string> { FavoritesTab };
             var names = new List<string> { "Favoritos" };
@@ -234,16 +244,27 @@ namespace TranscendPlugins.Shared.UI
 
             var widths = new float[ids.Count];
             var total = 0f;
+            var room = area.Width - gap * (ids.Count - 1);
 
-            for (var i = 0; i < ids.Count; i++)
+            // Before any name is cut, the tabs try to fit whole: less room around each, then without the counts,
+            // then in the smaller lettering.
+            for (var attempt = 0; attempt < 4; attempt++)
             {
-                widths[i] = (float) Math.Ceiling(side * 2 + icon + iconGap + Lettering.Name.Measure(names[i]) +
-                                                 (counts[i] > 0 ? countGap + Lettering.Small.Measure(counts[i].ToString()) : 0));
-                total += widths[i];
+                side = attempt == 0 ? 16 : 8;
+                showCounts = attempt < 2;
+                font = attempt < 3 ? Lettering.Name : Lettering.Small;
+                total = 0f;
+                for (var i = 0; i < ids.Count; i++)
+                {
+                    widths[i] = (float) Math.Ceiling(side * 2 + icon + iconGap + font.Measure(names[i]) +
+                                                     (showCounts && counts[i] > 0 ? countGap + Lettering.Small.Measure(counts[i].ToString()) : 0));
+                    total += widths[i];
+                }
+
+                if (total <= room) break;
             }
 
-            // On a small screen every tab gives up the same share, and long names are cut.
-            var room = area.Width - gap * (ids.Count - 1);
+            // On a very small screen every tab gives up the same share, and long names are cut.
             var shrink = total > room ? room / total : 1f;
 
             var tabX = (float) area.X;
@@ -269,16 +290,16 @@ namespace TranscendPlugins.Shared.UI
 
                 PixelIcons.Draw(icons[i], new Rectangle(sign.X + side, sign.Y, icon, sign.Height), 2, color);
 
-                var countText = counts[i] > 0 ? counts[i].ToString() : "";
+                var countText = showCounts && counts[i] > 0 ? counts[i].ToString() : "";
                 var countWidth = countText.Length > 0 ? countGap + (int) Lettering.Small.Measure(countText) : 0;
                 var nameX = sign.X + side + icon + iconGap;
                 // Only cut when the tabs had to give up room: otherwise each one was made to fit its whole name.
-                var name = shrink < 1f ? Gui.Fit(names[i], sign.Right - side - countWidth - nameX, Lettering.Name) : names[i];
+                var name = shrink < 1f ? Gui.Fit(names[i], sign.Right - side - countWidth - nameX, font) : names[i];
 
-                Lettering.Name.DrawOutlined(name, nameX, sign.Y + (sign.Height - Lettering.Name.Height) / 2f, color);
+                font.DrawOutlined(name, nameX, sign.Y + (sign.Height - font.Height) / 2f, color);
 
                 if (countText.Length > 0)
-                    Lettering.Small.Draw(countText, nameX + Lettering.Name.Measure(name) + countGap,
+                    Lettering.Small.Draw(countText, nameX + font.Measure(name) + countGap,
                         sign.Y + (sign.Height - Lettering.Small.Height) / 2f, Colors.Soft);
 
                 if (Gui.Click(sign)) GoTo(ids[i]);
@@ -848,8 +869,14 @@ namespace TranscendPlugins.Shared.UI
 
             var conflicted = !waiting && hotkey != null && (Loader.HasConflicts(hotkey) || Loader.HasGameConflicts(hotkey));
 
-            Gui.Fill(area, waiting ? Colors.Accent : Colors.Tab);
-            Gui.Border(area, waiting || hovered ? Colors.Soft : (conflicted ? Gui.TextWarn : Colors.ButtonRim));
+            if (Gui.Zenite)
+                Paint.Box(area, waiting ? Paint.Purple : Paint.Field,
+                    waiting || hovered ? Paint.Gold : (conflicted ? Gui.TextWarn : new Color(80, 62, 136)), 8);
+            else
+            {
+                Gui.Fill(area, waiting ? Colors.Accent : Colors.Tab);
+                Gui.Border(area, waiting || hovered ? Colors.Soft : (conflicted ? Gui.TextWarn : Colors.ButtonRim));
+            }
             Gui.TextCentered(label, area, waiting ? Colors.OnAccent : (hovered ? Colors.Text : Colors.Soft), Lettering.Small);
 
             if (hovered)
@@ -886,8 +913,13 @@ namespace TranscendPlugins.Shared.UI
             var blocked = feature.Blocked;
             var hovered = Gui.Hover(area);
 
-            Gui.Fill(area, Colors.Control);
-            Gui.Border(area, on || (hovered && blocked == null) ? Colors.Accent : Colors.Line);
+            if (Gui.Zenite)
+                Paint.Box(area, hovered ? Paint.Raised : new Color(34, 26, 62), on || (hovered && blocked == null) ? Paint.Gold : new Color(60, 46, 100), 10);
+            else
+            {
+                Gui.Fill(area, Colors.Control);
+                Gui.Border(area, on || (hovered && blocked == null) ? Colors.Accent : Colors.Line);
+            }
 
             var toggle = new Rectangle(area.Right - SmallSwitchWidth - 8, area.Y + (area.Height - SmallSwitchHeight) / 2,
                 SmallSwitchWidth, SmallSwitchHeight);

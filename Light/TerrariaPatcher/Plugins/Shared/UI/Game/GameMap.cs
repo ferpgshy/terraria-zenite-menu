@@ -53,13 +53,40 @@ namespace TranscendPlugins.Shared.UI.Game
 
         private static bool showMarkers = true, playerNames = true, residentNames;
 
+        /// <summary>
+        /// The marker whose name is being typed, and the box it is typed in.
+        /// </summary>
+        private static Marker renaming;
+
+        private static readonly TextBox renameBox = new TextBox
+        {
+            Committed = text =>
+            {
+                var name = (text ?? "").Trim();
+                if (renaming != null && name.Length > 0)
+                {
+                    renaming.Name = name.Length > 24 ? name.Substring(0, 24) : name;
+                    SaveMarkers();
+                }
+
+                renaming = null;
+            },
+            Cancelled = () => renaming = null
+        };
+
         public static void Update()
         {
             if (!Main.mapFullscreen)
             {
                 explored = -1f;
                 hoveredMarker = -1;
+                if (renaming != null)
+                {
+                    if (renameBox.Focused) TextBox.Unfocus();
+                    renaming = null;
+                }
             }
+            else if (renaming != null && renameBox.Focused) TextBox.UpdateFocused();
         }
 
         #region Markers
@@ -159,7 +186,7 @@ namespace TranscendPlugins.Shared.UI.Game
         {
             var area = cardArea;
             area.Inflate(14, 14);
-            var keep = cardMarker >= 0 && cardMarker < Markers().Count && showMarkers && Paint.Over(area);
+            var keep = cardMarker >= 0 && cardMarker < Markers().Count && showMarkers && (Paint.Over(area) || renaming == Markers()[cardMarker]);
             hoveredMarker = keep ? cardMarker : -1;
             if (playerNames)
                 for (var i = 0; i < Main.maxPlayers; i++)
@@ -210,13 +237,40 @@ namespace TranscendPlugins.Shared.UI.Game
 
             var hovered = list[hoveredMarker];
             var spot = OnScreen(hovered.X + 0.5f, hovered.Y + 0.5f);
-            var card = new Rectangle((int) spot.X + 16, (int) spot.Y - 100, 260, 96);
+            var card = new Rectangle((int) spot.X + 16, (int) spot.Y - 100, 360, 96);
             cardArea = Rectangle.Union(card, new Rectangle((int) spot.X - 17, (int) spot.Y - 44, 34, 44));
             Paint.Box(card, Paint.Back * 0.96f, MarkerColors[hovered.Color % MarkerColors.Length], 14);
-            Paint.Text(hovered.Name, card.X + 16, card.Y + 22, Color.White, 0.9f);
-            Paint.Text(Distance(hovered.X, hovered.Y), card.X + 16, card.Y + 44, Paint.Dim, 0.68f);
-            var colorButton = new Rectangle(card.X + 16, card.Bottom - 40, 110, 30);
-            var delete = new Rectangle(card.X + 134, card.Bottom - 40, 110, 30);
+            Paint.Take(card);
+
+            if (renaming == hovered)
+            {
+                // The name being typed: Enter keeps it, Esc puts the old one back.
+                var field = new Rectangle(card.X + 12, card.Y + 8, card.Width - 24, 30);
+                Paint.Box(field, Paint.Field, Paint.Gold, 10);
+                var caret = Main.GlobalTimeWrappedHourly % 1f < 0.5f ? "|" : "";
+                Paint.Text(Paint.Fit(renameBox.Text, field.Width - 24, 0.85f) + caret, field.X + 10, field.Center.Y, Color.White, 0.85f);
+                Paint.Text("Enter salva  ·  Esc cancela", card.X + 16, card.Y + 50, Paint.Dim, 0.66f);
+            }
+            else
+            {
+                Paint.Text(hovered.Name, card.X + 16, card.Y + 22, Color.White, 0.9f);
+                Paint.Text(Distance(hovered.X, hovered.Y), card.X + 16, card.Y + 44, Paint.Dim, 0.68f);
+            }
+
+            var rename = new Rectangle(card.X + 16, card.Bottom - 40, 104, 30);
+            var colorButton = new Rectangle(card.X + 128, card.Bottom - 40, 104, 30);
+            var delete = new Rectangle(card.X + 240, card.Bottom - 40, 104, 30);
+            if (Paint.Button(rename, renaming == hovered ? "Salvar" : "Renomear", renaming == hovered, 0.7f))
+            {
+                if (renaming == hovered) TextBox.Unfocus();
+                else
+                {
+                    renaming = hovered;
+                    renameBox.Text = hovered.Name;
+                    renameBox.Focus();
+                }
+            }
+
             if (Paint.Button(colorButton, "Trocar cor", false, 0.7f))
             {
                 hovered.Color = (hovered.Color + 1) % MarkerColors.Length;

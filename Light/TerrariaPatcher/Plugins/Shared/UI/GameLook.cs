@@ -42,8 +42,40 @@ namespace TranscendPlugins.Shared.UI
         /// <summary>
         /// A panel the way the game's UIPanel draws one: corners, edges and middle cut from its two pictures.
         /// </summary>
+        /// <summary>
+        /// Inside a world with the Zênite's game screens on, the windows that draw with these pieces (Pilha Rápida,
+        /// base protection, chest picking, the trash marking) take the look of those screens. The title screens keep
+        /// their own.
+        /// </summary>
+        private static bool Zenite
+        {
+            get { return !Main.gameMenu && Game.GameHud.On; }
+        }
+
+        private static Color ZeniteBack(Color back)
+        {
+            var share = back.A / 255f;
+            var light = (back.R + back.G + back.B) / 3f / Math.Max(share, 0.01f);
+            var color = light < 70 ? Game.Paint.Back : light < 120 ? Game.Paint.Back2 : Game.Paint.Raised;
+            return color * Math.Max(share, 0.85f);
+        }
+
+        private static Color ZeniteEdge(Color edge)
+        {
+            if (edge == Gold) return Game.Paint.Gold;
+            if (edge == Edge) return Game.Paint.EdgeSoft;
+            if (edge == Soft) return Game.Paint.Edge;
+            return edge;
+        }
+
         public static void Panel(Rectangle area, Color back, Color edge)
         {
+            if (Zenite)
+            {
+                Game.Paint.Box(area, ZeniteBack(back), ZeniteEdge(edge), Math.Min(12, Math.Min(area.Width, area.Height) / 2));
+                return;
+            }
+
             if (background == null) background = Main.Assets.Request<Texture2D>("Images/UI/PanelBackground", AssetRequestMode.ImmediateLoad);
             if (border == null) border = Main.Assets.Request<Texture2D>("Images/UI/PanelBorder", AssetRequestMode.ImmediateLoad);
 
@@ -84,6 +116,14 @@ namespace TranscendPlugins.Shared.UI
         {
             var hovered = enabled && Gui.Hover(area);
 
+            if (Zenite)
+            {
+                Game.Paint.Box(area, chosen ? new Color(70, 46, 120) : hovered ? Game.Paint.Raised : Game.Paint.Back2,
+                    chosen ? Game.Paint.Gold : hovered ? Game.Paint.Edge : new Color(80, 62, 136), Math.Min(10, area.Height / 2));
+                Game.Paint.TextCentered(label, area.Center.X, area.Center.Y, !enabled ? Gray : Color.White, scale);
+                return enabled && Gui.Click(area);
+            }
+
             Panel(area, chosen || hovered ? Hot : Card, chosen ? Gold : hovered ? Soft : Edge);
 
             var color = !enabled ? Gray : chosen ? Gold : Color.White;
@@ -103,6 +143,12 @@ namespace TranscendPlugins.Shared.UI
         /// </summary>
         public static void Progress(Rectangle area, float done)
         {
+            if (Zenite)
+            {
+                Game.Paint.Bar(area, done, new Color(200, 140, 30), Game.Paint.Gold);
+                return;
+            }
+
             Panel(area, new Color(20, 25, 50) * 0.9f, Edge);
 
             var inside = new Rectangle(area.X + 4, area.Y + 4, area.Width - 8, area.Height - 8);
@@ -224,20 +270,24 @@ namespace TranscendPlugins.Shared.UI
                 shown[id] = item;
             }
 
-            var before = Main.inventoryScale;
-            Main.inventoryScale = scale;
-
-            try
-            {
-                ItemSlot.Draw(Main.spriteBatch, ref item, ItemSlot.Context.ChestItem, new Vector2(x, y));
-            }
-            finally
-            {
-                Main.inventoryScale = before;
-            }
-
             var size = SlotSize(scale);
             var area = new Rectangle(x, y, size, size);
+
+            if (Zenite) Game.Paint.Slot(area, item);
+            else
+            {
+                var before = Main.inventoryScale;
+                Main.inventoryScale = scale;
+
+                try
+                {
+                    ItemSlot.Draw(Main.spriteBatch, ref item, ItemSlot.Context.ChestItem, new Vector2(x, y));
+                }
+                finally
+                {
+                    Main.inventoryScale = before;
+                }
+            }
 
             if (!Gui.Hover(area)) return false;
 

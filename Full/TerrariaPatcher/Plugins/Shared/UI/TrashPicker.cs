@@ -30,6 +30,31 @@ namespace TranscendPlugins.Shared.UI
 
         public static bool IsActive { get; private set; }
 
+        public static bool IsMarked(int type)
+        {
+            return marked.Contains(type);
+        }
+
+        public static int MarkedCount
+        {
+            get { return marked.Count; }
+        }
+
+        /// <summary>
+        /// Marks an item, or takes it off, from the Zênite's inventory.
+        /// </summary>
+        public static void Toggle(int type)
+        {
+            if (type <= 0) return;
+            if (!marked.Remove(type)) marked.Add(type);
+            SoundEngine.PlaySound(SoundID.MenuTick);
+        }
+
+        public static void Finish()
+        {
+            Confirm();
+        }
+
         public static void Start()
         {
             marked.Clear();
@@ -148,6 +173,9 @@ namespace TranscendPlugins.Shared.UI
         /// </summary>
         public static void BeforeInventory()
         {
+            // The Zênite's inventory takes the marking clicks itself, on its own slots.
+            if (Game.GameInventory.Showing) return;
+
             if (!IsActive) return;
 
             if (Main.gameMenu || !Main.playerInventory || Main.LocalPlayer.chest != -1)
@@ -205,6 +233,9 @@ namespace TranscendPlugins.Shared.UI
 
             var player = Main.LocalPlayer;
             var warn = new Color(230, 70, 70);
+
+            // The Zênite's inventory shows the marks and the buttons in its own panels.
+            if (Game.GameInventory.Showing) return;
 
             for (var slot = 0; slot < Columns * Rows; slot++)
             {

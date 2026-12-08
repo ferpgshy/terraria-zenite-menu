@@ -1,5 +1,17 @@
 # O que mudou
 
+## 2.9.2: tudo no visual 2.0
+
+- **Menu Zênite** no visual novo, igual no Light e no Full: o ZÊNITE e as categorias na lateral, com a busca, Perfil e Desligar tudo, e as funções em cartões com chaves, teclas e controles deslizantes arredondados. As abas não cortam mais os nomes.
+- **Conversa com morador** nova: o rosto, o nome e o humor do morador, a fala inteira e um botão para cada coisa que dá para fazer com ele (Loja, Felicidade, Curar, missão do Pescador e as outras).
+- **Loja** dentro do inventário Zênite, no lugar do baú: os itens com o preço embaixo, o humor do morador nos preços e as suas moedas.
+- **Missões** no visual novo, com etiquetas de **Recompensa!** e **Feita** e os detalhes em seções.
+- **Lixo automático:** marcar os itens agora é dentro do inventário Zênite, com Confirmar e Cancelar no painel da direita.
+- **Pilha Rápida, proteção da base e escolha de baús** com a cara das telas novas.
+- **Minimapa:** os botões de aproximar, afastar e voltar ao normal voltaram, na moldura nova.
+- **Marcadores do mapa:** dá para trocar o nome, pelo botão **Renomear** no cartão do marcador.
+- Sair de **Controles** ou **Conquistas** volta para as configurações.
+
 ## 2.9.1: marcadores do mapa
 
 - O cartão de um marcador no mapa agora fica aberto enquanto o mouse vai do pino até os botões **Trocar cor** e **Apagar**. Antes ele sumia no caminho, e não dava para apagar.

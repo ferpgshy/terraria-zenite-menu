@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using Terraria;
 
@@ -49,6 +51,25 @@ namespace TranscendPlugins.Shared.UI
 
         public void Draw(Rectangle area, int wheelNotches)
         {
+            // With the Zênite's game screens on, the same window in their look.
+            if (Game.GameHud.On)
+            {
+                Main.spriteBatch.End();
+                Game.Paint.Begin();
+                try
+                {
+                    DrawZenite(area, wheelNotches);
+                }
+                finally
+                {
+                    if (Game.Paint.Clip.HasValue) Game.Paint.EndClip();
+                    Main.spriteBatch.End();
+                    Main.spriteBatch.Begin(SpriteSortMode.Deferred, null, null, null, null, null, Main.UIScaleMatrix);
+                }
+
+                return;
+            }
+
             GameLook.Panel(area, GameLook.Back, GameLook.Edge);
 
             var inside = new Rectangle(area.X + Inset, area.Y + Inset, area.Width - Inset * 2, area.Height - Inset * 2);
@@ -70,6 +91,279 @@ namespace TranscendPlugins.Shared.UI
             DrawList(list, wheelNotches);
             DrawDetails(details, wheelNotches);
         }
+
+        #region The Zênite's look
+
+        private void DrawZenite(Rectangle area, int wheelNotches)
+        {
+            Game.QuestLook.Window(area);
+
+            var all = QuestList.All.Where(QuestState.Shows).ToList();
+            Game.QuestLook.Header(area, all.Count(QuestState.IsReached), all.Count, QuestWindow.Close);
+
+            // The ways to show them, the box on the screen and the button for every reward.
+            var y = area.Y + 96;
+            var mode = Game.QuestLook.Modes(area.X + 24, y, QuestState.ModeNames, QuestState.Mode);
+            if (mode >= 0)
+            {
+                QuestState.Mode = mode;
+                group = AllGroups;
+            }
+
+            var right = area.Right - 24;
+            var toClaim = QuestState.ToClaim;
+            if (toClaim > 0)
+            {
+                var label = "Pegar todas  (" + toClaim + ")";
+                var width = (int) Game.Paint.Measure(label, 0.82f).X + 44;
+                right -= width;
+                if (Game.Paint.Button(new Rectangle(right, y, width, 40), label, true, 0.82f))
+                    Main.NewText("Missões: " + QuestState.ClaimAll() + " recompensas entregues. Veja aos seus pés.", 255, 231, 69);
+                right -= 20;
+            }
+
+            var toggle = new Rectangle(right - 56, y + 6, 56, 28);
+            if (Game.Paint.Toggle(toggle, QuestState.Tracker)) QuestState.Tracker = !QuestState.Tracker;
+            Game.Paint.TextRight("Quadro na tela", toggle.X - 10, y + 20, Game.Paint.Soft, 0.75f);
+            y += 54;
+
+            // The groups, as chips.
+            if (QuestState.Mode != QuestState.StoryOnly)
+            {
+                var names = new List<string> { AllGroups, QuestList.Story };
+                names.AddRange(QuestList.SideGroups);
+                var x = area.X + 24;
+                foreach (var name in names)
+                {
+                    var width = Game.Paint.ChipWidth(name, 0.72f, 13);
+                    if (x + width > area.Right - 24)
+                    {
+                        x = area.X + 24;
+                        y += 40;
+                    }
+
+                    if (Game.Paint.Chip(new Rectangle(x, y, width, 32), name, group == name, 0.72f)) group = name;
+                    x += width + 8;
+                }
+
+                y += 48;
+            }
+
+            Refresh();
+
+            var listWidth = Math.Max(320, Math.Min(480, area.Width * 38 / 100));
+            var list = new Rectangle(area.X + 20, y, listWidth, area.Bottom - 20 - y);
+            var details = new Rectangle(list.Right + 18, y, area.Right - 20 - (list.Right + 18), list.Height);
+
+            ZeniteList(list, wheelNotches);
+            ZeniteDetails(details, wheelNotches);
+        }
+
+        private void ZeniteList(Rectangle area, int wheelNotches)
+        {
+            Game.QuestLook.ListBack(area);
+            var visible = Game.QuestLook.RowsThatFit(area.Height);
+            var most = Math.Max(0, shown.Count - visible);
+            if (wheelNotches != 0 && Game.Paint.Over(area)) listTop -= Math.Sign(wheelNotches) * 2;
+            listTop = Math.Max(0, Math.Min(most, listTop));
+
+            if (shown.Count == 0) Game.Paint.TextCentered("Nenhuma missão aqui.", area.Center.X, area.Y + 40, Game.Paint.Dim, 0.85f);
+
+            var numbers = StoryNumbers();
+            for (var line = 0; line < visible && listTop + line < shown.Count; line++)
+            {
+                var index = shown[listTop + line];
+                var quest = QuestList.All[index];
+                string status;
+                Color statusColor, nameColor;
+                Status(quest, out status, out statusColor, out nameColor);
+
+                var name = quest.Title;
+                int number;
+                if (QuestState.Mode != QuestState.Free && numbers.TryGetValue(index, out number)) name = number + ". " + name;
+
+                var row = new Rectangle(area.X + 10, area.Y + 10 + line * 52, area.Width - 34, 46);
+                var claim = QuestState.CanClaim(quest) && QuestState.Rewards;
+                var done = QuestState.IsReached(quest) || QuestState.IsClaimed(quest);
+                var locked = !done && QuestState.WaitsFor(quest) != null;
+                if (Game.QuestLook.Row(row, quest, name, status, index == picked, claim, done, locked) && picked != index)
+                {
+                    picked = index;
+                    detailScroll = 0;
+                }
+            }
+
+            Game.QuestLook.Scrollbar(new Rectangle(area.Right - 18, area.Y + 10, 8, area.Height - 20), listTop, visible, shown.Count);
+        }
+
+        private void ZeniteDetails(Rectangle area, int wheelNotches)
+        {
+            Game.QuestLook.ListBack(area);
+            if (picked < 0) return;
+
+            var quest = QuestList.All[picked];
+            var buttons = new Rectangle(area.X + 24, area.Bottom - 76, area.Width - 48, 52);
+            var inside = new Rectangle(area.X + 24, area.Y + 20, area.Width - 48, buttons.Y - 12 - (area.Y + 20));
+
+            var most = Math.Max(0, ZenitePlace(quest, inside.X, 0, inside.Width, false) - inside.Height);
+            if (wheelNotches != 0 && Game.Paint.Over(inside)) detailScroll -= wheelNotches * WheelStep;
+            detailScroll = MathHelper.Clamp(detailScroll, 0, most);
+
+            Game.Paint.BeginClip(inside);
+            try
+            {
+                ZenitePlace(quest, inside.X, inside.Y - (int) detailScroll, inside.Width, true);
+            }
+            finally
+            {
+                Game.Paint.EndClip();
+            }
+
+            ZeniteButtons(quest, buttons);
+        }
+
+        private int ZenitePlace(Quest quest, int x, int y, int width, bool draw)
+        {
+            var top = y;
+            string status;
+            Color statusColor, nameColor;
+            Status(quest, out status, out statusColor, out nameColor);
+
+            if (draw)
+            {
+                var icon = new Rectangle(x, y + 4, 84, 84);
+                Game.Paint.Shine(icon, Game.Paint.Gold * 0.3f, 10);
+                Game.Paint.Box(icon, Game.Paint.Raised, Game.Paint.Gold, 14);
+                GameLook.Icon(quest.Icon, new Rectangle(icon.X + 14, icon.Y + 14, 56, 56));
+                Game.Paint.Title(Game.Paint.Fit(quest.Title, width - 110, 0.62f), x + 104, y + 30, 0.62f);
+
+                var cx = x + 104;
+                var labels = new List<string> { quest.Group };
+                var numbers = StoryNumbers();
+                int number;
+                if (numbers.TryGetValue(picked, out number)) labels.Add("Missão " + number + " de " + numbers.Count);
+                if (status.Length > 0) labels.Add(status);
+                foreach (var label in labels)
+                {
+                    var chip = new Rectangle(cx, y + 58, Game.Paint.ChipWidth(label, 0.68f, 12), 28);
+                    Game.Paint.Box(chip, Game.Paint.Back2, Game.Paint.EdgeSoft, 14);
+                    Game.Paint.TextCentered(label, chip.Center.X, chip.Center.Y, Game.Paint.Soft, 0.68f);
+                    cx = chip.Right + 8;
+                }
+            }
+
+            y += 108;
+            y += Game.QuestLook.Heading("Objetivo", x, y, width, draw);
+            y += Game.QuestLook.Paragraph(quest.Goal, x, y, width, draw, Color.White, 0.9f);
+
+            if (quest.Count != null && QuestState.InWorld)
+            {
+                var done = QuestState.Progress(quest);
+                y += 10;
+                if (draw)
+                {
+                    Game.Paint.Bar(new Rectangle(x, y, width - 120, 18), done / (float) Math.Max(1, quest.Target), new Color(200, 140, 30), Game.Paint.Gold);
+                    Game.Paint.TextRight(done + " de " + quest.Target, x + width, y + 9, Color.White, 0.8f);
+                }
+
+                y += 26;
+            }
+
+            var waits = QuestState.WaitsFor(quest);
+            if (waits != null)
+            {
+                y += 8;
+                y += Game.QuestLook.Paragraph("Na história, esta vem depois de: " + waits.Title + ".", x, y, width, draw, GameLook.Warn, 0.8f);
+            }
+
+            y += 16;
+            y += Game.QuestLook.Heading("Dica", x, y, width, draw);
+            var hintHeight = Game.QuestLook.Paragraph(quest.Hint, x + 18, 0, width - 36, false, Game.Paint.Soft, 0.8f) + 24;
+            if (draw)
+            {
+                Game.Paint.Box(new Rectangle(x, y, width, hintHeight), new Color(40, 30, 70), new Color(80, 62, 136), 12);
+                Game.QuestLook.Paragraph(quest.Hint, x + 18, y + 12, width - 36, true, Game.Paint.Soft, 0.8f);
+            }
+
+            y += hintHeight;
+
+            if (QuestState.Rewards && quest.Reward != null && quest.Reward.Length >= 2)
+            {
+                y += 16;
+                y += Game.QuestLook.Heading("Recompensa", x, y, width, draw);
+                var count = quest.Reward.Length / 2;
+                var size = 60;
+                var columns = Math.Max(1, (width + 8) / (size + 8));
+                for (var i = 0; i < count && draw; i++)
+                {
+                    var item = new Item();
+                    item.SetDefaults(quest.Reward[i * 2]);
+                    item.stack = quest.Reward[i * 2 + 1];
+                    var slot = new Rectangle(x + i % columns * (size + 8), y + i / columns * (size + 8), size, size);
+                    Game.Paint.Slot(slot, item);
+                    if (Game.Paint.Over(slot))
+                    {
+                        Main.LocalPlayer.mouseInterface = true;
+                        Main.HoverItem = item.Clone();
+                        Main.hoverItemName = item.Name;
+                    }
+
+                    if (Game.Paint.Clicked(slot))
+                    {
+                        QuestWindow.Close();
+                        GuideView.Instance.OpenRecipe(quest.Reward[i * 2]);
+                        Panel.Request(RecipeView.TabId);
+                    }
+
+                    if (count == 1)
+                    {
+                        Game.Paint.Text(item.Name, slot.Right + 16, slot.Y + 20, Game.Paint.Rarity(item), 0.85f);
+                        Game.Paint.Text(item.stack > 1 ? item.stack + " unidades" : "1 unidade", slot.Right + 16, slot.Y + 44, Game.Paint.Dim, 0.7f);
+                    }
+                }
+
+                y += (count + columns - 1) / columns * (size + 8);
+            }
+
+            return y - top + 8;
+        }
+
+        private static void ZeniteButtons(Quest quest, Rectangle area)
+        {
+            if (!QuestState.InWorld)
+            {
+                Game.Paint.Text("Entre num mundo para fazer as missões.", area.X, area.Center.Y, Game.Paint.Dim, 0.8f);
+                return;
+            }
+
+            var x = area.X;
+            if (!QuestState.Rewards)
+            {
+                if (QuestState.IsReached(quest)) Game.Paint.Text("Missão feita!", x, area.Center.Y, Game.Paint.Good, 0.9f);
+            }
+            else if (QuestState.IsClaimed(quest))
+            {
+                Game.Paint.Text("Recompensa já pega.", x, area.Center.Y, Game.Paint.Good, 0.85f);
+                x += (int) Game.Paint.Measure("Recompensa já pega.", 0.85f).X + 24;
+            }
+            else
+            {
+                var can = QuestState.CanClaim(quest);
+                if (Game.Paint.Button(new Rectangle(x, area.Y, 240, area.Height), "Pegar recompensa", can, 0.9f, can) && QuestState.Claim(quest))
+                    Main.NewText("Missões: recompensa entregue. Veja aos seus pés.", 255, 231, 69);
+                x += 254;
+            }
+
+            if (QuestState.IsReached(quest)) return;
+
+            var following = QuestState.IsFollowed(quest);
+            var label = following ? "Parar de acompanhar" : "Acompanhar na tela";
+            var width = Math.Min(area.Right - x, 260);
+            if (Game.Paint.Button(new Rectangle(x, area.Y, width, area.Height), label, false, 0.85f))
+                QuestState.Follow(following ? null : quest);
+        }
+
+        #endregion
 
         /// <summary>
         /// The ways to show the quests, the switch for the box on the screen and the button for every reward.
