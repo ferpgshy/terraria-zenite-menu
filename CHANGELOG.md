@@ -1,5 +1,9 @@
 # O que mudou
 
+## 2.9.1: marcadores do mapa
+
+- O cartão de um marcador no mapa agora fica aberto enquanto o mouse vai do pino até os botões **Trocar cor** e **Apagar**. Antes ele sumia no caminho, e não dava para apagar.
+
 ## 2.9.0: Terraria Zênite 2.0
 
 O Terraria inteiro ganhou a cara do Zênite, nas duas edições (Light e Full). Cada tela nova pode ser desligada em **Ajustes**, e qualquer erro numa delas volta sozinho para a tela do jogo.

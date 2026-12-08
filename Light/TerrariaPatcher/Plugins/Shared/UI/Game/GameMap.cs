@@ -36,6 +36,13 @@ namespace TranscendPlugins.Shared.UI.Game
         private static string markersWorld;
         private static int hoveredMarker = -1;
 
+        /// <summary>
+        /// The marker whose card is open, and where the card and its pin are, so it stays open while the mouse goes
+        /// from the pin to the card's buttons.
+        /// </summary>
+        private static int cardMarker = -1;
+        private static Rectangle cardArea;
+
         private static readonly Dictionary<int, string> moods = new Dictionary<int, string>();
         private static int moodTimer;
         private static float explored = -1f;
@@ -150,7 +157,10 @@ namespace TranscendPlugins.Shared.UI.Game
 
         private static void Pins(float ui)
         {
-            hoveredMarker = -1;
+            var area = cardArea;
+            area.Inflate(14, 14);
+            var keep = cardMarker >= 0 && cardMarker < Markers().Count && showMarkers && Paint.Over(area);
+            hoveredMarker = keep ? cardMarker : -1;
             if (playerNames)
                 for (var i = 0; i < Main.maxPlayers; i++)
                 {
@@ -177,8 +187,8 @@ namespace TranscendPlugins.Shared.UI.Game
                 var color = MarkerColors[marker.Color % MarkerColors.Length];
                 var head = new Rectangle((int) at.X - 13, (int) at.Y - 40, 26, 26);
                 var hot = Paint.Over(new Rectangle(head.X - 4, head.Y - 4, head.Width + 8, 44));
-                if (hot) hoveredMarker = i;
-                if (hot) Paint.Shine(head, color * 0.6f, 10);
+                if (hot && !keep) hoveredMarker = i;
+                if (hoveredMarker == i) Paint.Shine(head, color * 0.6f, 10);
                 for (var row = 0; row < 14; row++)
                 {
                     var half = Math.Max(0, 8 - row * 8 / 14);
@@ -195,11 +205,13 @@ namespace TranscendPlugins.Shared.UI.Game
                 Paint.TextCentered(marker.Name, label.Center.X, label.Center.Y, Color.White, 0.72f);
             }
 
+            cardMarker = hoveredMarker;
             if (hoveredMarker < 0) return;
 
             var hovered = list[hoveredMarker];
             var spot = OnScreen(hovered.X + 0.5f, hovered.Y + 0.5f);
-            var card = new Rectangle((int) spot.X + 24, (int) spot.Y - 100, 260, 96);
+            var card = new Rectangle((int) spot.X + 16, (int) spot.Y - 100, 260, 96);
+            cardArea = Rectangle.Union(card, new Rectangle((int) spot.X - 17, (int) spot.Y - 44, 34, 44));
             Paint.Box(card, Paint.Back * 0.96f, MarkerColors[hovered.Color % MarkerColors.Length], 14);
             Paint.Text(hovered.Name, card.X + 16, card.Y + 22, Color.White, 0.9f);
             Paint.Text(Distance(hovered.X, hovered.Y), card.X + 16, card.Y + 44, Paint.Dim, 0.68f);
@@ -216,6 +228,7 @@ namespace TranscendPlugins.Shared.UI.Game
                 list.Remove(hovered);
                 SaveMarkers();
                 hoveredMarker = -1;
+                cardMarker = -1;
             }
         }
 
