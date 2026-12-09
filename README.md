@@ -10,8 +10,11 @@ Duas edições, um clique para instalar, e o seu Terraria da Steam continua send
 [![Downloads](https://img.shields.io/github/downloads/ferpgshy/terraria-zenite-menu/total?label=downloads&color=5fae3a)](https://github.com/ferpgshy/terraria-zenite-menu/releases)
 [![Terraria](https://img.shields.io/badge/Terraria-1.4.6.2-3f5297)](https://store.steampowered.com/app/105600/Terraria/)
 [![Licença](https://img.shields.io/badge/licen%C3%A7a-GPL--3.0-7a4f24)](LICENSE)
+[![Página](https://img.shields.io/badge/p%C3%A1gina-terraria--zenite.vercel.app-7854c8)](https://terraria-zenite.vercel.app)
 
 ### ⬇️ [**Baixar o Zênite Launcher**](https://github.com/ferpgshy/terraria-zenite-menu/releases/latest/download/Zenite-Launcher.exe)
+
+📖 **[O livro do Zênite](https://terraria-zenite.vercel.app)**: tutoriais, o mapa de onde fica cada função no menu e tudo o que mudou em cada versão.
 
 Abra o **`Zenite-Launcher.exe`**. Ele acha o seu Terraria, mostra o Essencial e o Absoluto (as edições que se chamavam Light e Full), e instala, atualiza ou troca de edição com um clique.
 
