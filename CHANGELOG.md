@@ -1,5 +1,9 @@
 ﻿# O que mudou
 
+## 2.9.16: mapa religado
+
+- **Mapa religado:** quando o jogo não consegue criar uma imagem do mapa, ele desliga o mapa e grava isso nas configurações (`MapEnabled` no `config.json`). Foi o que a 2.9.13 causou em placas de vídeo mais simples, e o mapa continuava desligado mesmo depois de atualizar, e até no jogo sem o mod. Agora o Zênite religa o mapa uma vez ao abrir o jogo.
+
 ## 2.9.15: mapa online de volta
 
 - **Mapa online:** ao entrar num servidor, o Zênite reservava de cara o espaço do maior mundo possível (o Colossal), uns 400 MB a mais num jogo que não passa de 4 GB. Em alguns PCs não sobrava memória para as imagens do mapa, e o jogo desligava o minimapa e o mapa do **M**. Agora ele espera o servidor dizer o tamanho do mundo e reserva só o necessário, e ainda devolve a memória que sobrou de um mundo grande jogado antes.

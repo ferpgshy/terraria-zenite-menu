@@ -63,6 +63,26 @@ namespace TranscendPlugins
             Guarded(() => BigWorlds.Ensure(Main.maxTilesX, Main.maxTilesY));
         }
 
+        private static bool mapChecked;
+
+        /// <summary>
+        /// Once a session, at the title: the map switched back on. When the game fails to make a picture of the map it
+        /// switches the map off and saves that in its config.json (MapEnabled), so it stayed off for good, the game
+        /// without the mod too. 2.9.13's wider pictures did that on weaker graphics cards. If the card really cannot, the
+        /// game switches it off again by itself.
+        /// </summary>
+        private static void MapBackOn()
+        {
+            if (mapChecked) return;
+            mapChecked = true;
+            if (Main.mapEnabled) return;
+
+            Main.mapEnabled = true;
+            Main.SaveSettings();
+            try { File.AppendAllText("ZeniteMenu.log", DateTime.Now.ToString("s") + " mapa estava desligado nas configurações; religado" + Environment.NewLine); }
+            catch { }
+        }
+
         private static bool sized;
 
         /// <summary>
@@ -99,6 +119,7 @@ namespace TranscendPlugins
         private void InMenu()
         {
             if (Main.dedServ || !Main.gameMenu || Main.showSplash) return;
+            Guarded(MapBackOn);
             Guarded(RoomToJoin);
             Guarded(BigWorlds.NameSizes);
             if (!Enabled) return;
