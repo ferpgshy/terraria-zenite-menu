@@ -392,8 +392,7 @@ namespace TranscendPlugins.Shared.UI
 
                 var box = Item.GetOuterDimensions().ToRectangle();
                 var picked = ReferenceEquals(this, PickedCard);
-                var back = picked ? new Color(96, 120, 210) : IsMouseHovering ? new Color(76, 98, 178) : new Color(63, 82, 151);
-                GameLook.Panel(box, back, picked ? Gold : Edge);
+                CharacterView.CardBack(box, picked, IsMouseHovering);
 
                 var frame = new Rectangle(box.X + 14, box.Y + 14, 86, 86);
                 GameLook.Panel(frame, new Color(45, 58, 120), Data.DefeatedMoonlord ? Gold : Edge);
@@ -414,18 +413,19 @@ namespace TranscendPlugins.Shared.UI
                 var font = FontAssets.MouseText.Value;
                 var name = Data.GetWorldName(true);
                 Utils.DrawBorderString(spriteBatch, name, new Vector2(x, box.Y + 14), Data.IsValid ? Color.White : Color.Gray, 1.1f);
-                var after = x + font.MeasureString(name).X * 1.1f + 10;
-                if (Data.IsFavorite)
-                {
-                    var star = Main.Assets.Request<Texture2D>("Images/UI/ButtonFavoriteActive", AssetRequestMode.ImmediateLoad).Value;
-                    spriteBatch.Draw(star, new Vector2(after, box.Y + 12), Color.White);
-                }
+                var after = x + font.MeasureString(name).X * 1.1f + 12;
+                if (Data.IsFavorite) after = CharacterView.Badge(spriteBatch, "Images/UI/ButtonFavoriteActive", "Favorito", after, box.Y + 13, Gold);
+                if (Data.IsCloudSave) after = CharacterView.Badge(spriteBatch, "Images/UI/ButtonCloudActive", "Na nuvem", after, box.Y + 13, new Color(170, 210, 255));
 
+                // The game's flag and sparkle, with what they mean: made just now, or the picked character has played here.
                 var marker = newlyMade ? "Images/UI/IconNewlyGenerated" : playedHere ? "Images/UI/IconPlayedBefore" : null;
                 if (marker != null)
                 {
+                    var word = newlyMade ? "Novo" : "Você já jogou aqui";
+                    var wide = FontAssets.MouseText.Value.MeasureString(word).X * 0.72f;
                     var mark = Main.Assets.Request<Texture2D>(marker, AssetRequestMode.ImmediateLoad).Value;
-                    spriteBatch.Draw(mark, new Vector2(box.Right - 16 - mark.Width, box.Y + 10), Color.White);
+                    var start = box.Right - 16 - (mark.Width * 0.8f + 4 + wide + 16);
+                    CharacterView.Badge(spriteBatch, marker, word, start, box.Y + 13, newlyMade ? Gold : new Color(150, 230, 150));
                 }
 
                 var chipY = box.Y + 58;
@@ -463,14 +463,21 @@ namespace TranscendPlugins.Shared.UI
             public Preview()
             {
                 play = new Button("Jogar", null, new Color(60, 170, 90), (Game.GameScreensSettings.Look ? new Color(255, 206, 72) : new Color(170, 255, 180)), true, () => Act("Play"));
-                favorite = new Button("Favorito", "Images/UI/ButtonFavoriteActive", new Color(63, 82, 151), Edge, false, () => Act("Favorite"));
+                favorite = new Button("Favoritar", "Images/UI/ButtonFavoriteInactive", new Color(63, 82, 151), Edge, false, () => Act("Favorite"));
                 rename = new Button("Renomear", "Images/UI/ButtonRename", new Color(63, 82, 151), Edge, false, () => Act("Rename"));
                 seed = new Button("Seed", "Images/UI/ButtonSeed", new Color(63, 82, 151), Edge, false, () => Act("Seed"));
-                cloud = new Button("Nuvem", "Images/UI/ButtonCloudInactive", new Color(63, 82, 151), Edge, false, () => Act("Cloud"));
+                cloud = new Button("No PC", "Images/UI/ButtonCloudInactive", new Color(63, 82, 151), Edge, false, () => Act("Cloud"));
                 delete = new Button("Excluir", "Images/UI/ButtonDelete", new Color(130, 50, 60), Edge, false, () => Act("Delete"));
                 seed.Enabled = () => PickedCard != null && PickedCard.Has("Seed");
+                seed.Done = "Copiada!";
                 cloud.Enabled = () => PickedCard != null && PickedCard.Has("Cloud");
                 delete.Enabled = () => Picked != null && !Picked.IsFavorite;
+                favorite.Active = () => Picked != null && Picked.IsFavorite;
+                favorite.PictureOn = "Images/UI/ButtonFavoriteActive";
+                favorite.LabelOn = "Favorito";
+                cloud.Active = () => Picked != null && Picked.IsCloudSave;
+                cloud.PictureOn = "Images/UI/ButtonCloudActive";
+                cloud.LabelOn = "Na nuvem";
                 play.Enabled = () => Picked != null && Picked.IsValid;
 
                 foreach (var button in new[] { play, favorite, rename, seed, cloud, delete }) Append(button);
@@ -584,6 +591,12 @@ namespace TranscendPlugins.Shared.UI
             private readonly Color back, edge;
             private readonly bool big;
             public Func<bool> Enabled = () => Picked != null;
+            /// <summary>For a switch: whether it is on, with the picture and name it shows then.</summary>
+            public Func<bool> Active;
+            public string PictureOn, LabelOn;
+            /// <summary>A word shown for a moment after a click, for buttons whose work happens out of sight (Seed copies).</summary>
+            public string Done;
+            private DateTime clicked = DateTime.MinValue;
 
             public Button(string label, string picture, Color back, Color edge, bool big, Action click)
             {
@@ -596,6 +609,7 @@ namespace TranscendPlugins.Shared.UI
                 {
                     if (!Enabled()) return;
                     SoundEngine.PlaySound(10, -1, -1, 1, 1f, 0f);
+                    clicked = DateTime.UtcNow;
                     click();
                 };
                 OnMouseOver += (evt, element) =>
@@ -611,26 +625,16 @@ namespace TranscendPlugins.Shared.UI
 
             private void Paint(SpriteBatch spriteBatch)
             {
-                var box = GetDimensions().ToRectangle();
                 var on = Enabled();
-                var hot = on && IsMouseHovering;
-                var color = !on ? new Color(50, 50, 70) : hot ? Color.Lerp(back, Color.White, 0.18f) : back;
-                GameLook.Panel(box, color, hot ? Gold : edge);
-
-                var textColor = on ? Color.White : new Color(130, 130, 150);
-                if (big)
+                bool? active = null;
+                if (Active != null) active = on && Active();
+                if (Done != null && (DateTime.UtcNow - clicked).TotalSeconds < 1.5)
                 {
-                    Utils.DrawBorderStringBig(spriteBatch, label, new Vector2(box.Center.X, box.Center.Y + 4), textColor, 0.65f, 0.5f, 0.5f);
+                    CharacterView.PaintButton(spriteBatch, GetDimensions().ToRectangle(), on, IsMouseHovering, Done, picture, back, edge, big, true);
                     return;
                 }
-
-                if (picture != null)
-                {
-                    var texture = Main.Assets.Request<Texture2D>(picture, AssetRequestMode.ImmediateLoad).Value;
-                    spriteBatch.Draw(texture, new Vector2(box.Center.X - texture.Width / 2, box.Y + 8), Color.White * (on ? 1f : 0.4f));
-                }
-
-                Utils.DrawBorderString(spriteBatch, label, new Vector2(box.Center.X, box.Y + 36), textColor, 0.8f, 0.5f);
+                CharacterView.PaintButton(spriteBatch, GetDimensions().ToRectangle(), on, IsMouseHovering, active == true && LabelOn != null ? LabelOn : label,
+                    active == true && PictureOn != null ? PictureOn : picture, back, edge, big, active);
             }
         }
 

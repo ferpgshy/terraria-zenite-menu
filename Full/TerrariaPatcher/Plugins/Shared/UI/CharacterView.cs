@@ -41,6 +41,87 @@ namespace TranscendPlugins.Shared.UI
         public static readonly Color Edge = new Color(20, 20, 40);
 
         /// <summary>
+        /// The back of a character or world card: brighter with a purple edge under the mouse, gold when picked.
+        /// </summary>
+        public static void CardBack(Rectangle box, bool picked, bool hot)
+        {
+            if (Game.GameScreensSettings.Look)
+            {
+                var fill = picked ? new Color(66, 48, 120) : hot ? new Color(52, 38, 94) : Game.Paint.Back2;
+                var line = picked ? Game.Paint.Gold : hot ? Game.Paint.Purple : Game.Paint.EdgeSoft;
+                Game.Paint.Box(box, fill, line, 12);
+                return;
+            }
+
+            var back = picked ? new Color(96, 120, 210) : hot ? new Color(80, 104, 190) : new Color(63, 82, 151);
+            GameLook.Panel(box, back, picked ? Gold : hot ? Color.White : Edge);
+        }
+
+        /// <summary>
+        /// A small sign on a card, a picture with its word, so what a card says needs no guessing. Gives where the next one starts.
+        /// </summary>
+        public static float Badge(SpriteBatch spriteBatch, string picture, string word, float x, float y, Color color)
+        {
+            var font = FontAssets.MouseText.Value;
+            var width = font.MeasureString(word).X * 0.72f;
+            var texture = picture == null ? null : Main.Assets.Request<Texture2D>(picture, AssetRequestMode.ImmediateLoad).Value;
+            var iconWidth = texture == null ? 0 : texture.Width * 0.8f + 4;
+            var area = new Rectangle((int) x, (int) y, (int) (iconWidth + width + 16), 26);
+            if (Game.GameScreensSettings.Look) Game.Paint.Box(area, Game.Paint.Back, Game.Paint.Line, 8);
+            else GameLook.Panel(area, new Color(40, 52, 110), Edge);
+            if (texture != null)
+                spriteBatch.Draw(texture, new Vector2(area.X + 6, area.Y + (area.Height - texture.Height * 0.8f) / 2f), null, Color.White, 0f,
+                    Vector2.Zero, 0.8f, SpriteEffects.None, 0f);
+            Utils.DrawBorderString(spriteBatch, word, new Vector2(area.X + 8 + iconWidth, area.Y + 5), color, 0.72f);
+            return area.Right + 6;
+        }
+        /// <summary>
+        /// Draws a button of the character and world panels. Under the mouse it lights up with a gold edge, its
+        /// picture rises and its name turns gold; held down it sinks a little, so every button answers the mouse.
+        /// </summary>
+        public static void PaintButton(SpriteBatch spriteBatch, Rectangle box, bool on, bool hovering, string label, string picture,
+            Color back, Color edge, bool big, bool? active = null)
+        {
+            var hot = on && hovering;
+            var lit = active == true;
+            var down = hot && Main.mouseLeft;
+            var sink = down ? 2 : 0;
+
+            if (Game.GameScreensSettings.Look)
+            {
+                var fill = !on ? Game.Paint.Back : down ? new Color(44, 32, 82) : hot ? new Color(84, 60, 146) : lit ? new Color(62, 44, 112) : Game.Paint.Back2;
+                var line = !on ? Game.Paint.Line : hot ? Game.Paint.Gold : lit ? Game.Paint.Purple : big ? edge : Game.Paint.EdgeSoft;
+                Game.Paint.Box(box, fill, line, Math.Min(12, Math.Min(box.Width, box.Height) / 2));
+                if (hot && !down)
+                    spriteBatch.Draw(TextureAssets.MagicPixel.Value, new Rectangle(box.X + 10, box.Y + 3, box.Width - 20, 2), Game.Paint.Gold * 0.35f);
+            }
+            else
+            {
+                var color = !on ? new Color(50, 50, 70) : down ? Color.Lerp(back, Color.Black, 0.15f) : hot ? Color.Lerp(back, Color.White, 0.25f) : lit ? Color.Lerp(back, Color.White, 0.12f) : back;
+                GameLook.Panel(box, color, hot ? Gold : lit ? Color.White : edge);
+            }
+
+            var textColor = !on ? new Color(130, 130, 150) : hot && !big ? Gold : active == false ? new Color(180, 170, 215) : Color.White;
+            if (big)
+            {
+                Utils.DrawBorderStringBig(spriteBatch, label, new Vector2(box.Center.X, box.Center.Y + 4 + sink), textColor, hot ? 0.68f : 0.65f, 0.5f, 0.5f);
+                return;
+            }
+
+            if (picture != null)
+            {
+                var texture = Main.Assets.Request<Texture2D>(picture, AssetRequestMode.ImmediateLoad).Value;
+                var lift = hot && !down ? -3 : sink;
+                var scale = hot ? 1.12f : 1f;
+                var origin = new Vector2(texture.Width / 2f, texture.Height / 2f);
+                var shade = !on ? 0.4f : active == false && !hot ? 0.55f : 1f;
+                spriteBatch.Draw(texture, new Vector2(box.Center.X, box.Y + 8 + texture.Height / 2f + lift), null, Color.White * shade,
+                    0f, origin, scale, SpriteEffects.None, 0f);
+            }
+
+            Utils.DrawBorderString(spriteBatch, label, new Vector2(box.Center.X, box.Y + 36 + sink), textColor, 0.8f, 0.5f);
+        }
+        /// <summary>
         /// Called on every update at the title. Prepares the screen each time it is a new one, and gives a face to
         /// any card the game has just made.
         /// </summary>
@@ -323,8 +404,7 @@ namespace TranscendPlugins.Shared.UI
                 // The whole of the game's card, edge to edge, so nothing of it shows.
                 var box = Item.GetOuterDimensions().ToRectangle();
                 var picked = ReferenceEquals(this, PickedCard);
-                var back = picked ? new Color(96, 120, 210) : IsMouseHovering ? new Color(76, 98, 178) : new Color(63, 82, 151);
-                GameLook.Panel(box, back, picked ? Gold : Edge);
+                CardBack(box, picked, IsMouseHovering);
 
                 var head = new Rectangle(box.X + 14, box.Y + 14, 86, 86);
                 GameLook.Panel(head, new Color(45, 58, 120), Edge);
@@ -342,12 +422,9 @@ namespace TranscendPlugins.Shared.UI
 
                 var x = head.Right + 16;
                 Utils.DrawBorderString(spriteBatch, Data.Name, new Vector2(x, box.Y + 14), Color.White, 1.1f);
-                if (Data.IsFavorite)
-                {
-                    var star = Main.Assets.Request<Texture2D>("Images/UI/ButtonFavoriteActive", AssetRequestMode.ImmediateLoad).Value;
-                    var width = FontAssets.MouseText.Value.MeasureString(Data.Name).X * 1.1f;
-                    spriteBatch.Draw(star, new Vector2(x + width + 10, box.Y + 12), Color.White);
-                }
+                var badge = x + FontAssets.MouseText.Value.MeasureString(Data.Name).X * 1.1f + 12;
+                if (Data.IsFavorite) badge = Badge(spriteBatch, "Images/UI/ButtonFavoriteActive", "Favorito", badge, box.Y + 13, Gold);
+                if (Data.IsCloudSave) Badge(spriteBatch, "Images/UI/ButtonCloudActive", "Na nuvem", badge, box.Y + 13, new Color(170, 210, 255));
 
                 var chipY = box.Y + 58;
                 var extraLife = Bonus.Life();
@@ -402,12 +479,18 @@ namespace TranscendPlugins.Shared.UI
             public Preview()
             {
                 play = new Button("Jogar", null, new Color(60, 170, 90), (Game.GameScreensSettings.Look ? new Color(255, 206, 72) : new Color(170, 255, 180)), true, () => Act(card => card.Play()));
-                favorite = new Button("Favorito", "Images/UI/ButtonFavoriteActive", new Color(63, 82, 151), Edge, false,
+                favorite = new Button("Favoritar", "Images/UI/ButtonFavoriteInactive", new Color(63, 82, 151), Edge, false,
                     () => Act(card => card.Favorite()));
                 rename = new Button("Renomear", "Images/UI/ButtonRename", new Color(63, 82, 151), Edge, false, () => Act(card => card.Rename()));
-                cloud = new Button("Nuvem", "Images/UI/ButtonCloudInactive", new Color(63, 82, 151), Edge, false, () => Act(card => card.Cloud()));
+                cloud = new Button("No PC", "Images/UI/ButtonCloudInactive", new Color(63, 82, 151), Edge, false, () => Act(card => card.Cloud()));
                 delete = new Button("Excluir", "Images/UI/ButtonDelete", new Color(130, 50, 60), Edge, false, () => Act(card => card.Delete()));
                 delete.Enabled = () => Picked != null && !Picked.IsFavorite;
+                favorite.Active = () => Picked != null && Picked.IsFavorite;
+                favorite.PictureOn = "Images/UI/ButtonFavoriteActive";
+                favorite.LabelOn = "Favorito";
+                cloud.Active = () => Picked != null && Picked.IsCloudSave;
+                cloud.PictureOn = "Images/UI/ButtonCloudActive";
+                cloud.LabelOn = "Na nuvem";
                 cloud.Enabled = () => PickedCard != null && PickedCard.HasCloud;
 
                 foreach (var button in new[] { play, favorite, rename, cloud, delete }) Append(button);
@@ -557,6 +640,9 @@ namespace TranscendPlugins.Shared.UI
             private readonly Color back, edge;
             private readonly bool big;
             public Func<bool> Enabled = () => Picked != null;
+            /// <summary>For a switch: whether it is on, with the picture and name it shows then.</summary>
+            public Func<bool> Active;
+            public string PictureOn, LabelOn;
 
             public Button(string label, string picture, Color back, Color edge, bool big, Action click)
             {
@@ -584,26 +670,11 @@ namespace TranscendPlugins.Shared.UI
 
             private void Paint(SpriteBatch spriteBatch)
             {
-                var box = GetDimensions().ToRectangle();
                 var on = Enabled();
-                var hot = on && IsMouseHovering;
-                var color = !on ? new Color(50, 50, 70) : hot ? Color.Lerp(back, Color.White, 0.18f) : back;
-                GameLook.Panel(box, color, hot ? Gold : edge);
-
-                var textColor = on ? Color.White : new Color(130, 130, 150);
-                if (big)
-                {
-                    Utils.DrawBorderStringBig(spriteBatch, label, new Vector2(box.Center.X, box.Center.Y + 4), textColor, 0.65f, 0.5f, 0.5f);
-                    return;
-                }
-
-                if (picture != null)
-                {
-                    var texture = Main.Assets.Request<Texture2D>(picture, AssetRequestMode.ImmediateLoad).Value;
-                    spriteBatch.Draw(texture, new Vector2(box.Center.X - texture.Width / 2, box.Y + 8), Color.White * (on ? 1f : 0.4f));
-                }
-
-                Utils.DrawBorderString(spriteBatch, label, new Vector2(box.Center.X, box.Y + 36), textColor, 0.8f, 0.5f);
+                bool? active = null;
+                if (Active != null) active = on && Active();
+                CharacterView.PaintButton(spriteBatch, GetDimensions().ToRectangle(), on, IsMouseHovering, active == true && LabelOn != null ? LabelOn : label,
+                    active == true && PictureOn != null ? PictureOn : picture, back, edge, big, active);
             }
         }
 

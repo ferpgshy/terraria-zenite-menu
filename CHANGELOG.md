@@ -1,5 +1,13 @@
 ﻿# O que mudou
 
+## 2.9.9: botões que respondem
+
+- Os botões embaixo do **Jogar**, nas telas de personagem e de mundo, agora respondem ao mouse: acendem com a borda dourada, o ícone sobe e eles afundam ao clicar.
+- **Favorito** e **Nuvem** mostram se estão ligados: ícone aceso e "Favorito" / "Na nuvem" quando ligados; ícone apagado e "Favoritar" / "No PC" quando não.
+- O botão **Seed** mostra "Copiada!" depois do clique (a seed vai para a área de transferência, pronta para colar).
+- Os **cartões** de personagem e de mundo ganharam selos "Favorito" e "Na nuvem", e a bandeira do mundo agora diz o que é: "Você já jogou aqui" ou "Novo".
+- Os cartões se destacam com a borda roxa quando o mouse passa em cima.
+
 ## 2.9.8: Minúsculo sem travar
 
 - O mundo **Minúsculo** agora tem **2200 × 600** blocos. Com 2000 × 500, algumas seeds faziam a criação dar erro ou travar em "Redefinindo objetos do jogo 100%", porque o jogo não tinha espaço para sortear o lugar da masmorra. O tamanho novo passou em todas as seeds testadas.
