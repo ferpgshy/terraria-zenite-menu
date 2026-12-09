@@ -1,6 +1,7 @@
 ﻿using System;
 using System.IO;
 using System.Reflection;
+using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using PluginLoader;
 using Terraria;
@@ -77,9 +78,76 @@ namespace TranscendPlugins
             mapChecked = true;
             if (Main.mapEnabled) return;
 
+            Log("mapa estava desligado nas configurações; religado. " + MapReport());
             Main.mapEnabled = true;
             Main.SaveSettings();
-            try { File.AppendAllText("ZeniteMenu.log", DateTime.Now.ToString("s") + " mapa estava desligado nas configurações; religado" + Environment.NewLine); }
+        }
+
+        private static bool mapWasOn, mapTold;
+
+        /// <summary>
+        /// The game switches the map off without a word when it cannot make a picture: of the map, or of the screen
+        /// (then it also sets the lighting to White). When that happens, why is written down and said once.
+        /// </summary>
+        private static void WatchMap()
+        {
+            var on = Main.mapEnabled;
+            if (mapWasOn && !on)
+            {
+                Log("o jogo desligou o mapa. " + MapReport());
+                if (!Main.gameMenu && !mapTold)
+                {
+                    mapTold = true;
+                    Main.NewText("Zênite: o jogo desligou o mapa porque não conseguiu criar as imagens dele. O motivo ficou no ZeniteMenu.log, na pasta do jogo.", 255, 170, 90);
+                }
+            }
+
+            mapWasOn = on;
+        }
+
+        /// <summary>
+        /// What matters for the map's pictures: the graphics profile, the screen, the lighting, the memory, and whether a
+        /// picture of the map's size and one of the screen's can be made now.
+        /// </summary>
+        private static string MapReport()
+        {
+            var text = new System.Text.StringBuilder();
+            try
+            {
+                var device = Main.instance.GraphicsDevice;
+                var back = device.PresentationParameters;
+                var process = System.Diagnostics.Process.GetCurrentProcess();
+                text.Append("perfil " + device.GraphicsProfile + ", tela " + back.BackBufferWidth + "x" + back.BackBufferHeight +
+                            ", iluminação " + Lighting.Mode + ", memória " + process.PrivateMemorySize64 / 1000000 + " MB, imagem do mapa " +
+                            BigWorlds.PictureWidth);
+                text.Append(", teste do mapa: " + TryPicture(device, BigWorlds.PictureWidth, 1800));
+                text.Append(", teste da tela: " + TryPicture(device, back.BackBufferWidth, back.BackBufferHeight));
+            }
+            catch (Exception ex)
+            {
+                text.Append(" (" + ex.GetType().Name + ")");
+            }
+
+            return text.ToString();
+        }
+
+        private static string TryPicture(GraphicsDevice device, int width, int height)
+        {
+            try
+            {
+                using (new RenderTarget2D(device, width, height, false, device.PresentationParameters.BackBufferFormat, DepthFormat.None, 0,
+                    RenderTargetUsage.PreserveContents))
+                    return "ok";
+            }
+            catch (Exception ex)
+            {
+                return ex.GetType().Name + ": " + ex.Message.Replace("\r", " ").Replace("\n", " ");
+            }
+        }
+
+        private static void Log(string line)
+        {
+            try { File.AppendAllText("ZeniteMenu.log", DateTime.Now.ToString("s") + " " + line + Environment.NewLine); }
             catch { }
         }
 
@@ -108,6 +176,7 @@ namespace TranscendPlugins
         {
             if (Main.dedServ) return;
             Guarded(Tell);
+            Guarded(WatchMap);
             Guarded(BigWorlds.KeepMap);
             Guarded(WorldForge.OnWorldOpen);
         }
@@ -120,6 +189,7 @@ namespace TranscendPlugins
         {
             if (Main.dedServ || !Main.gameMenu || Main.showSplash) return;
             Guarded(MapBackOn);
+            Guarded(WatchMap);
             Guarded(RoomToJoin);
             Guarded(BigWorlds.NameSizes);
             if (!Enabled) return;

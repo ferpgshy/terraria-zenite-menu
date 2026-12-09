@@ -1,5 +1,9 @@
 ﻿# O que mudou
 
+## 2.9.17: o mapa diz por que desligou
+
+- **Mapa:** quando o próprio jogo desliga o mapa (ele faz isso sem avisar quando não consegue criar as imagens do mapa ou da tela, e nesse caso ainda muda a iluminação para Branco), o Zênite agora avisa no chat e anota o motivo no `ZeniteMenu.log`: a placa de vídeo, a resolução, a memória e o erro exato. E ao abrir o jogo ele continua religando o mapa.
+
 ## 2.9.16: mapa religado
 
 - **Mapa religado:** quando o jogo não consegue criar uma imagem do mapa, ele desliga o mapa e grava isso nas configurações (`MapEnabled` no `config.json`). Foi o que a 2.9.13 causou em placas de vídeo mais simples, e o mapa continuava desligado mesmo depois de atualizar, e até no jogo sem o mod. Agora o Zênite religa o mapa uma vez ao abrir o jogo.
