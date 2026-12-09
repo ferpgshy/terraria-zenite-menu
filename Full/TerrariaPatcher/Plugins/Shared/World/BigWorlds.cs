@@ -35,8 +35,10 @@ namespace TranscendPlugins.Shared.World
         }
 
         /// <remarks>
-        /// The smallest and the largest were found by making worlds outside the game (2026-12-08): narrower than 2000
-        /// blocks the game's own steps fail at once, and shorter than 500 one of them never ends. At 14000 by 4200 the
+        /// The smallest and the largest were found by making worlds outside the game (2026-12-08): below 2200 by 600 the
+        /// game fails with some seeds: narrower, its draw for the dungeon's place has no room (the beach ends near block 380, plus
+        /// 50, and the dungeon must be within the first fifth of the world); shorter, one of its steps never ends. 2200 by 600 made
+        /// 30 worlds of 30 seeds; 2000 by 500 failed 6 of 12. At 14000 by 4200 the
         /// world is made but the game cannot save it: saving needs one more large block of memory, and a 32-bit program has
         /// only 4 GB, 1.9 GB of them the game's own, however much the PC has.
         /// </remarks>
@@ -44,7 +46,7 @@ namespace TranscendPlugins.Shared.World
         {
             new Size
             {
-                Name = "Minúsculo", Width = 2000, Height = 500,
+                Name = "Minúsculo", Width = 2200, Height = 600,
                 About = "Minúsculo: o menor mundo que o jogo consegue fazer, para uma partida curtinha. Abre em qualquer lugar, até sem o mod."
             },
             new Size

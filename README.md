@@ -84,7 +84,7 @@ Na primeira vez, **todas as trapaças começam desligadas**: você liga só o qu
 | Para | Precisa de |
 |---|---|
 | **O Zênite em geral** | Windows 10 ou 11, o Terraria **1.4.6.2** da Steam e o .NET Framework 4 (já vem no Windows). |
-| **Mundo Minúsculo, Miúdo, Pequeno, Médio e Grande** | Nada a mais. Abrem em qualquer lugar, até sem o mod. O Minúsculo (2000 × 500) é o menor que o jogo consegue fazer. |
+| **Mundo Minúsculo, Miúdo, Pequeno, Médio e Grande** | Nada a mais. Abrem em qualquer lugar, até sem o mod. O Minúsculo (2200 × 600) é o menor que o jogo consegue fazer. |
 | **Mundo Imenso** (experimental) | **8 GB de RAM**, cerca de 1 minuto para criar. **Só abre com o Zênite**: online, no *Criar e Jogar*, todos do lobby precisam dele. |
 | **Mundo Mega** (experimental) | **16 GB de RAM recomendados**, 2 a 3 minutos para criar. Num PC fraco o jogo pode fechar por falta de memória. Online, todos do lobby com o Zênite. |
 | **Mundo Colossal** (extremo) | **16 GB de RAM** e nada pesado aberto, uns 3 minutos para criar. É o maior que o jogo aguenta: o Terraria é um programa de 32 bits e não usa mais que 4 GB, por mais RAM que o PC tenha. Online, todos do lobby com o Zênite. |

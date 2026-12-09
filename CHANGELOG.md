@@ -1,4 +1,9 @@
-# O que mudou
+﻿# O que mudou
+
+## 2.9.8: Minúsculo sem travar
+
+- O mundo **Minúsculo** agora tem **2200 × 600** blocos. Com 2000 × 500, algumas seeds faziam a criação dar erro ou travar em "Redefinindo objetos do jogo 100%", porque o jogo não tinha espaço para sortear o lugar da masmorra. O tamanho novo passou em todas as seeds testadas.
+- Com a altura maior, o céu do Minúsculo também não deve mais ficar preto. Mundos Minúsculos criados antes continuam com o tamanho antigo.
 
 ## 2.9.7: minérios, tamanhos e mundos grandes online
 
