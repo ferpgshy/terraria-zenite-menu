@@ -1,5 +1,9 @@
 ﻿# O que mudou
 
+## 2.9.18: mapa de volta em monitores 1080p
+
+- **Mapa de volta em monitores 1080p:** desde a 2.9.13 o minimapa e o mapa do **M** sumiam para quem joga em monitor de até 1920×1200, ou com o Suporte 4K desligado. Nesses casos o Terraria roda no modo **Reach** do XNA, que só aceita imagens até 2048 px, e o Zênite pedia imagens de mapa de 2400. Agora a decisão é na tela inicial, pelo modo em que o jogo realmente está: no Reach ficam os 2000 do jogo. Em monitores maiores, com o Suporte 4K ligado, o mapa do Colossal continua inteiro.
+
 ## 2.9.17: o mapa diz por que desligou
 
 - **Mapa:** quando o próprio jogo desliga o mapa (ele faz isso sem avisar quando não consegue criar as imagens do mapa ou da tela, e nesse caso ainda muda a iluminação para Branco), o Zênite agora avisa no chat e anota o motivo no `ZeniteMenu.log`: a placa de vídeo, a resolução, a memória e o erro exato. E ao abrir o jogo ele continua religando o mapa.

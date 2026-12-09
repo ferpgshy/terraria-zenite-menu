@@ -30,9 +30,6 @@ namespace TranscendPlugins
         {
             useMode = UseMode;
             inMenu = InMenu;
-
-            // The map's size is set while the game starts, before any map is drawn: later it would not take.
-            Guarded(BigWorlds.PrepareMap);
             if (tick != null)
             {
                 tick.AddEventHandler(null, useMode);
@@ -175,6 +172,7 @@ namespace TranscendPlugins
         public void OnPreUpdate()
         {
             if (Main.dedServ) return;
+            Guarded(BigWorlds.LockMap);
             Guarded(Tell);
             Guarded(WatchMap);
             Guarded(BigWorlds.KeepMap);
@@ -187,7 +185,9 @@ namespace TranscendPlugins
         /// </summary>
         private void InMenu()
         {
+            if (!Main.dedServ && !Main.gameMenu) Guarded(BigWorlds.LockMap);
             if (Main.dedServ || !Main.gameMenu || Main.showSplash) return;
+            Guarded(BigWorlds.PrepareMap);
             Guarded(MapBackOn);
             Guarded(WatchMap);
             Guarded(RoomToJoin);

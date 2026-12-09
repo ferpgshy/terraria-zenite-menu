@@ -442,45 +442,43 @@ namespace TranscendPlugins.Shared.World
 
         private static int pictureWidth = 2000;
 
-        private static bool HiDef()
-        {
-            try
-            {
-                if (GraphicsAdapter.DefaultAdapter == null || !GraphicsAdapter.DefaultAdapter.IsProfileSupported(GraphicsProfile.HiDef))
-                    return false;
-
-                // And a picture that wide really made, when the game's graphics are up already.
-                // (The game moves to HiDef while it loads, so a device still in Reach says nothing yet.)
-                var device = Main.instance == null ? null : Main.instance.GraphicsDevice;
-                if (device == null || device.GraphicsProfile != GraphicsProfile.HiDef) return true;
-                using (new RenderTarget2D(device, 2400, 1800, false, device.PresentationParameters.BackBufferFormat, DepthFormat.None, 0,
-                    RenderTargetUsage.PreserveContents))
-                    return true;
-            }
-            catch (Exception)
-            {
-                return false;
-            }
-        }
-
-        private static bool mapPrepared;
+        private static bool mapPrepared, mapLocked;
 
         /// <summary>
-        /// Sets the map's picture size and counts once, when the game starts, before any map is drawn. They are read-only
-        /// fields of the game's, and .NET writes their values into the game's code the first time it runs the code that
-        /// draws the map: changed later, as a world opened, the game kept the old ones, and a Colossal opened after any
-        /// other world was cut at 10000 blocks.
+        /// Sets the map's picture size and counts for the graphics profile the game is really in. They are read-only fields
+        /// of the game's, and .NET writes their values into the game's code the first time it runs the code that draws the
+        /// map, in the first world opened: so this is done at the title, every frame there until then (the game settles its
+        /// profile while it starts, and again when the resolution or 4K setting changes), and kept from the first world on.
+        /// Done when the plugin loaded, a game that stayed in Reach got 2400-wide pictures, could not make them (Reach goes
+        /// up to 2048), and switched its map off.
         /// </summary>
         public static void PrepareMap()
         {
-            if (Main.dedServ || mapPrepared) return;
-            mapPrepared = true;
+            if (Main.dedServ || mapLocked) return;
+
+            var device = Main.instance == null ? null : Main.instance.GraphicsDevice;
+            if (device == null) return;
+
+            var wanted = device.GraphicsProfile == GraphicsProfile.HiDef ? 2400 : 2000;
+            if (mapPrepared && wanted == pictureWidth) return;
 
             var width = MapField("textureMaxWidth");
             if (width == null) return;
-            pictureWidth = HiDef() ? 2400 : 2000;
-            width.SetValue(null, pictureWidth);
+
+            pictureWidth = wanted;
+            mapPrepared = true;
+            width.SetValue(null, wanted);
             GrowMapPictures(Largest, Tallest);
+        }
+
+        /// <summary>
+        /// In a world: the map's sizes are kept as they are.
+        /// </summary>
+        public static void LockMap()
+        {
+            if (mapLocked) return;
+            PrepareMap();
+            mapLocked = true;
         }
         private static FieldInfo MapField(string name)
         {
