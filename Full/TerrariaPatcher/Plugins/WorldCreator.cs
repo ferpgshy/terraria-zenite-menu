@@ -63,23 +63,25 @@ namespace TranscendPlugins
             Guarded(() => BigWorlds.Ensure(Main.maxTilesX, Main.maxTilesY));
         }
 
-        private static bool joining;
+        private static bool sized;
 
         /// <summary>
-        /// Joining a server, the host's own included: the world's size only comes with the world, so room for the
-        /// biggest is made as soon as the joining starts.
+        /// Joining a server, the host's own included: room for that world's size, once it is known. It comes with the
+        /// world's information (the game's message 7, which moves the connection to its third step), and the blocks only
+        /// after the game asks for them, so there is time. Room for the biggest world was made before, on every join:
+        /// some 400 MB more in a 32-bit game, and the map's pictures then failed and the game switched its map off.
         /// </summary>
         private static void RoomToJoin()
         {
             if (Main.netMode != 1)
             {
-                joining = false;
+                sized = false;
                 return;
             }
 
-            if (joining) return;
-            joining = true;
-            BigWorlds.Ensure(BigWorlds.Largest, BigWorlds.Tallest);
+            if (sized || Netplay.Connection == null || Netplay.Connection.State < 3) return;
+            sized = true;
+            BigWorlds.Ensure(Main.maxTilesX, Main.maxTilesY, true);
         }
 
         public void OnPreUpdate()

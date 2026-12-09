@@ -1,5 +1,9 @@
 ﻿# O que mudou
 
+## 2.9.15: mapa online de volta
+
+- **Mapa online:** ao entrar num servidor, o Zênite reservava de cara o espaço do maior mundo possível (o Colossal), uns 400 MB a mais num jogo que não passa de 4 GB. Em alguns PCs não sobrava memória para as imagens do mapa, e o jogo desligava o minimapa e o mapa do **M**. Agora ele espera o servidor dizer o tamanho do mundo e reserva só o necessário, e ainda devolve a memória que sobrou de um mundo grande jogado antes.
+
 ## 2.9.14: mapa de volta em toda placa de vídeo
 
 - **Mapa de volta:** na 2.9.13, em placas de vídeo mais simples (que rodam o jogo no modo Reach do XNA), o minimapa e o mapa do **M** sumiam. As imagens do mapa de 2400 de largura passam do limite delas (2048), e o jogo desligava o mapa. Nessas placas o mapa volta aos 2000 do jogo; nelas o mapa do Colossal mostra até 10000 blocos.
