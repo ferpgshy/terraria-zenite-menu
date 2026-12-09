@@ -1,5 +1,9 @@
 ﻿# O que mudou
 
+## 2.9.10: baús mais limpos
+
+- **Pilha Rápida:** com o mouse em cima de um baú, ele ganha quatro cantinhos na cor da categoria, no lugar do retângulo inteiro. O retângulo dobrava com o destaque do próprio jogo e passava por cima dos baús do lado.
+
 ## 2.9.9: botões que respondem
 
 - Os botões embaixo do **Jogar**, nas telas de personagem e de mundo, agora respondem ao mouse: acendem com a borda dourada, o ícone sobe e eles afundam ao clicar.

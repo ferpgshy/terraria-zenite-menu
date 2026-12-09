@@ -734,7 +734,7 @@ namespace TranscendPlugins.Shared.UI
 
                 if (!box.Contains(Main.mouseX, Main.mouseY) && !badge.Contains(Main.mouseX, Main.mouseY)) return;
 
-                Game.Paint.Box(box, Color.Transparent, category.Color * 0.8f, 4, 1);
+                Corners(box, category.Color);
                 var label = category.Name;
                 var width = (int) Game.Paint.Measure(label, 0.72f).X + 24;
                 var pill = new Rectangle(box.Center.X - width / 2, badge.Y - 32, width, 28);
@@ -747,15 +747,37 @@ namespace TranscendPlugins.Shared.UI
             Gui.Border(badge, category.Color, 1);
             GameLook.Icon(category.Icon, new Rectangle(badge.X + 2, badge.Y + 2, size - 4, size - 4));
 
-            Gui.Border(box, category.Color * 0.8f, 1);
-
             if (!box.Contains(Main.mouseX, Main.mouseY) && !badge.Contains(Main.mouseX, Main.mouseY)) return;
+
+            Corners(box, category.Color);
 
             var name = category.Name;
             var nameWidth = GameLook.Measure(name, TextSize).X;
             GameLook.Say(name, box.X + box.Width / 2f - nameWidth / 2f, badge.Y - GameLook.LineHeight(TextSize) - 2,
                 category.Color, TextSize);
 
+        }
+        /// <summary>
+        /// Four small corners in the kind's colour around the chest under the mouse. A whole frame doubled the game's
+        /// own highlight of the chest and spilled over its neighbours; the corners mark it and leave the chest clear.
+        /// </summary>
+        private static void Corners(Rectangle box, Color color)
+        {
+            var arm = Math.Max(5, Math.Min(9, box.Width / 4));
+            const int thick = 2;
+            var left = box.X - 1;
+            var top = box.Y - 1;
+            var right = box.Right + 1;
+            var bottom = box.Bottom + 1;
+
+            Gui.Fill(new Rectangle(left, top, arm, thick), color);
+            Gui.Fill(new Rectangle(left, top, thick, arm), color);
+            Gui.Fill(new Rectangle(right - arm, top, arm, thick), color);
+            Gui.Fill(new Rectangle(right - thick, top, thick, arm), color);
+            Gui.Fill(new Rectangle(left, bottom - thick, arm, thick), color);
+            Gui.Fill(new Rectangle(left, bottom - arm, thick, arm), color);
+            Gui.Fill(new Rectangle(right - arm, bottom - thick, arm, thick), color);
+            Gui.Fill(new Rectangle(right - thick, bottom - arm, thick, arm), color);
         }
     }
 }
