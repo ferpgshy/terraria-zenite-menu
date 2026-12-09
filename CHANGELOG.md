@@ -1,5 +1,16 @@
 # O que mudou
 
+## 2.9.7: minérios, tamanhos e mundos grandes online
+
+- **Forja de Mundos: os dois minérios.** Cada par (Cobre ou Estanho, Ferro ou Chumbo, Prata ou Tungstênio, Ouro ou Platina) ganhou a opção **Os dois**, que já vem marcada: metade dos veios do mundo vira o outro minério do par.
+- **Tamanhos novos de mundo:** **Minúsculo** (2000 × 500, o menor que o jogo consegue fazer) e **Colossal** (12000 × 4200, o maior que ele aguenta: o Terraria é um programa de 32 bits e não passa de 4 GB de memória, por mais RAM que o PC tenha).
+- **Mundos grandes online:** Imenso, Mega e Colossal funcionam hospedando no Criar e Jogar, com todos do lobby usando o Zênite.
+- O **mapa** de mundos com mais de 10000 blocos de largura agora aparece inteiro.
+- Criar um mundo depois de jogar num mundo grande não trava mais no primeiro passo.
+- **Guia → Minérios:** um livro novo com todos os minérios: onde ficam, a picareta que precisam (comparada com a sua), como aparecem, a barra que viram e quais o seu mundo tem.
+- Na lista de mundos para **hospedar**, nas opções do host e na Oficina, os tamanhos do Zênite aparecem com o nome certo (Mundo Miúdo, Mundo Colossal…), e não mais como "Mundo Desconhecido".
+- A **coroa** de mundo com o Senhor da Lua derrotado não aparece mais solta entre os cartões da lista de mundos.
+
 ## 2.9.6: roda, proteção e barra de construir
 
 - A **roda do mouse** no baú, na lista da Criação e nas Configurações rola só a lista, sem trocar o item da barra.

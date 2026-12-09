@@ -26,9 +26,12 @@ namespace TranscendPlugins.Shared.World
         #region What is chosen
 
         /// <summary>
-        /// For each ore pair: 0 left to chance, 1 the first, 2 the second.
+        /// For each ore pair: 0 left to chance, 1 the first, 2 the second, 3 both.
         /// </summary>
-        public static readonly int[] Ores = new int[4];
+        /// Both by default, as the player asked: more to find.
+        public static readonly int[] Ores = { OresBoth, OresBoth, OresBoth, OresBoth };
+
+        public const int OresBoth = 3;
 
         /// <summary>
         /// -1 left to chance, or one of the game's nine moons.
@@ -87,11 +90,11 @@ namespace TranscendPlugins.Shared.World
 
         private static readonly Preset[] Presets =
         {
-            new Preset { Name = "Aventura", About = "O mundo como o jogo pensa: Médio, Clássico, infecção sorteada.", Size = 2, Mode = WorldModes.Classic, Evil = WorldScreen.EvilRandom, Icon = 3507 },
-            new Preset { Name = "Primeira vez", About = "Pequeno e Tranquilo, com um baú de explorador ao lado do spawn.", Size = 1, Mode = WorldModes.Calm, Evil = WorldScreen.EvilRandom, Kit = KitExplorer, Icon = 29 },
-            new Preset { Name = "Construtor", About = "Grande, Jornada, sem infecção, começando ao meio-dia e com material para construir.", Size = 3, Mode = WorldModes.Journey, Evil = WorldScreen.EvilNone, Start = TimeNoon, Kit = KitBuilder, Icon = 1 },
-            new Preset { Name = "Desafio", About = "Médio no Mestre, com Corrupção e Carmim no mesmo mundo.", Size = 2, Mode = WorldModes.Master, Evil = WorldScreen.EvilMixed, Icon = 3601 },
-            new Preset { Name = "Lendário", About = "Grande, Lendário, tudo infectado e começando à noite. Boa sorte.", Size = 3, Mode = WorldModes.Legendary, Evil = WorldScreen.EvilEverywhere, Start = TimeNight, Icon = 4956 },
+            new Preset { Name = "Aventura", About = "O mundo como o jogo pensa: Médio, Clássico, infecção sorteada.", Size = BigWorlds.Medium, Mode = WorldModes.Classic, Evil = WorldScreen.EvilRandom, Icon = 3507 },
+            new Preset { Name = "Primeira vez", About = "Pequeno e Tranquilo, com um baú de explorador ao lado do spawn.", Size = BigWorlds.Small, Mode = WorldModes.Calm, Evil = WorldScreen.EvilRandom, Kit = KitExplorer, Icon = 29 },
+            new Preset { Name = "Construtor", About = "Grande, Jornada, sem infecção, começando ao meio-dia e com material para construir.", Size = BigWorlds.Large, Mode = WorldModes.Journey, Evil = WorldScreen.EvilNone, Start = TimeNoon, Kit = KitBuilder, Icon = 1 },
+            new Preset { Name = "Desafio", About = "Médio no Mestre, com Corrupção e Carmim no mesmo mundo.", Size = BigWorlds.Medium, Mode = WorldModes.Master, Evil = WorldScreen.EvilMixed, Icon = 3601 },
+            new Preset { Name = "Lendário", About = "Grande, Lendário, tudo infectado e começando à noite. Boa sorte.", Size = BigWorlds.Large, Mode = WorldModes.Legendary, Evil = WorldScreen.EvilEverywhere, Start = TimeNight, Icon = 4956 },
             new Preset { Name = "Surpresa", About = "Tudo sorteado agora: tamanho, dificuldade, infecção, minérios, lua e hora.", Size = -1, Icon = 3062 }
         };
 
@@ -203,7 +206,7 @@ namespace TranscendPlugins.Shared.World
             var size = BigWorlds.All[Math.Max(0, BigWorlds.IndexOf(Main.maxTilesX, Main.maxTilesY))];
             Fact(area.X, y, "Tamanho", size.Width + " × " + size.Height + " blocos");
             Fact(area.X, y + 24, "Para criar", Estimate(size.Width * size.Height));
-            Fact(area.X, y + 48, "Abre", BigWorlds.IsBeyondGame(Main.maxTilesX, Main.maxTilesY) ? "só com o Zênite, no solo" : "em qualquer Terraria");
+            Fact(area.X, y + 48, "Abre", BigWorlds.IsBeyondGame(Main.maxTilesX, Main.maxTilesY) ? "com o Zênite, solo ou online" : "em qualquer Terraria");
         }
 
         private static void Fact(int x, int y, string label, string value)
@@ -214,12 +217,15 @@ namespace TranscendPlugins.Shared.World
 
         private static string Estimate(int blocks)
         {
+            if (blocks < 1500000) return "uns 5 segundos";
             if (blocks < 3000000) return "uns 10 segundos";
             if (blocks < 6000000) return "uns 20 segundos";
             if (blocks < 13000000) return "uns 40 segundos";
             if (blocks < 21000000) return "cerca de 1 minuto";
             if (blocks < 27000000) return "1 a 2 minutos";
-            return "2 a 3 minutos";
+            if (blocks < 40000000) return "2 a 3 minutos";
+            if (blocks < 52000000) return "uns 3 minutos";
+            return "uns 4 minutos";
         }
 
         private static bool Field(Rectangle area, string label, string value, string about)
@@ -273,8 +279,8 @@ namespace TranscendPlugins.Shared.World
 
             var sizeIndex = Math.Max(0, BigWorlds.IndexOf(Main.maxTilesX, Main.maxTilesY));
             var size = BigWorlds.All[sizeIndex];
-            var wShare = 0.45f + 0.55f * size.Width / 10000f;
-            var hShare = 0.5f + 0.5f * size.Height / 3600f;
+            var wShare = 0.45f + 0.55f * size.Width / (float) BigWorlds.Largest;
+            var hShare = 0.5f + 0.5f * size.Height / (float) BigWorlds.Tallest;
             var world = new Rectangle(0, 0, (int) (frame.Width * wShare), (int) (frame.Height * hShare));
             world.X = frame.Center.X - world.Width / 2;
             world.Y = frame.Center.Y - world.Height / 2;
@@ -608,8 +614,8 @@ namespace TranscendPlugins.Shared.World
                 }
 
                 // The world's shape, to scale.
-                var w = (int) ((box.Width - 24) * size.Width / 10000f);
-                var h = (int) (30 * size.Height / 3600f);
+                var w = (int) ((box.Width - 24) * size.Width / (float) BigWorlds.Largest);
+                var h = Math.Max(2, (int) (30 * size.Height / (float) BigWorlds.Tallest));
                 var shape = new Rectangle(box.Center.X - w / 2, box.Y + 26 - h / 2 + 4, Math.Max(6, w), Math.Max(4, h));
                 Paint.Fade(shape, new Color(90, 170, 90), new Color(90, 70, 60), false);
                 Paint.Box(shape, Color.Transparent, sizeNow == i ? Paint.Gold : Paint.Edge, 2, 1);
@@ -677,16 +683,26 @@ namespace TranscendPlugins.Shared.World
                 var row = new Rectangle(area.X, y, area.Width, 36);
                 Paint.Text(OrePairs[pair], row.X + 4, row.Center.Y, Paint.Soft, 0.78f);
                 var x = row.X + (int) (area.Width * 0.34f);
-                var width = (row.Right - x - 16) / 3;
-                for (var choice = 0; choice < 3; choice++)
+                var width = (row.Right - x - 24) / 4;
+                for (var choice = 0; choice < 4; choice++)
                 {
                     var box = new Rectangle(x + choice * (width + 8), y, width, 34);
-                    var label = choice == 0 ? "Sorteio" : OreNames[pair, choice - 1];
-                    var about = choice == 0 ? "Deixa o jogo sortear, como sempre." : "Este mundo terá " + OreNames[pair, choice - 1] + " no lugar de " + OreNames[pair, 2 - choice] + ".";
+                    var label = choice == 0 ? "Sorteio" : choice == OresBoth ? "Os dois" : OreNames[pair, choice - 1];
+                    var about = choice == 0
+                        ? "Deixa o jogo sortear, como sempre."
+                        : choice == OresBoth
+                            ? "Este mundo terá " + OreNames[pair, 0] + " e " + OreNames[pair, 1] + ", metade dos veios de cada um."
+                            : "Este mundo terá " + OreNames[pair, choice - 1] + " no lugar de " + OreNames[pair, 2 - choice] + ".";
                     if (Card(box, Ores[pair] == choice, about)) Ores[pair] = choice;
                     if (choice == 0)
                     {
                         Paint.TextCentered(label, box.Center.X, box.Center.Y, Ores[pair] == choice ? Paint.Gold : Paint.Ink, 0.78f);
+                    }
+                    else if (choice == OresBoth)
+                    {
+                        ItemIcon(OreItems[pair, 0], new Vector2(box.X + 16, box.Center.Y), 18);
+                        ItemIcon(OreItems[pair, 1], new Vector2(box.X + 32, box.Center.Y), 18);
+                        Paint.Text(Paint.Fit(label, box.Width - 52, 0.78f), box.X + 46, box.Center.Y, Ores[pair] == choice ? Paint.Gold : Paint.Ink, 0.78f);
                     }
                     else
                     {
@@ -767,7 +783,7 @@ namespace TranscendPlugins.Shared.World
             var random = new Random();
             if (p.Size < 0)
             {
-                WorldScreen.ClickSize(state, random.Next(1, 4));
+                WorldScreen.ClickSize(state, random.Next(BigWorlds.Small, BigWorlds.Large + 1));
                 WorldScreen.ClickMode(state, random.Next(1, 5));
                 WorldScreen.ClickEvil(state, random.Next(0, WorldScreen.EvilCount));
                 for (var i = 0; i < Ores.Length; i++) Ores[i] = random.Next(1, 3);
@@ -866,6 +882,15 @@ namespace TranscendPlugins.Shared.World
                 if (ores.Any(each => each != 0))
                     passes.Insert(0, new AfterPass(new NothingPass("Forja de Mundos: minérios"), () => ChooseOres(ores)));
 
+                // Both ores of a pair: right after the game's ores, half of its veins become the other one.
+                if (ores.Any(each => each == OresBoth))
+                {
+                    var shinies = passes.FindIndex(pass => pass.Name == "Shinies");
+                    var both = new AfterPass(new NothingPass("Forja de Mundos: os dois minérios"), () => AddOtherOres(ores));
+                    if (shinies >= 0) passes.Insert(shinies + 1, both);
+                    else Log("sem o passo Shinies: os dois minérios ficaram de fora");
+                }
+
                 if (moon >= 0)
                     passes.Add(new AfterPass(new NothingPass("Forja de Mundos"), () => Finish(moon, TimeDefault, KitNone)));
             };
@@ -908,7 +933,7 @@ namespace TranscendPlugins.Shared.World
             Log("minérios " + string.Join(",", ores.Select(each => each.ToString()).ToArray()));
             for (var pair = 0; pair < 4; pair++)
             {
-                if (ores[pair] == 0) continue;
+                if (ores[pair] == 0 || ores[pair] == OresBoth) continue;
                 var tile = OreTiles[pair, ores[pair] - 1];
                 var bar = OreBars[pair, ores[pair] - 1];
                 switch (pair)
@@ -919,6 +944,98 @@ namespace TranscendPlugins.Shared.World
                     default: GenVars.gold = tile; GenVars.goldBar = bar; WorldGen.SavedOreTiers.Gold = tile; break;
                 }
             }
+        }
+
+        /// <summary>
+        /// For each pair with both ores: half of the veins the game placed, picked at random, become the other ore of
+        /// the pair. The game's own drunk seed mixes them the same way, so the total is the game's usual amount.
+        /// </summary>
+        /// <remarks>
+        /// Running more veins of the other ore, as the game places its own, does not work in 1.4.6: the new veins took
+        /// the place of the game's, leaving one ore again.
+        /// </remarks>
+        private static void AddOtherOres(int[] ores)
+        {
+            var placed = new[] { GenVars.copper, GenVars.iron, GenVars.silver, GenVars.gold };
+
+            for (var pair = 0; pair < 4; pair++)
+            {
+                if (ores[pair] != OresBoth) continue;
+
+                var mine = placed[pair];
+                var other = mine == OreTiles[pair, 0] ? OreTiles[pair, 1] : OreTiles[pair, 0];
+                var veins = SwapHalfTheVeins((ushort) mine, (ushort) other);
+
+                Log("os dois minérios: " + OreNames[pair, 0] + " e " + OreNames[pair, 1] + ": " + veins + " veios trocados; tile " +
+                    mine + " = " + Count(mine) + ", tile " + other + " = " + Count(other));
+            }
+        }
+
+        /// <summary>
+        /// Goes through every vein of one ore (blocks of it that touch) and turns about half of them into another.
+        /// Returns how many were turned.
+        /// </summary>
+        private static int SwapHalfTheVeins(ushort from, ushort to)
+        {
+            var width = Main.maxTilesX;
+            var height = Main.maxTilesY;
+            var seen = new System.Collections.BitArray(width * height);
+            var vein = new List<Point>();
+            var open = new Stack<Point>();
+            var random = WorldGen.genRand;
+            var swapped = 0;
+
+            for (var x = 0; x < width; x++)
+                for (var y = 0; y < height; y++)
+                {
+                    if (seen[x * height + y] || !IsOre(x, y, from)) continue;
+
+                    vein.Clear();
+                    open.Push(new Point(x, y));
+                    seen[x * height + y] = true;
+
+                    while (open.Count > 0)
+                    {
+                        var at = open.Pop();
+                        vein.Add(at);
+
+                        for (var side = 0; side < 4; side++)
+                        {
+                            var nx = at.X + (side == 0 ? 1 : side == 1 ? -1 : 0);
+                            var ny = at.Y + (side == 2 ? 1 : side == 3 ? -1 : 0);
+                            if (nx < 0 || ny < 0 || nx >= width || ny >= height || seen[nx * height + ny] || !IsOre(nx, ny, from)) continue;
+
+                            seen[nx * height + ny] = true;
+                            open.Push(new Point(nx, ny));
+                        }
+                    }
+
+                    if (random.Next(2) != 0) continue;
+
+                    foreach (var block in vein) Main.tile[block.X, block.Y].type = to;
+                    swapped++;
+                }
+
+            return swapped;
+        }
+
+        private static bool IsOre(int x, int y, ushort type)
+        {
+            var tile = Main.tile[x, y];
+            return tile != null && tile.active() && tile.type == type;
+        }
+
+        private static int Count(int tile)
+        {
+            var count = 0;
+            for (var x = 0; x < Main.maxTilesX; x++)
+                for (var y = 0; y < Main.maxTilesY; y++)
+                {
+                    var each = Main.tile[x, y];
+                    if (each != null && each.active() && each.type == tile) count++;
+                }
+
+            return count;
         }
 
         private static void Finish(int moon, int start, int kit)

@@ -11,7 +11,7 @@ namespace TranscendPlugins
     [PluginDescription("More in the game's own world creation screen: short names, a seed row (random, typed, or the " +
                        "famous and secret seeds, all of them), Tiny, Huge and Mega sizes, Calm and Legendary " +
                        "difficulties, and mixed, no and everywhere evils. What needs the Zênite says so.")]
-    public class WorldCreator : PluginBase, IPluginPreUpdate
+    public class WorldCreator : PluginBase, IPluginPreUpdate, IPluginInitialize, IPluginUpdate
     {
         /// <summary>
         /// Raised early in every update, after the game has cleared the difficulty override it sets in Journey mode.
@@ -36,6 +36,49 @@ namespace TranscendPlugins
             }
         }
 
+        /// <summary>
+        /// The host's server makes room for the biggest world before it loads the one it serves: the game's own room
+        /// is a Large world's. Worlds past Large need the Zênite in everyone in the lobby.
+        /// </summary>
+        public void OnInitialize()
+        {
+            if (Main.dedServ) Guarded(() => BigWorlds.Ensure(BigWorlds.Largest, BigWorlds.Tallest));
+        }
+
+        private static int servedWidth, servedHeight;
+
+        /// <summary>
+        /// Inside the server, once the world is loaded, the tables kept for each player's view of the world are made as
+        /// big as it is.
+        /// </summary>
+        public void OnUpdate()
+        {
+            if (!Main.dedServ || Main.maxTilesX == servedWidth && Main.maxTilesY == servedHeight) return;
+
+            servedWidth = Main.maxTilesX;
+            servedHeight = Main.maxTilesY;
+            Guarded(() => BigWorlds.Ensure(Main.maxTilesX, Main.maxTilesY));
+        }
+
+        private static bool joining;
+
+        /// <summary>
+        /// Joining a server, the host's own included: the world's size only comes with the world, so room for the
+        /// biggest is made as soon as the joining starts.
+        /// </summary>
+        private static void RoomToJoin()
+        {
+            if (Main.netMode != 1)
+            {
+                joining = false;
+                return;
+            }
+
+            if (joining) return;
+            joining = true;
+            BigWorlds.Ensure(BigWorlds.Largest, BigWorlds.Tallest);
+        }
+
         public void OnPreUpdate()
         {
             if (Main.dedServ) return;
@@ -50,7 +93,10 @@ namespace TranscendPlugins
         /// </summary>
         private void InMenu()
         {
-            if (!Enabled || Main.dedServ || !Main.gameMenu || Main.showSplash) return;
+            if (Main.dedServ || !Main.gameMenu || Main.showSplash) return;
+            Guarded(RoomToJoin);
+            Guarded(BigWorlds.NameSizes);
+            if (!Enabled) return;
             Guarded(WorldScreen.Update);
         }
 

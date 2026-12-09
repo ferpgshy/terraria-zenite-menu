@@ -66,7 +66,7 @@ Na primeira vez, **todas as trapaças começam desligadas**: você liga só o qu
 
 **🚀 Launcher Zênite.** O atalho **Zênite** abre uma janela com a cara da sua edição: a versão instalada e a mais nova, as novidades, o botão **Jogar** (que atualiza antes, se precisar) e a troca entre Essencial e Absoluto. Ele também vem pronto para baixar sozinho, e acha o seu Terraria, mostra o Essencial e o Absoluto e instala tudo.
 
-**🌍 Criar mundo do seu jeito.** A tela de criar mundo do próprio jogo ganha mais opções, com os mesmos botões: nomes curtos, seed **aleatória, digitada ou famosa** (as famosas e as 38 secretas do jogo, com a explicação de cada uma), tamanhos **Miúdo, Imenso e Mega**, dificuldades **Tranquilo e Lendário**, e infecção **Mesclada** (Corrupção e Carmim juntos), **Sem infecção**, **Sagrado** e **Tudo infectado**. O que precisa do Zênite ou de mais RAM está escrito na própria opção e em [Requisitos](#-requisitos-sem-letra-miúda).
+**🌍 Criar mundo do seu jeito.** A tela de criar mundo do próprio jogo ganha mais opções, com os mesmos botões: nomes curtos, seed **aleatória, digitada ou famosa** (as famosas e as 38 secretas do jogo, com a explicação de cada uma), tamanhos **Minúsculo, Miúdo, Imenso, Mega e Colossal**, dificuldades **Tranquilo e Lendário**, e infecção **Mesclada** (Corrupção e Carmim juntos), **Sem infecção**, **Sagrado** e **Tudo infectado**. O que precisa do Zênite ou de mais RAM está escrito na própria opção e em [Requisitos](#-requisitos-sem-letra-miúda).
 
 **🌐 Modo Zênite.** Ligue na aba **Time** e você entra na sala do mundo em que está, no servidor do Zênite. Todo mundo ali com o Zênite vê quem está na sala e escolhe o que **seguir**: a proteção da base, os baús da Pilha Rápida e a lista do Lixo automático. Daí em diante é tudo automático: qualquer um mexe e muda para todos na hora, inclusive para quem entra depois. Quem está na sala também vê o que você ligou e que antes só aparecia na sua tela: a lanterna, a arma maior, os golpes mais rápidos e o movimento livre. Funciona no solo também: a sala é do mundo, então quando você hospedar, os amigos já recebem a sua base e os seus baús. Não precisa de conta nem de configurar nada.
 
@@ -84,9 +84,10 @@ Na primeira vez, **todas as trapaças começam desligadas**: você liga só o qu
 | Para | Precisa de |
 |---|---|
 | **O Zênite em geral** | Windows 10 ou 11, o Terraria **1.4.6.2** da Steam e o .NET Framework 4 (já vem no Windows). |
-| **Mundo Miúdo, Pequeno, Médio e Grande** | Nada a mais. Abrem em qualquer lugar, até sem o mod. |
-| **Mundo Imenso** (experimental) | **8 GB de RAM**, cerca de 1 minuto para criar. **Só no solo**, e **só abre com o Zênite instalado**: o jogo sem o mod e o *Criar e Jogar* não aguentam um mundo maior que o Grande. |
-| **Mundo Mega** (experimental) | **16 GB de RAM recomendados**, 2 a 3 minutos para criar. Num PC fraco o jogo pode fechar por falta de memória. **Só no solo** e **só com o Zênite**. O Mega é o maior que o mapa do jogo consegue desenhar. |
+| **Mundo Minúsculo, Miúdo, Pequeno, Médio e Grande** | Nada a mais. Abrem em qualquer lugar, até sem o mod. O Minúsculo (2000 × 500) é o menor que o jogo consegue fazer. |
+| **Mundo Imenso** (experimental) | **8 GB de RAM**, cerca de 1 minuto para criar. **Só abre com o Zênite**: online, no *Criar e Jogar*, todos do lobby precisam dele. |
+| **Mundo Mega** (experimental) | **16 GB de RAM recomendados**, 2 a 3 minutos para criar. Num PC fraco o jogo pode fechar por falta de memória. Online, todos do lobby com o Zênite. |
+| **Mundo Colossal** (extremo) | **16 GB de RAM** e nada pesado aberto, uns 3 minutos para criar. É o maior que o jogo aguenta: o Terraria é um programa de 32 bits e não usa mais que 4 GB, por mais RAM que o PC tenha. Online, todos do lobby com o Zênite. |
 | **Dificuldades Tranquilo e Lendário** | O mundo é salvo como Clássico e Mestre. A força nova vale **no solo**; num servidor, a força é a do servidor. Quem entra sem o mod joga o Clássico ou o Mestre normal. |
 | **Infecção Mesclada, Sem infecção, Sagrado e Tudo infectado** | Nada a mais: depois de criado, é um mundo normal que abre em qualquer lugar. |
 | **Seeds famosas e secretas** | Nada a mais. São do próprio jogo; o Zênite só mostra todas. |
@@ -207,7 +208,7 @@ Tudo do Essencial, sem os limites, e mais:
 
 - Só você precisa do mod. Mas o que você constrói, quebra ou invoca muda o mundo de todos.
 - O **Modo Zênite** precisa de internet e só sincroniza com quem também tem o Zênite e ligou o modo. Se a conexão cair, ele volta sozinho e manda o que você mudou nesse meio tempo.
-- **Criar e Jogar também conta como multiplayer.** No menu, **só solo** quer dizer que a função só funciona no singleplayer, e **parcial** que no multiplayer ela faz só uma parte.
+- **Criar e Jogar também conta como multiplayer.** No menu, **só host** quer dizer que a função só funciona no singleplayer ou para quem hospeda com o Zênite, e **parcial** que no multiplayer ela faz só uma parte.
 - No Absoluto, a hora do dia, a chuva, os eventos e alguns chefes mudam o jogo de **todo mundo**.
 - Funções marcadas com **cuidado** podem fazer você ser expulso de servidores com `secure=1`. Leia a explicação antes de ligar.
 - Em servidores de outras pessoas, **pergunte antes** se pode usar. Servidores com proteção própria, como os de TShock, podem bloquear funções ou expulsar você.
@@ -231,7 +232,7 @@ Seus personagens e mundos não são apagados. As cópias de segurança continuam
 | Problema | O que fazer |
 |---|---|
 | O menu não abre com **Insert** | Entre num mundo e digite `/menu`. Se não abrir, rode o `.bat` de novo com o jogo fechado. |
-| Uma função não faz nada | Veja se ela tem a marca **só solo** e se o menu pede para reiniciar o jogo. |
+| Uma função não faz nada | Veja se ela tem a marca **só host** e se o menu pede para reiniciar o jogo. |
 | O instalador avisou de um erro | O que ele fez fica em `%TEMP%\terraria-mod-menu-atualizar.log`. |
 | *These plugins failed to compile and were skipped* | Rode o `.bat` de novo. Se voltar, envie o `PluginLoader.log` da pasta do jogo. |
 | Uma mensagem manda ver o `ZeniteMenu.log` ou o `PluginLoader.log` | Abra o arquivo na pasta do Terraria e envie o texto em [Issues](https://github.com/ferpgshy/terraria-zenite-menu/issues). Antes, apague qualquer informação pessoal, como o seu nome de usuário do Windows. |

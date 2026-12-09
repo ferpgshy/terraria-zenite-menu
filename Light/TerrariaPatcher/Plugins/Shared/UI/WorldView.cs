@@ -318,13 +318,8 @@ namespace TranscendPlugins.Shared.UI
 
                 // The game's crown for a world whose Moon Lord fell, and its mark for mixed seeds, stand out of its
                 // card; this face draws the crown itself.
-                var imageTexture = typeof(UIImage).GetField("_texture", BindingFlags.Instance | BindingFlags.NonPublic);
-                foreach (var image in item.Children.OfType<UIImage>().ToList())
-                {
-                    var asset = imageTexture == null ? null : imageTexture.GetValue(image) as Asset<Texture2D>;
-                    var name = asset == null ? "" : asset.Name ?? "";
-                    if (name.Contains("IconCompletion") || name.Contains("IconMixedSeed")) item.RemoveChild(image);
-                }
+                // They can sit inside the world's picture rather than on the card itself, so every level is looked at.
+                RemoveBadges(item);
 
                 Width.Set(12f, 1f);
                 Height.Set(12f, 1f);
@@ -333,6 +328,28 @@ namespace TranscendPlugins.Shared.UI
 
                 OnLeftClick += (evt, element) => Pick(this);
                 OnLeftDoubleClick += (evt, element) => Play();
+            }
+
+            private static readonly FieldInfo ImageTexture = typeof(UIImage).GetField("_texture", BindingFlags.Instance | BindingFlags.NonPublic);
+
+            private static void RemoveBadges(UIElement parent)
+            {
+                foreach (var child in parent.Children.ToList())
+                {
+                    var image = child as UIImage;
+                    if (image != null)
+                    {
+                        var asset = ImageTexture == null ? null : ImageTexture.GetValue(image) as Asset<Texture2D>;
+                        var name = asset == null ? "" : asset.Name ?? "";
+                        if (name.Contains("IconCompletion") || name.Contains("IconMixedSeed"))
+                        {
+                            parent.RemoveChild(image);
+                            continue;
+                        }
+                    }
+
+                    RemoveBadges(child);
+                }
             }
 
             private static bool Flag(object owner, string name)

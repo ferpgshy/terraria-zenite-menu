@@ -27,10 +27,26 @@ namespace TranscendPlugins.Shared.World
             /// What it takes, said in the description.
             /// </summary>
             public string About;
+
+            /// <summary>
+            /// What it needs from the PC, said before it is made, or null for the game's own sizes.
+            /// </summary>
+            public string Needs;
         }
 
+        /// <remarks>
+        /// The smallest and the largest were found by making worlds outside the game (2026-12-08): narrower than 2000
+        /// blocks the game's own steps fail at once, and shorter than 500 one of them never ends. At 14000 by 4200 the
+        /// world is made but the game cannot save it: saving needs one more large block of memory, and a 32-bit program has
+        /// only 4 GB, 1.9 GB of them the game's own, however much the PC has.
+        /// </remarks>
         public static readonly Size[] All =
         {
+            new Size
+            {
+                Name = "Minúsculo", Width = 2000, Height = 500,
+                About = "Minúsculo: o menor mundo que o jogo consegue fazer, para uma partida curtinha. Abre em qualquer lugar, até sem o mod."
+            },
             new Size
             {
                 Name = "Miúdo", Width = 2800, Height = 800,
@@ -55,17 +71,30 @@ namespace TranscendPlugins.Shared.World
             {
                 Name = "Imenso", Width = 9600, Height = 2700,
                 About = "Imenso (experimental): 30% maior que o Grande. Requisitos: 8 GB de RAM, cerca de 1 min para criar. " +
-                        "Só no solo, e só abre com o Zênite instalado."
+                        "Online, todos do lobby precisam do Zênite.",
+                Needs = "8 GB de RAM"
             },
             new Size
             {
                 Name = "Mega", Width = 10000, Height = 3600,
                 About = "Mega (experimental): quase o dobro do Grande. Requisitos: 16 GB de RAM recomendados, 2 a 3 min para " +
-                        "criar; num PC fraco o jogo pode fechar sem memória. Só no solo, e só abre com o Zênite."
-            }
-        };
+                        "criar; num PC fraco o jogo pode fechar sem memória. Online, todos do lobby precisam do Zênite.",
+                Needs = "16 GB de RAM recomendados"
+            },
+            new Size
+            {
+                Name = "Colossal", Width = 12000, Height = 4200,
+                About = "Colossal (extremo): o maior que o jogo aguenta, 2,5 vezes o Grande. Uns 3 min para criar; o jogo usa quase toda a memória que um programa de 32 bits pode ter. " +
+                        "Online, todos do lobby precisam do Zênite.",
+                Needs = "16 GB de RAM e nada mais pesado aberto"
+            }        };
 
-        public const int Largest = 10000, Tallest = 3600;
+        public const int Largest = 12000, Tallest = 4200;
+
+        /// <summary>
+        /// Where the game's own sizes are in the list.
+        /// </summary>
+        public const int Small = 2, Medium = 3, Large = 4;
 
         /// <summary>
         /// The size a world of these blocks is, the nearest one.
@@ -75,7 +104,55 @@ namespace TranscendPlugins.Shared.World
             for (var i = 0; i < All.Length; i++)
                 if (All[i].Width == width && All[i].Height == height) return i;
 
-            return width <= 2800 ? 0 : width <= 4200 ? 1 : width <= 6400 ? 2 : width <= 8400 ? 3 : width <= 9600 ? 4 : 5;
+            // Otherwise the one nearest in area.
+            var best = 0;
+            var area = (double) width * height;
+            for (var i = 1; i < All.Length; i++)
+                if (Math.Abs((double) All[i].Width * All[i].Height - area) < Math.Abs((double) All[best].Width * All[best].Height - area)) best = i;
+            return best;
+        }
+
+        private static readonly FieldInfo SizeNameField =
+            typeof(Terraria.IO.WorldFileData).GetField("_worldSizeName", BindingFlags.Instance | BindingFlags.NonPublic);
+
+        private static readonly Dictionary<int, Terraria.Localization.LocalizedText> sizeNames =
+            new Dictionary<int, Terraria.Localization.LocalizedText>();
+
+        /// <summary>
+        /// The game names only its own sizes, and calls every other "Mundo Desconhecido" wherever it lists worlds: the
+        /// host's world list, the host's options and the Workshop. Each world of a Zênite size gets its own name there.
+        /// </summary>
+        public static void NameSizes()
+        {
+            if (SizeNameField == null) return;
+
+            var worlds = Main.WorldList;
+            if (worlds != null)
+                foreach (var world in worlds)
+                    NameSize(world);
+
+            NameSize(Main.ActiveWorldFileData);
+        }
+
+        private static void NameSize(Terraria.IO.WorldFileData world)
+        {
+            if (world == null || world.WorldSizeX <= 0) return;
+
+            // The game's own sizes keep the game's own names.
+            if (world.WorldSizeX == 4200 || world.WorldSizeX == 6300 || world.WorldSizeX == 6400 || world.WorldSizeX == 8400) return;
+
+            var index = IndexOf(world.WorldSizeX, world.WorldSizeY);
+            Terraria.Localization.LocalizedText name;
+            if (!sizeNames.TryGetValue(index, out name))
+            {
+                name = Activator.CreateInstance(typeof(Terraria.Localization.LocalizedText),
+                    BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public, null,
+                    new object[] { "Zenite.WorldSize" + index, "Mundo " + All[index].Name }, null) as Terraria.Localization.LocalizedText;
+                if (name == null) return;
+                sizeNames[index] = name;
+            }
+
+            if (!ReferenceEquals(SizeNameField.GetValue(world), name)) SizeNameField.SetValue(world, name);
         }
 
         public static bool IsBeyondGame(int width, int height)
@@ -89,15 +166,34 @@ namespace TranscendPlugins.Shared.World
         /// </summary>
         public static void Ensure(int width, int height)
         {
+            Ensure(width, height, false);
+        }
+
+        /// <summary>
+        /// The game's own room, made when it starts: a Large world.
+        /// </summary>
+        private const int GameWidth = 8401, GameHeight = 2401;
+
+        /// <summary>
+        /// Makes room for a world this big. With fit, also gives back room a bigger world left, down to the game's own:
+        /// the blocks of a world played before stay in memory, and next to a big one there is not enough left to make
+        /// another world (it stopped at its first step after a Colossal was opened).
+        /// </summary>
+        public static void Ensure(int width, int height, bool fit)
+        {
             width = Math.Min(width, Largest);
             height = Math.Min(height, Tallest);
 
             GrowTables(width, height);
 
-            if (Main.tile != null && Main.tile.GetLength(0) > width && Main.tile.GetLength(1) > height) return;
+            var wantedX = Math.Max(width + 1, GameWidth);
+            var wantedY = Math.Max(height + 1, GameHeight);
+            var tooBig = fit && Main.tile != null && (Main.tile.GetLength(0) > wantedX || Main.tile.GetLength(1) > wantedY);
 
-            var x = Math.Max(width, Main.tile == null ? 0 : Main.tile.GetLength(0) - 1) + 1;
-            var y = Math.Max(height, Main.tile == null ? 0 : Main.tile.GetLength(1) - 1) + 1;
+            if (!tooBig && Main.tile != null && Main.tile.GetLength(0) > width && Main.tile.GetLength(1) > height) return;
+
+            var x = tooBig ? wantedX : Math.Max(width, Main.tile == null ? 0 : Main.tile.GetLength(0) - 1) + 1;
+            var y = tooBig ? wantedY : Math.Max(height, Main.tile == null ? 0 : Main.tile.GetLength(1) - 1) + 1;
 
             // The old room first, or there may not be enough left for both.
             Main.tile = null;
@@ -164,7 +260,8 @@ namespace TranscendPlugins.Shared.World
             var threshold = type.GetField("ChangeRefreshThreshold", Static);
             if (countX == null || countY == null || targets == null || made == null || lost == null || queues == null) return;
 
-            var x = Math.Max(Math.Max(5, width / 2000 + 1), (width - 400 + 1999) / 2000 + 1);
+            var pictureWidth = PictureWidthFor(width);
+            var x = Math.Max(5, (width + pictureWidth - 1) / pictureWidth);
             var y = Math.Max(Math.Max(2, height / 1800 + 1), (height - 600 + 1799) / 1800 + 1);
             var haveX = (int) countX.GetValue(null);
             var haveY = (int) countY.GetValue(null);
@@ -215,6 +312,8 @@ namespace TranscendPlugins.Shared.World
         public static void KeepMap()
         {
             if (Main.dedServ || TextureAssets.Map == null) return;
+
+            FitPictureWidth();
 
             var gameSize = Main.maxTilesX == 4200 || Main.maxTilesX == 6300 || Main.maxTilesX == 6400 || Main.maxTilesX == 8400;
             ShowFrame(gameSize);
@@ -288,21 +387,23 @@ namespace TranscendPlugins.Shared.World
             }
 
             var device = Main.instance.GraphicsDevice;
-            var lastX = Math.Min(Main.maxTilesX / 2000, targets.GetLength(0) - 1);
-            var lastY = Math.Min(Main.maxTilesY / 1800, targets.GetLength(1) - 1);
+            var pictureWidth = MapField("textureMaxWidth") == null ? 2000 : (int) MapField("textureMaxWidth").GetValue(null);
+            var pictureHeight = MapField("textureMaxHeight") == null ? 1800 : (int) MapField("textureMaxHeight").GetValue(null);
+            var lastX = Math.Min((Main.maxTilesX - 1) / pictureWidth, targets.GetLength(0) - 1);
+            var lastY = Math.Min((Main.maxTilesY - 1) / pictureHeight, targets.GetLength(1) - 1);
             var redraw = false;
 
             for (var i = 0; i <= lastX; i++)
                 for (var j = 0; j <= lastY; j++)
                 {
                     var picture = targets[i, j];
-                    var whole = picture != null && !picture.IsDisposed && picture.Width >= 2000 && picture.Height >= 1800;
+                    var whole = picture != null && !picture.IsDisposed && picture.Width >= pictureWidth && picture.Height >= pictureHeight;
                     if (whole && !paint) continue;
 
                     if (!whole)
                     {
                         if (picture != null && !picture.IsDisposed) picture.Dispose();
-                        picture = new RenderTarget2D(device, 2000, 1800, false, device.PresentationParameters.BackBufferFormat,
+                        picture = new RenderTarget2D(device, pictureWidth, pictureHeight, false, device.PresentationParameters.BackBufferFormat,
                             DepthFormat.None, 0, RenderTargetUsage.PreserveContents);
                         targets[i, j] = picture;
                         made[i, j] = true;
@@ -315,6 +416,51 @@ namespace TranscendPlugins.Shared.World
                 }
 
             if (redraw) Main.refreshMap = true;
+        }
+
+        /// <summary>
+        /// How wide each picture of the map is for a world this wide. The game draws the map in five columns of pictures,
+        /// with the five built into its code, so a world past 10000 blocks had its right part never drawn. Wider pictures
+        /// let the five cover it: every other part of the game's map code reads the width from the same place.
+        /// </summary>
+        public static int PictureWidthFor(int worldWidth)
+        {
+            return worldWidth <= 10000 ? 2000 : (worldWidth + 999) / 1000 * 200;
+        }
+
+        private static FieldInfo MapField(string name)
+        {
+            var type = typeof(Main).Assembly.GetType("Terraria.MapRenderer");
+            return type == null ? null : type.GetField(name, Static);
+        }
+
+        /// <summary>
+        /// Puts the map's pictures at the width this world needs, throwing away the ones made at another; they are made
+        /// again and the map drawn on them anew.
+        /// </summary>
+        private static void FitPictureWidth()
+        {
+            var field = MapField("textureMaxWidth");
+            if (field == null) return;
+
+            var wanted = PictureWidthFor(Main.maxTilesX);
+            if ((int) field.GetValue(null) == wanted) return;
+
+            field.SetValue(null, wanted);
+
+            var targets = MapField("mapTarget") == null ? null : MapField("mapTarget").GetValue(null) as RenderTarget2D[,];
+            var made = MapField("initMap") == null ? null : MapField("initMap").GetValue(null) as bool[,];
+            if (targets != null)
+                for (var i = 0; i < targets.GetLength(0); i++)
+                    for (var j = 0; j < targets.GetLength(1); j++)
+                    {
+                        if (targets[i, j] != null && !targets[i, j].IsDisposed) targets[i, j].Dispose();
+                        targets[i, j] = null;
+                        if (made != null) made[i, j] = false;
+                    }
+
+            preparedFor = 0;
+            Main.refreshMap = true;
         }
 
         #endregion

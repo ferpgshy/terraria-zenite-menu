@@ -134,7 +134,7 @@ namespace TranscendPlugins.Shared.World
             ourSeeds.Clear();
             mode = ModeOfGame(Main.GameMode);
             evil = WorldGen.WorldGenParam_Evil == 0 ? EvilCorruption : WorldGen.WorldGenParam_Evil == 1 ? EvilCrimson : EvilRandom;
-            if (BigWorlds.IndexOf(Main.maxTilesX, Main.maxTilesY) < 0) ClickSize(state, 2);
+            if (BigWorlds.IndexOf(Main.maxTilesX, Main.maxTilesY) < 0) ClickSize(state, BigWorlds.Medium);
 
             SetName(state, WorldNames.Next());
             UnlockAllSecretSeeds();
@@ -216,7 +216,7 @@ namespace TranscendPlugins.Shared.World
             var needs = new List<string>();
             var size = BigWorlds.IndexOf(Main.maxTilesX, Main.maxTilesY);
             if (size >= 0 && BigWorlds.IsBeyondGame(Main.maxTilesX, Main.maxTilesY))
-                needs.Add(BigWorlds.All[size].Name + ": só no solo, " + (size == 5 ? "16 GB de RAM recomendados" : "8 GB de RAM") +
+                needs.Add(BigWorlds.All[size].Name + ": todos do lobby com o Zênite, " + (BigWorlds.All[size].Needs ?? "8 GB de RAM") +
                           ", e só abre com o Zênite");
             if (WorldModes.All[mode].Strength.HasValue) needs.Add(WorldModes.All[mode].Name + ": a força vale no solo");
             return needs.Count == 0 ? null : "Atenção: " + string.Join("; ", needs.ToArray()) + ".";
@@ -362,11 +362,11 @@ namespace TranscendPlugins.Shared.World
             Separator(container, y);
 
             // From the game's cyan to its green, as its three sizes are.
-            Buttons(state, container, sizeButtons, y, 6, BigWorlds.All.Select(size => size.Name).ToArray(),
+            Buttons(state, container, sizeButtons, y, BigWorlds.All.Length, BigWorlds.All.Select(size => size.Name).ToArray(),
                 BigWorlds.All.Select(size => size.About).ToArray(),
                 Enumerable.Range(0, BigWorlds.All.Length)
                     .Select(i => Color.Lerp(Color.Cyan, Color.LimeGreen, i / (float) (BigWorlds.All.Length - 1))).ToArray(),
-                new[] { "zenite:SizeTiny", "IconSizeSmall", "IconSizeMedium", "IconSizeLarge", "zenite:SizeHuge", "zenite:SizeMega" },
+                new[] { "zenite:SizeTiny", "zenite:SizeTiny", "IconSizeSmall", "IconSizeMedium", "IconSizeLarge", "zenite:SizeHuge", "zenite:SizeMega", "zenite:SizeMega" },
                 option => ClickSize(state, option), "size");
             y += Row;
             Separator(container, y);
@@ -612,7 +612,7 @@ namespace TranscendPlugins.Shared.World
             var needs = new List<string>();
             var size = BigWorlds.IndexOf(Main.maxTilesX, Main.maxTilesY);
             if (BigWorlds.IsBeyondGame(Main.maxTilesX, Main.maxTilesY))
-                needs.Add(BigWorlds.All[size].Name + ": só no solo, " + (size == 5 ? "16 GB de RAM recomendados" : "8 GB de RAM") +
+                needs.Add(BigWorlds.All[size].Name + ": todos do lobby com o Zênite, " + (BigWorlds.All[size].Needs ?? "8 GB de RAM") +
                           ", e só abre com o Zênite");
             if (WorldModes.All[mode].Strength.HasValue) needs.Add(WorldModes.All[mode].Name + ": a força vale no solo");
 
@@ -640,7 +640,7 @@ namespace TranscendPlugins.Shared.World
             // A big world needs room before it is made.
             try
             {
-                BigWorlds.Ensure(Main.maxTilesX, Main.maxTilesY);
+                BigWorlds.Ensure(Main.maxTilesX, Main.maxTilesY, true);
             }
             catch (OutOfMemoryException)
             {
