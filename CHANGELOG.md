@@ -1,5 +1,9 @@
 ﻿# O que mudou
 
+## 2.9.12: aviso de versão nova mais rápido
+
+- **Atualização mais rápida:** com o jogo aberto, o Zênite confere se saiu versão nova a cada **2 minutos** (antes eram 30). Ele lê a página de versões do GitHub, que não tem o limite de consultas da API, então vários amigos na mesma internet não atrapalham uns aos outros.
+
 ## 2.9.11: mundos grandes sem travar
 
 - **Mundos grandes:** abrir um mundo Colossal (ou Mega) podia fechar o jogo com um erro em `MapRenderer.checkMap`. O jogo às vezes desenha o mapa antes da primeira atualização do mundo, quando o Zênite ainda não tinha alargado as imagens do mapa.

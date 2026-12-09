@@ -19,14 +19,18 @@ namespace TranscendPlugins.Shared.UI
         /// <summary>
         /// This version. It must be the release's tag, without the "v", and the newest heading of CHANGELOG.md.
         /// </summary>
-        public const string Version = "2.9.11";
+        public const string Version = "2.9.12";
 
         public const string Edition = "Light";
 
         public const string Releases = "https://github.com/ferpgshy/terraria-zenite-menu/releases/latest";
 
         private const string Latest = "https://api.github.com/repos/ferpgshy/terraria-zenite-menu/releases/latest";
-        private const int CheckEveryMinutes = 30;
+        /// <summary>
+        /// How often a game left open looks again. The release page's redirect is read, which GitHub does not count like
+        /// its API (60 a hour for everyone behind the same internet), so it can be this often.
+        /// </summary>
+        private const int CheckEveryMinutes = 2;
 
         private static readonly object gate = new object();
         private static Thread checker;
@@ -128,14 +132,8 @@ namespace TranscendPlugins.Shared.UI
             {
                 try
                 {
-                    using (var client = new WebClient())
-                    {
-                        client.Headers[HttpRequestHeader.UserAgent] = "Zenite-mod/" + Version;
-                        client.Headers[HttpRequestHeader.Accept] = "application/vnd.github+json";
-                        var release = JObject.Parse(client.DownloadString(Latest));
-                        var tag = ((string) release["tag_name"] ?? "").TrimStart('v', 'V');
-                        if (Parse(tag) != null) newest = tag;
-                    }
+                    var tag = FromRedirect() ?? FromApi();
+                    if (Parse(tag) != null) newest = tag;
                 }
                 catch (Exception)
                 {
@@ -143,6 +141,45 @@ namespace TranscendPlugins.Shared.UI
                 }
 
                 Thread.Sleep(TimeSpan.FromMinutes(CheckEveryMinutes));
+            }
+        }
+
+        /// <summary>
+        /// The newest version from where the release page sends to (…/releases/tag/v2.9.11), without following it.
+        /// </summary>
+        private static string FromRedirect()
+        {
+            try
+            {
+                var request = (HttpWebRequest) WebRequest.Create(Releases);
+                request.Method = "HEAD";
+                request.AllowAutoRedirect = false;
+                request.UserAgent = "Zenite-mod/" + Version;
+                request.Timeout = 15000;
+                using (var response = (HttpWebResponse) request.GetResponse())
+                {
+                    var where = response.Headers["Location"] ?? "";
+                    var at = where.LastIndexOf("/tag/", StringComparison.Ordinal);
+                    return at < 0 ? null : Uri.UnescapeDataString(where.Substring(at + 5)).TrimStart('v', 'V');
+                }
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// The same from GitHub's API, if the page did not say.
+        /// </summary>
+        private static string FromApi()
+        {
+            using (var client = new WebClient())
+            {
+                client.Headers[HttpRequestHeader.UserAgent] = "Zenite-mod/" + Version;
+                client.Headers[HttpRequestHeader.Accept] = "application/vnd.github+json";
+                var release = JObject.Parse(client.DownloadString(Latest));
+                return ((string) release["tag_name"] ?? "").TrimStart('v', 'V');
             }
         }
 
