@@ -1,5 +1,11 @@
 ﻿# O que mudou
 
+## 2.9.11: mundos grandes sem travar
+
+- **Mundos grandes:** abrir um mundo Colossal (ou Mega) podia fechar o jogo com um erro em `MapRenderer.checkMap`. O jogo às vezes desenha o mapa antes da primeira atualização do mundo, quando o Zênite ainda não tinha alargado as imagens do mapa.
+- **Criar um mundo depois de um Colossal** travava em "Liberando recursos não utilizados 1%": o jogo tentava limpar os blocos do mundo anterior fora do espaço novo, que era menor.
+- A lista de mundos agora sempre devolve o espaço do maior mundo dela antes de abrir um, mesmo logo depois de criar um mundo menor.
+
 ## 2.9.10: baús mais limpos
 
 - **Pilha Rápida:** com o mouse em cima de um baú, ele ganha quatro cantinhos na cor da categoria, no lugar do retângulo inteiro. O retângulo dobrava com o destaque do próprio jogo e passava por cima dos baús do lado.

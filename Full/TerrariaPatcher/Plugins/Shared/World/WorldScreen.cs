@@ -712,23 +712,32 @@ namespace TranscendPlugins.Shared.World
 
         #region Big worlds in the list
 
-        private static int listCount = -1;
+        private static int listCount = -1, listWidth, listHeight, roomFailed;
 
+        /// <summary>
+        /// Room for the biggest world in the list, checked every time the list shows: making a world gives back the room a
+        /// bigger one left, so the room must come back before that one is opened.
+        /// </summary>
         private static void RoomForListedWorlds()
         {
             var worlds = Main.WorldList;
-            if (worlds == null || worlds.Count == listCount) return;
+            if (worlds == null) return;
 
-            listCount = worlds.Count;
-            var width = 0;
-            var height = 0;
-            foreach (var world in worlds)
+            if (worlds.Count != listCount)
             {
-                width = Math.Max(width, world.WorldSizeX);
-                height = Math.Max(height, world.WorldSizeY);
+                listCount = worlds.Count;
+                listWidth = 0;
+                listHeight = 0;
+                foreach (var world in worlds)
+                {
+                    listWidth = Math.Max(listWidth, world.WorldSizeX);
+                    listHeight = Math.Max(listHeight, world.WorldSizeY);
+                }
             }
 
-            if (!BigWorlds.IsBeyondGame(width, height)) return;
+            var width = listWidth;
+            var height = listHeight;
+            if (!BigWorlds.IsBeyondGame(width, height) || width * 10000 + height == roomFailed) return;
 
             try
             {
@@ -736,6 +745,7 @@ namespace TranscendPlugins.Shared.World
             }
             catch (OutOfMemoryException)
             {
+                roomFailed = width * 10000 + height;
                 // The world list says nothing; opening that world would close the game, which is said where it is made.
             }
         }

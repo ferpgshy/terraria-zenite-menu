@@ -205,6 +205,18 @@ namespace TranscendPlugins.Shared.World
 
             Main.tile = new Tile[x, y];
             if (!Main.dedServ) Main.Map = new WorldMap(x, y);
+
+            // Making a world, the game first clears the last one's blocks, up to that world's size. The new room starts
+            // empty, so that clearing must stop at its edge: after a Colossal, a smaller room had it go past and the
+            // new world stopped at its first step.
+            KeepWithin("lastMaxTilesX", x - 1);
+            KeepWithin("lastMaxTilesY", y - 1);
+        }
+
+        private static void KeepWithin(string name, int most)
+        {
+            var field = typeof(WorldGen).GetField(name, Static);
+            if (field != null && field.FieldType == typeof(int) && (int) field.GetValue(null) > most) field.SetValue(null, most);
         }
 
         private const BindingFlags Static = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
@@ -262,9 +274,12 @@ namespace TranscendPlugins.Shared.World
             var threshold = type.GetField("ChangeRefreshThreshold", Static);
             if (countX == null || countY == null || targets == null || made == null || lost == null || queues == null) return;
 
-            var pictureWidth = PictureWidthFor(width);
-            var x = Math.Max(5, (width + pictureWidth - 1) / pictureWidth);
-            var y = Math.Max(Math.Max(2, height / 1800 + 1), (height - 600 + 1799) / 1800 + 1);
+            // As the game counts them, its world's edge included (a Large world, 8400 by 2400, has 5 by 2): size / picture
+            // + 1. The width is counted with the narrowest pictures, 2000 blocks, since the game may draw the map of a
+            // world just opened before its first update, which is when the pictures are widened for it. A Mega, exactly
+            // 10000 wide, needs 6; with 5 the game closed on opening it.
+            var x = Math.Max(5, width / 2000 + 1);
+            var y = Math.Max(2, height / 1800 + 1);
             var haveX = (int) countX.GetValue(null);
             var haveY = (int) countY.GetValue(null);
             if (haveX >= x && haveY >= y) return;
