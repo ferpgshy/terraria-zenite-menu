@@ -900,6 +900,12 @@ namespace TranscendPlugins
             var bottom = HasBoss() ? BarBottomWithBoss : BarBottom;
             var bar = new Rectangle((Main.screenWidth - width) / 2, Main.screenHeight - bottom - height, width, height);
 
+            // With the Zênite's HUD, above its hotbar and the held item's name over it, not on them: the bar's sides and
+            // the ammo and coins beside it showed around this one.
+            var hotbar = Shared.UI.Game.GameHud.HotbarArea;
+            if (Shared.UI.Game.GameHud.On && hotbar.Width > 0 && !Main.playerInventory && bar.Bottom > hotbar.Y - 52)
+                bar.Y = Math.Max(10, hotbar.Y - 52 - height);
+
             if (Gui.Zenite)
             {
                 // The look of the Zênite's game screens: a dark rounded panel with a gold line along the top.

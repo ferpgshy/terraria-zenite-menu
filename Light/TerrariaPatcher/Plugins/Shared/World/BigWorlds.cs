@@ -275,10 +275,8 @@ namespace TranscendPlugins.Shared.World
             if (countX == null || countY == null || targets == null || made == null || lost == null || queues == null) return;
 
             // As the game counts them, its world's edge included (a Large world, 8400 by 2400, has 5 by 2): size / picture
-            // + 1. The width is counted with the narrowest pictures, 2000 blocks, since the game may draw the map of a
-            // world just opened before its first update, which is when the pictures are widened for it. A Mega, exactly
-            // 10000 wide, needs 6; with 5 the game closed on opening it.
-            var x = Math.Max(5, width / 2000 + 1);
+            // + 1. Too few and the game closed opening the world.
+            var x = Math.Max(5, width / PictureWidth + 1);
             var y = Math.Max(2, height / 1800 + 1);
             var haveX = (int) countX.GetValue(null);
             var haveY = (int) countY.GetValue(null);
@@ -329,8 +327,6 @@ namespace TranscendPlugins.Shared.World
         public static void KeepMap()
         {
             if (Main.dedServ || TextureAssets.Map == null) return;
-
-            FitPictureWidth();
 
             var gameSize = Main.maxTilesX == 4200 || Main.maxTilesX == 6300 || Main.maxTilesX == 6400 || Main.maxTilesX == 8400;
             ShowFrame(gameSize);
@@ -436,48 +432,34 @@ namespace TranscendPlugins.Shared.World
         }
 
         /// <summary>
-        /// How wide each picture of the map is for a world this wide. The game draws the map in five columns of pictures,
-        /// with the five built into its code, so a world past 10000 blocks had its right part never drawn. Wider pictures
-        /// let the five cover it: every other part of the game's map code reads the width from the same place.
+        /// How wide each picture of the map is, for every world. The game draws its map in five columns of pictures, with
+        /// the five built into its code, so 2000-wide pictures left a world past 10000 blocks with its right part never
+        /// drawn; five of 2400 cover the Colossal.
         /// </summary>
-        public static int PictureWidthFor(int worldWidth)
-        {
-            return worldWidth <= 10000 ? 2000 : (worldWidth + 999) / 1000 * 200;
-        }
+        public const int PictureWidth = 2400;
 
+        private static bool mapPrepared;
+
+        /// <summary>
+        /// Sets the map's picture size and counts once, when the game starts, before any map is drawn. They are read-only
+        /// fields of the game's, and .NET writes their values into the game's code the first time it runs the code that
+        /// draws the map: changed later, as a world opened, the game kept the old ones, and a Colossal opened after any
+        /// other world was cut at 10000 blocks.
+        /// </summary>
+        public static void PrepareMap()
+        {
+            if (Main.dedServ || mapPrepared) return;
+            mapPrepared = true;
+
+            var width = MapField("textureMaxWidth");
+            if (width == null) return;
+            width.SetValue(null, PictureWidth);
+            GrowMapPictures(Largest, Tallest);
+        }
         private static FieldInfo MapField(string name)
         {
             var type = typeof(Main).Assembly.GetType("Terraria.MapRenderer");
             return type == null ? null : type.GetField(name, Static);
-        }
-
-        /// <summary>
-        /// Puts the map's pictures at the width this world needs, throwing away the ones made at another; they are made
-        /// again and the map drawn on them anew.
-        /// </summary>
-        private static void FitPictureWidth()
-        {
-            var field = MapField("textureMaxWidth");
-            if (field == null) return;
-
-            var wanted = PictureWidthFor(Main.maxTilesX);
-            if ((int) field.GetValue(null) == wanted) return;
-
-            field.SetValue(null, wanted);
-
-            var targets = MapField("mapTarget") == null ? null : MapField("mapTarget").GetValue(null) as RenderTarget2D[,];
-            var made = MapField("initMap") == null ? null : MapField("initMap").GetValue(null) as bool[,];
-            if (targets != null)
-                for (var i = 0; i < targets.GetLength(0); i++)
-                    for (var j = 0; j < targets.GetLength(1); j++)
-                    {
-                        if (targets[i, j] != null && !targets[i, j].IsDisposed) targets[i, j].Dispose();
-                        targets[i, j] = null;
-                        if (made != null) made[i, j] = false;
-                    }
-
-            preparedFor = 0;
-            Main.refreshMap = true;
         }
 
         #endregion

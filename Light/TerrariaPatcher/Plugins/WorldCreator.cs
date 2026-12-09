@@ -29,6 +29,9 @@ namespace TranscendPlugins
         {
             useMode = UseMode;
             inMenu = InMenu;
+
+            // The map's size is set while the game starts, before any map is drawn: later it would not take.
+            Guarded(BigWorlds.PrepareMap);
             if (tick != null)
             {
                 tick.AddEventHandler(null, useMode);

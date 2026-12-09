@@ -1,5 +1,10 @@
 ﻿# O que mudou
 
+## 2.9.13: mapa do Colossal inteiro e barra de construir
+
+- **Mapa do Colossal inteiro:** o mapa de mundos com mais de 10000 blocos de largura voltava a ser cortado na direita quando outro mundo tinha sido aberto antes na mesma sessão. O tamanho das imagens do mapa agora é definido uma vez, quando o jogo abre, e vale para todos os mundos.
+- **Construir fácil:** com o HUD Zênite, a barra da ferramenta fica acima da barra rápida e do nome do item, sem cobrir a barra nem as caixas de munição e moedas.
+
 ## 2.9.12: aviso de versão nova mais rápido
 
 - **Atualização mais rápida:** com o jogo aberto, o Zênite confere se saiu versão nova a cada **2 minutos** (antes eram 30). Ele lê a página de versões do GitHub, que não tem o limite de consultas da API, então vários amigos na mesma internet não atrapalham uns aos outros.
