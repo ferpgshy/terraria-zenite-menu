@@ -356,6 +356,8 @@ namespace TranscendPlugins.Shared.UI
 
             Main.HoverItem = item.Clone();
             Main.hoverItemName = item.Name;
+            // With the Zênite's screens on, its own card draws the item from the hovered one; the game's as well made two.
+            if (Game.GameTooltip.Wanted(item)) return;
             Main.instance.MouseText(item.Name, item.rare, 0);
         }
 

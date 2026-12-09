@@ -434,9 +434,34 @@ namespace TranscendPlugins.Shared.World
         /// <summary>
         /// How wide each picture of the map is, for every world. The game draws its map in five columns of pictures, with
         /// the five built into its code, so 2000-wide pictures left a world past 10000 blocks with its right part never
-        /// drawn; five of 2400 cover the Colossal.
+        /// drawn; five of 2400 cover the Colossal. Weaker graphics cards run the game in XNA's Reach profile, whose pictures
+        /// can be at most 2048 wide: a 2400-wide one failed there and the game switched its map off, mini map and all.
+        /// Those keep the game's own 2000, and a Colossal's map stops at 10000 blocks on them.
         /// </summary>
-        public const int PictureWidth = 2400;
+        public static int PictureWidth { get { return pictureWidth; } }
+
+        private static int pictureWidth = 2000;
+
+        private static bool HiDef()
+        {
+            try
+            {
+                if (GraphicsAdapter.DefaultAdapter == null || !GraphicsAdapter.DefaultAdapter.IsProfileSupported(GraphicsProfile.HiDef))
+                    return false;
+
+                // And a picture that wide really made, when the game's graphics are up already.
+                // (The game moves to HiDef while it loads, so a device still in Reach says nothing yet.)
+                var device = Main.instance == null ? null : Main.instance.GraphicsDevice;
+                if (device == null || device.GraphicsProfile != GraphicsProfile.HiDef) return true;
+                using (new RenderTarget2D(device, 2400, 1800, false, device.PresentationParameters.BackBufferFormat, DepthFormat.None, 0,
+                    RenderTargetUsage.PreserveContents))
+                    return true;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
 
         private static bool mapPrepared;
 
@@ -453,7 +478,8 @@ namespace TranscendPlugins.Shared.World
 
             var width = MapField("textureMaxWidth");
             if (width == null) return;
-            width.SetValue(null, PictureWidth);
+            pictureWidth = HiDef() ? 2400 : 2000;
+            width.SetValue(null, pictureWidth);
             GrowMapPictures(Largest, Tallest);
         }
         private static FieldInfo MapField(string name)

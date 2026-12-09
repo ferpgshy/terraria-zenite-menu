@@ -1,5 +1,10 @@
 ﻿# O que mudou
 
+## 2.9.14: mapa de volta em toda placa de vídeo
+
+- **Mapa de volta:** na 2.9.13, em placas de vídeo mais simples (que rodam o jogo no modo Reach do XNA), o minimapa e o mapa do **M** sumiam. As imagens do mapa de 2400 de largura passam do limite delas (2048), e o jogo desligava o mapa. Nessas placas o mapa volta aos 2000 do jogo; nelas o mapa do Colossal mostra até 10000 blocos.
+- **Guia:** a dica de um item aparecia duas vezes (o cartão do Zênite e a do jogo por trás). Agora é só o cartão, como no catálogo.
+
 ## 2.9.13: mapa do Colossal inteiro e barra de construir
 
 - **Mapa do Colossal inteiro:** o mapa de mundos com mais de 10000 blocos de largura voltava a ser cortado na direita quando outro mundo tinha sido aberto antes na mesma sessão. O tamanho das imagens do mapa agora é definido uma vez, quando o jogo abre, e vale para todos os mundos.
